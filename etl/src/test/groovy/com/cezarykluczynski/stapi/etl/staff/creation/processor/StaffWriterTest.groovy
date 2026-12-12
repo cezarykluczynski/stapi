@@ -9,8 +9,6 @@ import spock.lang.Specification
 
 class StaffWriterTest extends Specification {
 
-	private static final Long PAGE_ID = 1L
-
 	private StaffRepository staffRepositoryMock
 
 	private StaffWriter staffWriterMock
@@ -20,17 +18,36 @@ class StaffWriterTest extends Specification {
 		staffWriterMock = new StaffWriter(staffRepositoryMock)
 	}
 
-	void "writes all entities using repository"() {
+	void "saves every entity separately using repository"() {
 		given:
-		Staff staff = new Staff(page: new Page(pageId: PAGE_ID))
-		List<Staff> staffList = Lists.newArrayList(staff)
+		Staff staff1 = new Staff(name: 'Staff 1', page: new Page(pageId: 1L))
+		Staff staff2 = new Staff(name: 'Staff 2', page: new Page(pageId: 2L))
 
 		when:
-		staffWriterMock.write(new Chunk(staffList))
+		staffWriterMock.write(new Chunk(Lists.newArrayList(staff1, staff2)))
 
 		then:
-		1 * staffRepositoryMock.saveAll(staffList)
+		1 * staffRepositoryMock.save(staff1)
+
+		then:
+		1 * staffRepositoryMock.save(staff2)
 		0 * _
+	}
+
+	void "rethrows exception when entity cannot be saved, and does not save subsequent entities"() {
+		given:
+		Staff staff1 = new Staff(name: 'Staff 1', page: new Page(pageId: 1L))
+		Staff staff2 = new Staff(name: 'Staff 2', page: new Page(pageId: 2L))
+		RuntimeException exception = new RuntimeException('Cannot save')
+
+		when:
+		staffWriterMock.write(new Chunk(Lists.newArrayList(staff1, staff2)))
+
+		then:
+		1 * staffRepositoryMock.save(staff1) >> { throw exception }
+		0 * _
+		RuntimeException thrownException = thrown(RuntimeException)
+		thrownException.is(exception)
 	}
 
 }
