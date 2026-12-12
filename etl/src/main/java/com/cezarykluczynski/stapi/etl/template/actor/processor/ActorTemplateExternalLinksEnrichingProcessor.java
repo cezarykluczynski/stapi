@@ -22,7 +22,7 @@ import java.util.List;
 public class ActorTemplateExternalLinksEnrichingProcessor implements ItemEnrichingProcessor<EnrichablePair<Page, ActorTemplate>> {
 
 	private static final List<String> SECTION_ANCHORS = List.of("External_links", "External_Links", "External_links;",
-			"External_links:", "External_Links:");
+			"External_links:", "External_Links:", "External_links=", "External_linkst");
 
 	private final WikitextApi wikitextApi;
 	private final ExternalLinkFilter externalLinkFilter;

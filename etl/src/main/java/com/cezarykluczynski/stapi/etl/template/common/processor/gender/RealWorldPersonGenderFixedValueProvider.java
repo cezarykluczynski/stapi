@@ -13,11 +13,50 @@ public class RealWorldPersonGenderFixedValueProvider implements FixedValueProvid
 
 	private static final Map<String, Gender> NAME_TO_GENDER_MAP = Maps.newHashMap();
 
+	//Could not determine gender of "Chris Bayz".
+	//Could not determine gender of "Chris Chaplin".
+	//Could not determine gender of "Chris Haynes".
+	//Could not determine gender of "Chris McAuley".
+	//Could not determine gender of "Chris Tilton".
+	//Gender F found in external API for "Christi Work" with probability 0.99
+	//Gender M found in external API for "Christian Labarta" with probability 0.99
+	//Gender F found in external API for "Christina Otteson" with probability 1.0
+	//Gender M found in external API for "Christo Streak" with probability 0.99
+	//Gender M found in external API for "Christopher Allen Nelson" with probability 1.0
+	//Gender M found in external API for "Christopher Assells" with probability 1.0
+	//Gender M found in external API for "Christopher L. Koefoed" with probability 1.0
+	//Gender M found in external API for "Christopher S. Nushawg" with probability 1.0
+	//Gender M found in external API for "Christopher Scarabosio" with probability 1.0
+	//Gender F found in external API for "Claire Gabriel" with probability 1.0
+	//Gender M found in external API for "Clark Credle" with probability 0.99
+	//Gender F found in external API for "Corinna Larson" with probability 0.99
+	//Could not determine gender of "Cory Fleming".
+	//Gender M found in external API for "Cosmos Kiindarius" with probability 0.96
+	//Could not determine gender of "Cris Borgnine".
+	//Gender F found in external API for "Cynthia K. Deatherage" with probability 1.0
+	//Could not determine gender of "Dale Ettema".
+	//Could not determine gender of "Dale Myrand".
+	//Gender M found in external API for "Damon Hight" with probability 1.0
+	//Gender M found in external API for "Dan C. Duval" with probability 0.99
+	//Gender M found in external API for "Dan Dworkin" with probability 0.99
+	//Gender M found in external API for "Daniel E. Parr" with probability 0.99
+	//Gender M found in external API for "Daniel Gray Longino" with probability 0.99
+
 	static {
+		NAME_TO_GENDER_MAP.put("A. Rhea King", Gender.F); // source: https://www.amazon.com/stores/A.-Rhea-King/author/B0716L238B
+		NAME_TO_GENDER_MAP.put("Aaron McComas", Gender.M); // genderize.io score: 1.00
+		NAME_TO_GENDER_MAP.put("Aaron Rockler", Gender.M); // genderize.io score: 1.00
+		NAME_TO_GENDER_MAP.put("Adam Austin", Gender.M); // genderize.io score: 0.98
+		NAME_TO_GENDER_MAP.put("Adam Gelbart", Gender.M); // genderize.io score: 0.98
+		NAME_TO_GENDER_MAP.put("Adam Gerstel", Gender.M); // genderize.io score:  0.98
+		NAME_TO_GENDER_MAP.put("Adam L. Barker", Gender.M); // genderize.io score: 0.98
 		NAME_TO_GENDER_MAP.put("Adam Kane", Gender.M); // photo used to determine
 		NAME_TO_GENDER_MAP.put("Adam John Backauskas", Gender.M); // source: https://www.imdb.com/name/nm0045629/
+		NAME_TO_GENDER_MAP.put("Adria Later", Gender.F); // source: https://www.imdb.com/name/nm0490042/
+		NAME_TO_GENDER_MAP.put("Aimee Ford Foster", Gender.F); // genderize.io score: 1.00
 		NAME_TO_GENDER_MAP.put("Al Rodrigo", Gender.M); // genderize.io is not sure, photo used to determine
 		NAME_TO_GENDER_MAP.put("Alan S. Kaye", Gender.M); // genderize.io score: 1.00
+		NAME_TO_GENDER_MAP.put("Alex Acuna", Gender.M); // source: https://en.wikipedia.org/wiki/Alex_Acu%C3%B1a
 		NAME_TO_GENDER_MAP.put("Ahna Packard", Gender.F); // source: https://www.unk.edu/academics/itec/interior_design/ahna-packard.php
 		NAME_TO_GENDER_MAP.put("Al Bettcher", Gender.M); // source: https://www.imdb.com/name/nm0079281/
 		NAME_TO_GENDER_MAP.put("Alain Rivard", Gender.M); // source: https://www.facebook.com/profile.php?id=100064521349351&sk=photos
@@ -25,20 +64,42 @@ public class RealWorldPersonGenderFixedValueProvider implements FixedValueProvid
 		NAME_TO_GENDER_MAP.put("Alisen Down", Gender.F); // photo used to determine
 		NAME_TO_GENDER_MAP.put("Alison Elbl", Gender.F); // Memory Alpha calls her a woman
 		NAME_TO_GENDER_MAP.put("Alex R. White", Gender.M); // source: https://en.wikipedia.org/wiki/Alex_White_(author)
+		NAME_TO_GENDER_MAP.put("Alex Tropiec", Gender.M); // genderize.io score: 0.95
+		NAME_TO_GENDER_MAP.put("Alia Agha", Gender.F); // source: https://www.linkedin.com/in/alia-agha-37a9015/
 		NAME_TO_GENDER_MAP.put("Alix Kell", Gender.F); // photo used to determine
+		NAME_TO_GENDER_MAP.put("Alexei Dmitriew", Gender.M); // genderize.io score: 0.98
 		NAME_TO_GENDER_MAP.put("Allan Dean Moore", Gender.M); // photo used to determine
+		NAME_TO_GENDER_MAP.put("Allessandro Taini", Gender.M); // genderize.io score: 0.99
+		NAME_TO_GENDER_MAP.put("Allison Cain", Gender.F); // genderize.io score: 0.99
+		NAME_TO_GENDER_MAP.put("Amanda Montgomery", Gender.F); // genderize.io score: 1.00
+		NAME_TO_GENDER_MAP.put("Amanda Moss Serino", Gender.F); // genderize.io score: 1.00
 		NAME_TO_GENDER_MAP.put("Amy Sisson", Gender.F); // source: http://amysreviews.blogspot.com/
+		NAME_TO_GENDER_MAP.put("Amy Vincent", Gender.F); // genderize.io score: 0.99
 		NAME_TO_GENDER_MAP.put("Ana Sani", Gender.F); // photo used to determine
 		NAME_TO_GENDER_MAP.put("Anatonia Napoli", Gender.F); // determined from MA page content
 		NAME_TO_GENDER_MAP.put("Andy Tsang", Gender.M); // source: https://www.instagram.com/tsangstagangsta/
+		NAME_TO_GENDER_MAP.put("Andre Alexsen", Gender.M); // photo used to determine
+		NAME_TO_GENDER_MAP.put("Andre Surya Ware", Gender.M); // genderize.io score: 0.97
 		NAME_TO_GENDER_MAP.put("Andre Ware", Gender.M); // photo used to determine
 		NAME_TO_GENDER_MAP.put("Andrea Davis", Gender.F); // photo used to determine
 		NAME_TO_GENDER_MAP.put("Andrea Yu", Gender.F); // photo used to determine
+		NAME_TO_GENDER_MAP.put("Andreas Karrer", Gender.M); // genderize.io score: 1.00
+		NAME_TO_GENDER_MAP.put("Andrew McCulloch", Gender.M); // genderize.io score: 1.00
+		NAME_TO_GENDER_MAP.put("Andrew Morby", Gender.M); // genderize.io score: 1.00
+		NAME_TO_GENDER_MAP.put("Angela Giannoni", Gender.F); // genderize.io score: 1.00
+		NAME_TO_GENDER_MAP.put("Angelo Palazzo", Gender.M); // genderize.io score: 0.99
 		NAME_TO_GENDER_MAP.put("Andy Simonson", Gender.M); // photo used to determine
 		NAME_TO_GENDER_MAP.put("Ann Cusack", Gender.F); // photo used to determine
 		NAME_TO_GENDER_MAP.put("Ann Goobie", Gender.F); //  Memory Alpha calls her a woman
+		NAME_TO_GENDER_MAP.put("Ann Nagy", Gender.F); // genderize.io score: 0.99
 		NAME_TO_GENDER_MAP.put("Anna Seltzer", Gender.F); //  Memory Alpha calls her a woman
+		NAME_TO_GENDER_MAP.put("Anne E. Clements", Gender.F); // genderize.io score: 0.99
+		NAME_TO_GENDER_MAP.put("Anne Marley", Gender.F); // genderize.io score: 0.99
 		NAME_TO_GENDER_MAP.put("Anne Wokanovicz", Gender.F); // Memory Alpha calls her a woman
+		NAME_TO_GENDER_MAP.put("Annie Reed", Gender.F); // genderize.io score: 0.99
+		NAME_TO_GENDER_MAP.put("Anthony T. Ofria", Gender.M); // genderize.io score: 1.00
+		NAME_TO_GENDER_MAP.put("Antonia Vallario", Gender.F); // genderize.io score: 0.98
+		NAME_TO_GENDER_MAP.put("Antonio Almaraz", Gender.M); // genderize.io score: 0.99
 		NAME_TO_GENDER_MAP.put("Anushka Rani", Gender.F); // photo used to determine
 		NAME_TO_GENDER_MAP.put("April Webster", Gender.F); // Memory Alpha calls her a woman
 		NAME_TO_GENDER_MAP.put("Armando Contreras", Gender.M); // judging from description here: https://memory-alpha.fandom.com/wiki/Armando_Contreras
@@ -57,44 +118,72 @@ public class RealWorldPersonGenderFixedValueProvider implements FixedValueProvid
 		NAME_TO_GENDER_MAP.put("Bari Biern", Gender.F); // source: https://www.imdb.com/name/nm0081600/
 		NAME_TO_GENDER_MAP.put("Barker", Gender.F); // Memory Alpha calls her a woman
 		NAME_TO_GENDER_MAP.put("Baxter Earp", Gender.M); // photo used to determine
+		NAME_TO_GENDER_MAP.put("Beau Ferris", Gender.M); // photo used to determine
 		NAME_TO_GENDER_MAP.put("Beebee", null); // too little data
 		NAME_TO_GENDER_MAP.put("Berle", null); // two people
+		NAME_TO_GENDER_MAP.put("Ben Guilfoy", Gender.M); // genderize.io score: 0.98
 		NAME_TO_GENDER_MAP.put("Ben M. Waller", Gender.M); // source: https://www.imdb.com/name/nm2312117/
 		NAME_TO_GENDER_MAP.put("Ben Robinson", Gender.M); // photo used to determine
 		NAME_TO_GENDER_MAP.put("Benita Andre", Gender.F); // photo used to determine
+		NAME_TO_GENDER_MAP.put("Bernard Chang", Gender.M); // genderize.io score: 0.99
 		NAME_TO_GENDER_MAP.put("Bertila Damas", Gender.F); // genderize.io is not sure, photo used to determine
 		NAME_TO_GENDER_MAP.put("Bessie Cheng", Gender.F); // photo used to determine
 		NAME_TO_GENDER_MAP.put("Beth Moberly", Gender.F); // Memory Alpha calls her a woman
+		NAME_TO_GENDER_MAP.put("Betty Brooks", Gender.F); // genderize.io score: 0.99
 		NAME_TO_GENDER_MAP.put("Bidwell", null); // too little data
 		NAME_TO_GENDER_MAP.put("Billy Vernon", Gender.M); // source: https://www.imdb.com/name/nm0894642/
 		NAME_TO_GENDER_MAP.put("Blues Saraceno", Gender.M); // source: https://en.wikipedia.org/wiki/Blues_Saraceno
+		NAME_TO_GENDER_MAP.put("Bob Bornstein", Gender.M); // genderize.io score: 0.99
 		NAME_TO_GENDER_MAP.put("Bob Carlson", Gender.M); // source: https://www.imdb.com/name/nm0137866/
+		NAME_TO_GENDER_MAP.put("Bob Dutton", Gender.M); // genderize.io score: 0.99
 		NAME_TO_GENDER_MAP.put("Bob Trochim", Gender.M); // source: https://www.imdb.com/name/nm1100702/
 		NAME_TO_GENDER_MAP.put("Bobbi J.G. Weiss", Gender.F); // photo used to determine
+		NAME_TO_GENDER_MAP.put("Bonita DeHaven", Gender.F); // genderize.io score: 0.99
 		NAME_TO_GENDER_MAP.put("Boris Gorelick", Gender.M); // source: https://www.imdb.com/name/nm0330788/
 		NAME_TO_GENDER_MAP.put("Brandy (cat)", null); // too little data
+		NAME_TO_GENDER_MAP.put("Branko Grujcic", Gender.M); // genderize.io score: 1.00
 		NAME_TO_GENDER_MAP.put("Breezy", Gender.F); // dog
+		NAME_TO_GENDER_MAP.put("Brennan Walstrom", Gender.M); // source: https://www.imdb.com/name/nm3404693/
+		NAME_TO_GENDER_MAP.put("Brett Hudgins", Gender.M); // genderize.io score: 1.00
 		NAME_TO_GENDER_MAP.put("Brie Ford", Gender.F); // source: https://www.imdb.com/name/nm1402106/
+		NAME_TO_GENDER_MAP.put("Bruce Alan Greene", Gender.M); // genderize.io score: 1.00
+		NAME_TO_GENDER_MAP.put("Bruce Barlow", Gender.M); // genderize.io score: 1.00
+		NAME_TO_GENDER_MAP.put("Bruce Vecchitto", Gender.M); // genderize.io score: 1.00
 		NAME_TO_GENDER_MAP.put("Buffee Friedlich", Gender.F); // determined from MA page content
 		NAME_TO_GENDER_MAP.put("Bumper Robinson", Gender.M); // equal number of pronouns, photo used to determine
+		NAME_TO_GENDER_MAP.put("Burton Lindemoen", Gender.M); // genderize.io score: 1.00
 		NAME_TO_GENDER_MAP.put("Cari Lamb", Gender.M); // source: https://www.imdb.com/name/nm1658994/
 		NAME_TO_GENDER_MAP.put("Carol Kane", Gender.F); // photo used to determine
 		NAME_TO_GENDER_MAP.put("Casey Feldt", Gender.M); // Memory Alpha calls him a man
 		NAME_TO_GENDER_MAP.put("Casey Onaitis", Gender.M); // source: https://www.ancestry.com/genealogy/records/results?firstName=stanley&lastName=onaitis
 		NAME_TO_GENDER_MAP.put("C. Blanc", null); // too little data
+		NAME_TO_GENDER_MAP.put("C. Michael Easton", Gender.M); // source: https://www.imdb.com/name/nm0247694/
 		NAME_TO_GENDER_MAP.put("C. Taylor", null); // too little data
 		NAME_TO_GENDER_MAP.put("C.B.", Gender.M); // source: https://www.imdb.com/name/nm1093840/
 		NAME_TO_GENDER_MAP.put("C.H.", null); // too little data
+		NAME_TO_GENDER_MAP.put("Cameron Frankley", Gender.M); // source: https://www.imdb.com/name/nm0291333/
 		NAME_TO_GENDER_MAP.put("Campbell (costumer)", null); // too little data
 		NAME_TO_GENDER_MAP.put("Casey Childs", Gender.F); // photo used to determine
+		NAME_TO_GENDER_MAP.put("Casey Hotchkiss", Gender.M); // source: https://www.imdb.com/name/nm0396219/
+		NAME_TO_GENDER_MAP.put("Carl Joy", Gender.M); // genderize.io score: 1.00
+		NAME_TO_GENDER_MAP.put("Cathy Burrow", Gender.F); // genderize.io score: 1.00
+		NAME_TO_GENDER_MAP.put("Cathy Sandrich Gelfond", Gender.F); // genderize.io score: 1.00
+		NAME_TO_GENDER_MAP.put("Cecilia Sweatman", Gender.F); // genderize.io score: 1.00
+		NAME_TO_GENDER_MAP.put("Cecily Rhett", Gender.F); // genderize.io score: 1.00
+		NAME_TO_GENDER_MAP.put("Chad Sayn", Gender.M); // source: https://www.imdb.com/name/nm0961686/
+		NAME_TO_GENDER_MAP.put("Charity Zegers", Gender.F); // genderize.io score: 0.99
 		NAME_TO_GENDER_MAP.put("Charlie Curtis", Gender.F); // photo used to determine
+		NAME_TO_GENDER_MAP.put("Charlie Clavadetscher", null); // too little data
 		NAME_TO_GENDER_MAP.put("Chelsea Harris", Gender.F); // photo used to determine
+		NAME_TO_GENDER_MAP.put("Chester Hartwell", Gender.M); // genderize.io score: 0.99
 		NAME_TO_GENDER_MAP.put("Chris Abbott", Gender.F); // source: https://en.wikipedia.org/wiki/Chris_Abbott
+		NAME_TO_GENDER_MAP.put("Chris Mark", Gender.M); // source: https://www.imdb.com/name/nm2436618/
 		NAME_TO_GENDER_MAP.put("Chris Nelson Norris", Gender.M); // genderize.io is not sure, photo used to determine
 		NAME_TO_GENDER_MAP.put("Chris Tezber", Gender.M); // genderize.io gives probability 1.0 for birth name Christopher
 		NAME_TO_GENDER_MAP.put("Chris Weeks", Gender.M); // source: https://www.imdb.com/name/nm1093840/
 		NAME_TO_GENDER_MAP.put("Chris Westlake", Gender.M); // photo used to determine
 		NAME_TO_GENDER_MAP.put("Christine Jansen", Gender.F); // photo used to determine
+		NAME_TO_GENDER_MAP.put("Christopher Gordon", Gender.M); // source: https://www.imdb.com/name/nm1341724/
 		NAME_TO_GENDER_MAP.put("Chuck Beyer", Gender.M); // source: https://www.imdb.com/name/nm0079899/
 		NAME_TO_GENDER_MAP.put("Cindy Rocco", Gender.F); // photo used to determine
 		NAME_TO_GENDER_MAP.put("Claudia Balboni", Gender.F); // wrong guess from pronouns
@@ -114,6 +203,7 @@ public class RealWorldPersonGenderFixedValueProvider implements FixedValueProvid
 		NAME_TO_GENDER_MAP.put("Dan Jurgens", Gender.M); // source: https://en.wikipedia.org/wiki/Dan_Jurgens
 		NAME_TO_GENDER_MAP.put("Dana Kramer-Rolls", Gender.F); // source: https://www.isfdb.org/cgi-bin/ea.cgi?5456
 		NAME_TO_GENDER_MAP.put("Dana Levenson", Gender.F); // photo used to determine
+		NAME_TO_GENDER_MAP.put("Dane Farwell", Gender.M); // photo used to determine
 		NAME_TO_GENDER_MAP.put("Daniel McCarthy", Gender.M); // genderize.io score: 0.99
 		NAME_TO_GENDER_MAP.put("Daniel R. Purinton", Gender.M); // Memory Alpha calls him a man
 		NAME_TO_GENDER_MAP.put("Daniel Woodrow", Gender.M); // genderize.io score: 0.99
@@ -190,6 +280,7 @@ public class RealWorldPersonGenderFixedValueProvider implements FixedValueProvid
 		NAME_TO_GENDER_MAP.put("Jack Miller", Gender.M); // genderize.io score: 0.99
 		NAME_TO_GENDER_MAP.put("Jacqueline Schultz", Gender.F); // photo used to determine
 		NAME_TO_GENDER_MAP.put("Jacquelynn King", Gender.F); // photo used to determine
+		NAME_TO_GENDER_MAP.put("Jahnel Curfman", Gender.F); // source: https://www.imdb.com/name/nm3633562/
 		NAME_TO_GENDER_MAP.put("James M. Ward", Gender.M); // source: https://www.imdb.com/name/nm0911589/
 		NAME_TO_GENDER_MAP.put("Jamie Berger", Gender.M); // source: https://www.imdb.com/name/nm1503613/
 		NAME_TO_GENDER_MAP.put("Jane Wuu", Gender.F); // genderize.io score: 0.99
@@ -213,11 +304,13 @@ public class RealWorldPersonGenderFixedValueProvider implements FixedValueProvid
 		NAME_TO_GENDER_MAP.put("Jim Thompson", null); // too little data
 		NAME_TO_GENDER_MAP.put("Jo Perry", Gender.F); // source: https://www.murderbooks.com/event/thomas-perry
 		NAME_TO_GENDER_MAP.put("Jodi Haynes", Gender.F); // photo used to determine
+		NAME_TO_GENDER_MAP.put("Jodi Johnston", Gender.F); // photo used to determine
 		NAME_TO_GENDER_MAP.put("Joe Menendez", Gender.M); // source: https://joemenendez.com/
 		NAME_TO_GENDER_MAP.put("Joe Nunez", Gender.M); // source: https://www.imdb.com/name/nm1757362/
 		NAME_TO_GENDER_MAP.put("John Fifer", Gender.M); // photo used to determine
 		NAME_TO_GENDER_MAP.put("John Kretchmer", Gender.M); // Memory Alpha calls him a man
 		NAME_TO_GENDER_MAP.put("John W. Hanley", Gender.M); // Memory Alpha calls him a man
+		NAME_TO_GENDER_MAP.put("Johnson Phan", Gender.M); // source: https://www.imdb.com/name/nm2035497/
 		NAME_TO_GENDER_MAP.put("Jordan Hoffman", Gender.M); // source: https://jordanhoffman.com/about-me/
 		NAME_TO_GENDER_MAP.put("Jordu Schell", Gender.M); // source: http://memory-alpha.fandom.com/wiki/Jordu_Schell
 		NAME_TO_GENDER_MAP.put("Joseph C. Sasgen", Gender.M); // Memory Alpha calls him a man
@@ -250,6 +343,7 @@ public class RealWorldPersonGenderFixedValueProvider implements FixedValueProvid
 		NAME_TO_GENDER_MAP.put("Kentucky Rhodes", Gender.F); // Memory Alpha calls her a woman
 		NAME_TO_GENDER_MAP.put("Kerry A. Vill", null); // too little data
 		NAME_TO_GENDER_MAP.put("Kim Friedman", Gender.F); // source: https://en.wikipedia.org/wiki/Kim_Friedman
+		NAME_TO_GENDER_MAP.put("Kimani Ray Smith", null); // source: https://www.imdb.com/name/nm0808995/
 		NAME_TO_GENDER_MAP.put("Kinsel", null); // too little data
 		NAME_TO_GENDER_MAP.put("Kip Welch", Gender.M); // source: https://www.imdb.com/name/nm0919596/
 		NAME_TO_GENDER_MAP.put("Kourtney Richard", Gender.F); // source: https://www.imdb.com/name/nm6663711/
@@ -260,6 +354,7 @@ public class RealWorldPersonGenderFixedValueProvider implements FixedValueProvid
 		NAME_TO_GENDER_MAP.put("Leigh Allyn Baker", Gender.F); // source: https://www.imdb.com/name/nm0048687/
 		NAME_TO_GENDER_MAP.put("L.A. Graf", null); // pseudonym for multiple people
 		NAME_TO_GENDER_MAP.put("L.J. Strom", null); // too little data
+		NAME_TO_GENDER_MAP.put("Lani Gelera", Gender.F); // source: https://www.imdb.com/name/nm1470339/
 		NAME_TO_GENDER_MAP.put("Laura Villari", Gender.F); // Memory Alpha calls her a woman
 		NAME_TO_GENDER_MAP.put("La Verne Harding", Gender.F); // source: https://www.imdb.com/name/nm0362354/
 		NAME_TO_GENDER_MAP.put("Laura Lee", Gender.F); // genderize.io score: 0.99
@@ -276,6 +371,7 @@ public class RealWorldPersonGenderFixedValueProvider implements FixedValueProvid
 		NAME_TO_GENDER_MAP.put("Lindsey Haun", Gender.F); // photo used to determine
 		NAME_TO_GENDER_MAP.put("Lis Bothwell", Gender.F); // source: https://www.linkedin.com/in/lisbothwell/
 		NAME_TO_GENDER_MAP.put("Lisa Michelle Cornelius", Gender.F); // photo used to determine
+		NAME_TO_GENDER_MAP.put("Lisa Tichenor", Gender.F); // Memory Alpha calls her a woman
 		NAME_TO_GENDER_MAP.put("LJ Scott", null); // too little data
 		NAME_TO_GENDER_MAP.put("Little C", null); // too little data
 		NAME_TO_GENDER_MAP.put("Loretta Shenosky", Gender.F); // Memory Alpha calls her a woman
@@ -289,11 +385,13 @@ public class RealWorldPersonGenderFixedValueProvider implements FixedValueProvid
 		NAME_TO_GENDER_MAP.put("Lynn Ledgerwood", null); // too little data
 		NAME_TO_GENDER_MAP.put("Lynnda Ferguson", Gender.F); // photo used to determine
 		NAME_TO_GENDER_MAP.put("M. Johnson", null); // too little data
+		NAME_TO_GENDER_MAP.put("Mahé Thaissa", Gender.F); // source: https://www.imdb.com/name/nm8701827/
 		NAME_TO_GENDER_MAP.put("Margaret Prentice", Gender.M); // source: https://www.imdb.com/name/nm0078642/
 		NAME_TO_GENDER_MAP.put("Makiko Konishi", Gender.F); // photo used to determine
 		NAME_TO_GENDER_MAP.put("Marina Abramyan", Gender.F); // source: https://www.imdb.com/name/nm2920285/
 		NAME_TO_GENDER_MAP.put("Marion Turk", Gender.F); // genderize.io score: 0.97
 		NAME_TO_GENDER_MAP.put("Mark Cromer", Gender.M); // source: https://www.imdb.com/name/nm1790191/
+		NAME_TO_GENDER_MAP.put("Marshall A. Bingham", Gender.M); // source: https://www.imdb.com/name/nm5805864/
 		NAME_TO_GENDER_MAP.put("Marsh Lamore", Gender.F); // also known as Marshall La More, genderize.io score for Marshall: 0.98
 		NAME_TO_GENDER_MAP.put("Martin A. Winer", Gender.M); // genderize.io score: 0.99
 		NAME_TO_GENDER_MAP.put("Mary Ann", Gender.F); // genderize.io score: 0.99
@@ -303,6 +401,7 @@ public class RealWorldPersonGenderFixedValueProvider implements FixedValueProvid
 		NAME_TO_GENDER_MAP.put("Marvellen", null); // no way of telling from the description
 		NAME_TO_GENDER_MAP.put("Mathew Hanlen", Gender.M); // genderize.io score: 0.99
 		NAME_TO_GENDER_MAP.put("Matilda Recindes", Gender.F); // photo used to determine
+		NAME_TO_GENDER_MAP.put("Matt Yanagiya", Gender.M); // source: https://www.imdb.com/name/nm1343834/
 		NAME_TO_GENDER_MAP.put("Maurice Harvey", Gender.M); // source: https://www.imdb.com/name/nm0367632/
 		NAME_TO_GENDER_MAP.put("Maurishka", Gender.F); // photo used to determine
 		NAME_TO_GENDER_MAP.put("McGhee", null); // too little data
@@ -317,11 +416,14 @@ public class RealWorldPersonGenderFixedValueProvider implements FixedValueProvid
 		NAME_TO_GENDER_MAP.put("Michelle Hurd", Gender.F); // photo used to determine
 		NAME_TO_GENDER_MAP.put("Millicent Wise", Gender.F); // photo used to determine
 		NAME_TO_GENDER_MAP.put("Mimi Kuzyk", Gender.F); // photo used to determine
+		NAME_TO_GENDER_MAP.put("Minh Ly", Gender.M); // photo used to determine
 		NAME_TO_GENDER_MAP.put("Molly Brandenburg", Gender.F); // source: https://www.imdb.com/name/nm1689441/
 		NAME_TO_GENDER_MAP.put("Molly Brink", Gender.F); // photo used to determine
 		NAME_TO_GENDER_MAP.put("Molly Rennie", Gender.F); // Memory Alpha calls her a woman
 		NAME_TO_GENDER_MAP.put("Mona Clee", Gender.F); // genderize.io score: 0.97
+		NAME_TO_GENDER_MAP.put("Monique Ganderton", Gender.F); // source: https://www.imdb.com/name/nm1244650/
 		NAME_TO_GENDER_MAP.put("Monte Thrasher", Gender.M); // source: https://www.linkedin.com/in/monte-thrasher-8500b145
+		NAME_TO_GENDER_MAP.put("Monty Simons", Gender.M); // source: https://www.imdb.com/name/nm0800720/
 		NAME_TO_GENDER_MAP.put("Murata", null); // too little data
 		NAME_TO_GENDER_MAP.put("Murray Golden", Gender.M); // source: https://www.imdb.com/name/nm0325476/
 		NAME_TO_GENDER_MAP.put("Myles", null); // too little data
@@ -350,6 +452,7 @@ public class RealWorldPersonGenderFixedValueProvider implements FixedValueProvid
 		NAME_TO_GENDER_MAP.put("Randy K. Singer", Gender.M); // genderize.io score: 0.99
 		NAME_TO_GENDER_MAP.put("Ray Shaffer", Gender.M); // source: https://myspace.com/rayshaffer
 		NAME_TO_GENDER_MAP.put("Reed (performer)", null); // too little data
+		NAME_TO_GENDER_MAP.put("Rich Cetrone", Gender.M); // photo used to determine
 		NAME_TO_GENDER_MAP.put("Riley Norris", Gender.F); // context used to determine: twin sister Grace
 		NAME_TO_GENDER_MAP.put("Rivera", null); // too little data
 		NAME_TO_GENDER_MAP.put("R.J. Hohman", null); // too little data
@@ -411,10 +514,12 @@ public class RealWorldPersonGenderFixedValueProvider implements FixedValueProvid
 		NAME_TO_GENDER_MAP.put("Tom Hallman", Gender.M); // genderize.io score: 0.99
 		NAME_TO_GENDER_MAP.put("Tom Wetterman", Gender.M); // genderize.io score: 0.99
 		NAME_TO_GENDER_MAP.put("Tony Leader", Gender.M); // source: https://www.imdb.com/name/nm0494903/
+		NAME_TO_GENDER_MAP.put("Trevor Addie", Gender.M); // source: https://www.imdb.com/name/nm1661287/
 		NAME_TO_GENDER_MAP.put("Two Steps From Hell", null); // group of two composers
 		NAME_TO_GENDER_MAP.put("Velma Wayland", Gender.F); // Memory Alpha calls her a woman
 		NAME_TO_GENDER_MAP.put("Valerie Weiss", Gender.F); // Memory Alpha calls her a woman
 		NAME_TO_GENDER_MAP.put("Vanessa Gonzalez Real", Gender.F); // photo used to determine
+		NAME_TO_GENDER_MAP.put("Victor Koman", Gender.M); // source: https://www.imdb.com/name/nm0464525/
 		NAME_TO_GENDER_MAP.put("W. Reed Moran", Gender.M); // source: https://web.csulb.edu/depts/film/faculty_moran_w.html
 		NAME_TO_GENDER_MAP.put("W.R. Thompson", null); // too little data
 		NAME_TO_GENDER_MAP.put("Wanda M. Haight", Gender.F); // genderize.io score: 0.98
