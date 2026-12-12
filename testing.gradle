@@ -5,6 +5,19 @@ task codeCoverageReport(type: JacocoReport) {
 		sourceSets it.sourceSets.main
 	}
 
+	// generated code: OpenAPI client, MapStruct mappers, Hibernate metamodel
+	afterEvaluate {
+		classDirectories.setFrom(files(classDirectories.files.collect {
+			fileTree(dir: it, excludes: [
+					'com/cezarykluczynski/stapi/client/rest/api/**',
+					'com/cezarykluczynski/stapi/client/rest/invoker/**',
+					'com/cezarykluczynski/stapi/client/rest/model/**',
+					'com/cezarykluczynski/stapi/server/**/mapper/*Impl.class',
+					'**/*_.class'
+			])
+		}))
+	}
+
 	reports {
 		xml.required = true
 		html.required = true

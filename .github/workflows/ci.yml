@@ -29,8 +29,19 @@ jobs:
           cache-read-only: ${{ github.ref != 'refs/heads/master' }}
       - name: Static checks
         run: ./gradlew checkstyleMain spotbugsMain codenarcTest
-      - name: Unit tests
-        run: ./gradlew test
+      - name: Unit tests and coverage
+        run: ./gradlew test codeCoverageReport
+      - name: Send coverage to Coveralls
+        uses: coverallsapp/github-action@8d6379e14d29928660c4ba802d8e85393440b329 # v2.3.8
+        with:
+          files: build/reports/jacoco/codeCoverageReport/codeCoverageReport.xml
+          format: jacoco
+          # JaCoCo knows only packages; the wildcard finds the module each class belongs to.
+          base-path: '*/src/main/java'
+          flag-name: jvm
+          parallel: true
+          fail-on-error: false
+          coverage-reporter-version: v0.6.22
       - name: Upload test reports
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
@@ -63,3 +74,24 @@ jobs:
       - run: npm run lint
       - run: npm run test-once-cov -- --browsers=ChromeHeadless
       - run: npm run build-prod
+      - name: Send coverage to Coveralls
+        uses: coverallsapp/github-action@8d6379e14d29928660c4ba802d8e85393440b329 # v2.3.8
+        with:
+          files: server/src/main/web/coverage/lcov.info
+          format: lcov
+          flag-name: frontend
+          parallel: true
+          fail-on-error: false
+          coverage-reporter-version: v0.6.22
+
+  coverage:
+    name: Combine coverage
+    needs: [jvm, frontend]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: coverallsapp/github-action@8d6379e14d29928660c4ba802d8e85393440b329 # v2.3.8
+        with:
+          parallel-finished: true
+          fail-on-error: false
+          coverage-reporter-version: v0.6.22

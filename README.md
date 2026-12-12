@@ -1,4 +1,5 @@
 [![CI](https://github.com/cezarykluczynski/stapi/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/cezarykluczynski/stapi/actions/workflows/ci.yml)
+[![Coverage Status](https://coveralls.io/repos/github/cezarykluczynski/stapi/badge.svg?branch=master)](https://coveralls.io/github/cezarykluczynski/stapi?branch=master)
 [![codecov](https://codecov.io/gh/cezarykluczynski/stapi/branch/master/graph/badge.svg?token=QjxVvtnLbW)](https://codecov.io/gh/cezarykluczynski/stapi)
 ![Uptime Robot ratio (30 days)](https://img.shields.io/uptimerobot/ratio/m779070850-6bfc1cd9f79d6161c6728797)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](https://opensource.org/licenses/MIT)
