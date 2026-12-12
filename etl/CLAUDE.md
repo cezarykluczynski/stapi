@@ -1,0 +1,52 @@
+# etl module
+
+Spring Batch ETL that builds the STAPI database from Memory Alpha (MA), Memory Beta (MB), genderize.io and the
+startrekcards.com WordPress API. It runs inside the server application when `spring.batch.job.enabled=true`.
+
+## How a run works
+
+- One job, `CREATE` (`JobName.JOB_CREATE`), consisting of ordered steps (`StepName`, `StepNames.JOB_STEPS`). Order,
+  enablement and commit interval per step come from `step.<name>.*` in `server/src/main/resources/application.properties`.
+- Steps run **one job execution per step**: after a step completes, `NextJobRunner` launches the next one only if
+  `PreviousStepSuccessValidator` accepts it. The validator compares entity names produced by the step against the
+  previous version of STAPI (`StepDiffProvider`, default https://stapi.co/) using thresholds from
+  `StepSuccessParametersProvider` (default: nothing removed, at most 1% added).
+- A full run takes ~5 days, mostly because the wikis are rate-limited (`source.mediawiki.*.minimalInterval`).
+  **Never start the ETL from an agent session.**
+- Optional `pg_dump` after each step: `common/backup` (`etl.backup-after-step.*`).
+
+## Package layout
+
+- `<entity>/creation/` — `configuration/<Entity>CreationConfiguration` (builds the reader from MediaWiki categories),
+  `processor/` (`<Entity>Reader`, `<Entity>Processor` = composite, `<Entity>PageProcessor` / `*TemplateProcessor`,
+  `<Entity>Writer`), `service/<Entity>PageFilter`.
+- `<entity>/link/` — second-pass steps that link already-created entities (e.g. `linkCharacters`).
+- `template/` — parsers for MediaWiki templates (sidebars), shared by many entities.
+- `mediawiki/` — MediaWiki API access (bliki), page cache, wikitext/XML parsers, rate limiting.
+- `common/` — shared processors (date/stardate/year parsing, category extraction, wikitext utilities), step diff,
+  backup, listeners.
+- `configuration/job/` — job and step wiring (`EtlJobConfiguration`, `JobBuilder`, `NextJobRunner`, step properties,
+  success validation).
+- `util/constant/` — `StepName`, `StepNames`, `CategoryTitle(s)`, `JobName`.
+
+## Parsing fixes (most common change)
+
+The wikis change their templates and conventions over time; that is the main source of ETL breakage. Follow the
+`fix-parser` skill. Patterns used in this codebase:
+
+- Fix the generic parser when the change is systemic (e.g. a template parameter got renamed).
+- For one-off bad data that cannot be parsed reliably, add an entry to the relevant `*FixedValueProvider`
+  (63 of them exist, e.g. `SeasonNumberOfEpisodesFixedValueProvider`, `RealWorldPersonGenderFixedValueProvider`).
+- Unit tests feed literal wikitext / template parts into the processor under test; keep fixtures minimal.
+
+## Registering a new step
+
+A new creation step touches, besides its own package: `StepName`, `StepNames`, `StepsProperties`,
+`StepToStepPropertiesProvider`, `StepToReadProcessorCountProvider`, `StepNameToApiProvider` (for the diff),
+`EtlJobConfiguration` (step bean), `CategoryTitle` (if new categories), `application.properties` (`step.<name>.*`,
+keep `order` consistent), and the matching tests (`EtlJobConfigurationTest`, `JobBuilderTest`,
+`StepConfigurationValidatorTest`). See the `add-entity` skill.
+
+## Tests
+
+`./gradlew :etl:test --tests '*SomeProcessorTest'`. Shared fixtures come from `util`'s test source set.

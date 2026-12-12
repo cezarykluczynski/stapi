@@ -33,11 +33,9 @@ subprojects {
 
 		minHeapSize = "64m"
 		maxHeapSize = "256m"
-
-		finalizedBy codeCoverageReport
 	}
 
 	jacoco {
-		toolVersion = "0.8.8"
+		toolVersion = libs.versions.jacoco.get()
 	}
 }

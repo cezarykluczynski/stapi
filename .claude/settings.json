@@ -1,0 +1,34 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "permissions": {
+    "allow": [
+      "Bash(./gradlew test*)",
+      "Bash(./gradlew :*:test*)",
+      "Bash(./gradlew :*:compile*)",
+      "Bash(./gradlew compile*)",
+      "Bash(./gradlew checkstyleMain*)",
+      "Bash(./gradlew spotbugsMain*)",
+      "Bash(./gradlew codenarcTest*)",
+      "Bash(./gradlew :*:checkstyleMain*)",
+      "Bash(./gradlew :*:spotbugsMain*)",
+      "Bash(./gradlew :*:codenarcTest*)",
+      "Bash(./gradlew :client:openApiGenerate*)",
+      "Bash(./gradlew dependencies*)",
+      "Bash(./gradlew :*:dependencies*)",
+      "Bash(./gradlew dependencyUpdates*)",
+      "Bash(./gradlew -q -m *)",
+      "Bash(npm run lint*)",
+      "Bash(npm run test-once*)",
+      "Bash(npm outdated*)"
+    ],
+    "deny": [
+      "Bash(./gradlew *publish*)",
+      "Bash(./gradlew *Publish*)",
+      "Bash(./gradlew *dockerize*)",
+      "Bash(./gradlew *bootRun*)",
+      "Bash(docker push*)",
+      "Read(./server/src/main/resources/application-stapi-custom.properties)",
+      "Read(./server/src/integrationTest/resources/application-test.properties)"
+    ]
+  }
+}

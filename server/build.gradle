@@ -14,7 +14,7 @@ buildscript {
 }
 
 plugins {
-	id 'org.springframework.boot' version "$springBootVersion"
+	alias(libs.plugins.spring.boot)
 	id 'war'
 }
 
@@ -23,47 +23,47 @@ def dockerPerformanceTest = sourceSets.create('dockerPerformanceTest')
 
 dependencies {
 	implementation project(':util'), project(':model'), project(':etl'), project(':client')
-	implementation group: 'org.springframework.boot', name: 'spring-boot', version: springBootVersion
-	implementation group: 'org.springframework.boot', name: 'spring-boot-starter-tomcat', version: springBootVersion
-	implementation group: 'org.springframework.boot', name: 'spring-boot-starter-web-services', version: springBootVersion
-	implementation group: 'org.springframework.boot', name: 'spring-boot-starter-batch', version: springBootVersion
-	implementation group: 'org.springframework.data', name: 'spring-data-jpa', version: springBootVersion
-	implementation group: 'org.hibernate', name: 'hibernate-core', version: hibernateVersion
-	implementation group: 'org.liquibase', name: 'liquibase-core', version: liquibaseVersion
+	implementation libs.spring.boot
+	implementation libs.spring.boot.starter.tomcat
+	implementation libs.spring.boot.starter.web.services
+	implementation libs.spring.boot.starter.batch
+	implementation libs.spring.data.jpa
+	implementation libs.hibernate.core
+	implementation libs.liquibase.core
 
 	// CXF
-	implementation group: 'org.apache.cxf', name: 'cxf-spring-boot-starter-jaxws', version: apacheCxfVersion
-	implementation group: 'org.apache.cxf', name: 'cxf-spring-boot-starter-jaxrs', version: apacheCxfVersion
-	implementation group: 'org.apache.cxf', name: 'cxf-rt-rs-security-cors', version: apacheCxfVersion
-	implementation group: 'com.fasterxml.jackson.jakarta.rs', name: 'jackson-jakarta-rs-json-provider', version: jacksonVersion
-	implementation group: 'com.fasterxml.jackson.datatype', name: 'jackson-datatype-jsr310', version: jacksonVersion
+	implementation libs.cxf.spring.boot.starter.jaxws
+	implementation libs.cxf.spring.boot.starter.jaxrs
+	implementation libs.cxf.rt.rs.security.cors
+	implementation libs.jackson.jakarta.rs.json.provider
+	implementation libs.jackson.datatype.jsr310
 
 	// Utils
-	implementation "org.mapstruct:mapstruct:$mapstructVersion"
-	annotationProcessor "org.mapstruct:mapstruct-processor:$mapstructVersion"
-	implementation group: 'org.zeroturnaround', name: 'zt-zip', version: ztZipVersion
-	implementation group: 'org.aspectj', name: 'aspectjweaver', version: '1.9.19'
+	implementation libs.mapstruct
+	annotationProcessor libs.mapstruct.processor
+	implementation libs.zt.zip
+	implementation libs.aspectjweaver
 
 	// Other
 	// required because otherwise Groovy tests cannot be compiled with not found class javax.servlet.ServletContext
 	// probably some problem with Groovy 4.0.x or Spock 2.3, should be checked later
-	implementation group: 'javax.servlet', name: 'javax.servlet-api', version: '4.0.1'
-	implementation group: 'javax.json', name: 'javax.json-api', version:  javaxJsonApiVersion
-	implementation group: 'org.glassfish', name: 'javax.json', version: javaxJsonApiVersion
+	implementation libs.javax.servlet.api
+	implementation libs.javax.json.api
+	implementation libs.glassfish.javax.json
 
-	testImplementation group: 'org.spockframework', name: 'spock-spring', version: '2.3-groovy-4.0'
-	testImplementation group: 'org.springframework.boot', name: 'spring-boot-starter-test', version: springBootVersion
+	testImplementation libs.spock.spring
+	testImplementation libs.spring.boot.starter.test
 	testImplementation project(':util').sourceSets.test.output
 
 	integrationTestImplementation project(':server').sourceSets.main.output
-	integrationTestImplementation group: 'org.spockframework', name: 'spock-spring', version: '2.3-groovy-4.0'
-	integrationTestImplementation group: 'org.springframework.boot', name: 'spring-boot-starter-web', version: springBootVersion
-	integrationTestImplementation group: 'org.springframework.boot', name: 'spring-boot-starter-test', version: springBootVersion
-	integrationTestImplementation group: 'com.google.code.gson', name: 'gson', version: '2.10.1'
+	integrationTestImplementation libs.spock.spring
+	integrationTestImplementation libs.spring.boot.starter.web
+	integrationTestImplementation libs.spring.boot.starter.test
+	integrationTestImplementation libs.gson
 
 	dockerPerformanceTestImplementation project(':server').sourceSets.main.output
-	dockerPerformanceTestImplementation group: 'org.spockframework', name: 'spock-spring', version: '2.3-groovy-4.0'
-	dockerPerformanceTestImplementation "org.testcontainers:spock:1.18.0"
+	dockerPerformanceTestImplementation libs.spock.spring
+	dockerPerformanceTestImplementation libs.testcontainers.spock
 }
 
 apply from: 'codeGen.gradle'

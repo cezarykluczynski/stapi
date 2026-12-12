@@ -1,0 +1,122 @@
+# Single source of truth for dependency, plugin and tool versions (update with ./gradlew dependencyUpdates).
+# The project's own version (stapiVersion) stays in gradle.properties.
+
+[versions]
+springBoot = "3.0.6"
+springData = "3.0.5"
+hibernate = "6.2.2.Final"
+apacheCxf = "4.0.0"
+liquibase = "4.21.1"
+jackson = "2.15.0"
+mapstruct = "1.5.5.Final"
+ztZip = "1.15"
+commonsLang = "3.12.0"
+byteBuddy = "1.12.20"
+jakartaPersistenceApi = "3.1.0"
+jsoup = "1.16.1"
+javaxJsonApi = "1.1.4"
+okHttp = "4.11.0"
+okHttpLegacy = "2.7.5"
+groovy = "4.0.11"
+spock = "2.3-groovy-4.0"
+logback = "1.4.5"
+spotbugs = "4.7.3"
+checkstyle = "10.9.3"
+codenarc = "3.2.0"
+jacoco = "0.8.8"
+gson = "2.10.1"
+javaxServletApi = "4.0.1"
+
+[libraries]
+# Build script classpath
+zt-zip = { module = "org.zeroturnaround:zt-zip", version.ref = "ztZip" }
+spotbugs-gradle-plugin = { module = "com.github.spotbugs.snom:spotbugs-gradle-plugin", version = "5.0.14" }
+
+# Code quality tools (declared here so their versions are tracked; wired via toolVersion in build.gradle)
+checkstyle = { module = "com.puppycrawl.tools:checkstyle", version.ref = "checkstyle" }
+codenarc = { module = "org.codenarc:CodeNarc", version.ref = "codenarc" }
+spotbugs = { module = "com.github.spotbugs:spotbugs", version.ref = "spotbugs" }
+jacoco-agent = { module = "org.jacoco:org.jacoco.agent", version.ref = "jacoco" }
+
+# Common (all projects)
+jakartaee-web-api = { module = "jakarta.platform:jakarta.jakartaee-web-api", version = "10.0.0" }
+json = { module = "org.json:json", version = "20230227" }
+guava = { module = "com.google.guava:guava", version = "31.1-jre" }
+commons-lang3 = { module = "org.apache.commons:commons-lang3", version.ref = "commonsLang" }
+commons-validator = { module = "commons-validator:commons-validator", version = "1.7" }
+commons-logging = { module = "commons-logging:commons-logging", version = "1.2" }
+commons-text = { module = "org.apache.commons:commons-text", version = "1.10.0" }
+commons-io = { module = "commons-io:commons-io", version = "2.11.0" }
+reflections = { module = "org.reflections:reflections", version = "0.10.2" }
+spotbugs-annotations = { module = "com.github.spotbugs:spotbugs-annotations", version.ref = "spotbugs" }
+logback-core = { module = "ch.qos.logback:logback-core", version.ref = "logback" }
+logback-classic = { module = "ch.qos.logback:logback-classic", version.ref = "logback" }
+
+# Testing
+groovy = { module = "org.apache.groovy:groovy", version.ref = "groovy" }
+spock-core = { module = "org.spockframework:spock-core", version.ref = "spock" }
+spock-spring = { module = "org.spockframework:spock-spring", version.ref = "spock" }
+byte-buddy = { module = "net.bytebuddy:byte-buddy", version.ref = "byteBuddy" }
+javaparser-core = { module = "com.github.javaparser:javaparser-core", version = "3.25.2" }
+cglib-nodep = { module = "cglib:cglib-nodep", version = "3.3.0" }
+objenesis = { module = "org.objenesis:objenesis", version = "3.3" }
+testcontainers-spock = { module = "org.testcontainers:spock", version = "1.18.0" }
+
+# Spring
+spring-boot = { module = "org.springframework.boot:spring-boot", version.ref = "springBoot" }
+spring-boot-starter-batch = { module = "org.springframework.boot:spring-boot-starter-batch", version.ref = "springBoot" }
+spring-boot-starter-data-jpa = { module = "org.springframework.boot:spring-boot-starter-data-jpa", version.ref = "springBoot" }
+spring-boot-starter-jdbc = { module = "org.springframework.boot:spring-boot-starter-jdbc", version.ref = "springBoot" }
+spring-boot-starter-test = { module = "org.springframework.boot:spring-boot-starter-test", version.ref = "springBoot" }
+spring-boot-starter-tomcat = { module = "org.springframework.boot:spring-boot-starter-tomcat", version.ref = "springBoot" }
+spring-boot-starter-web = { module = "org.springframework.boot:spring-boot-starter-web", version.ref = "springBoot" }
+spring-boot-starter-web-services = { module = "org.springframework.boot:spring-boot-starter-web-services", version.ref = "springBoot" }
+spring-data-commons = { module = "org.springframework.data:spring-data-commons", version.ref = "springData" }
+spring-data-jpa = { module = "org.springframework.data:spring-data-jpa", version.ref = "springData" }
+
+# Persistence
+hibernate-core = { module = "org.hibernate:hibernate-core", version.ref = "hibernate" }
+hibernate-jpamodelgen = { module = "org.hibernate:hibernate-jpamodelgen", version.ref = "hibernate" }
+jakarta-persistence-api = { module = "jakarta.persistence:jakarta.persistence-api", version.ref = "jakartaPersistenceApi" }
+liquibase-core = { module = "org.liquibase:liquibase-core", version.ref = "liquibase" }
+hikaricp = { module = "com.zaxxer:HikariCP", version = "5.0.1" }
+postgresql = { module = "org.postgresql:postgresql", version = "42.6.0" }
+
+# Server
+cxf-spring-boot-starter-jaxws = { module = "org.apache.cxf:cxf-spring-boot-starter-jaxws", version.ref = "apacheCxf" }
+cxf-spring-boot-starter-jaxrs = { module = "org.apache.cxf:cxf-spring-boot-starter-jaxrs", version.ref = "apacheCxf" }
+cxf-rt-rs-security-cors = { module = "org.apache.cxf:cxf-rt-rs-security-cors", version.ref = "apacheCxf" }
+jackson-jakarta-rs-json-provider = { module = "com.fasterxml.jackson.jakarta.rs:jackson-jakarta-rs-json-provider", version.ref = "jackson" }
+jackson-datatype-jsr310 = { module = "com.fasterxml.jackson.datatype:jackson-datatype-jsr310", version.ref = "jackson" }
+mapstruct = { module = "org.mapstruct:mapstruct", version.ref = "mapstruct" }
+mapstruct-processor = { module = "org.mapstruct:mapstruct-processor", version.ref = "mapstruct" }
+aspectjweaver = { module = "org.aspectj:aspectjweaver", version = "1.9.19" }
+javax-servlet-api = { module = "javax.servlet:javax.servlet-api", version.ref = "javaxServletApi" }
+javax-json-api = { module = "javax.json:javax.json-api", version.ref = "javaxJsonApi" }
+glassfish-javax-json = { module = "org.glassfish:javax.json", version.ref = "javaxJsonApi" }
+gson = { module = "com.google.code.gson:gson", version.ref = "gson" }
+
+# ETL
+java-string-similarity = { module = "info.debatty:java-string-similarity", version = "2.0.0" }
+bliki-core = { module = "info.bliki.wiki:bliki-core", version = "3.1.0" }
+wp-api-v2-client-java = { module = "com.afrozaar.wordpress:wp-api-v2-client-java", version = "4.8.3" }
+jsoup = { module = "org.jsoup:jsoup", version.ref = "jsoup" }
+hklib = { module = "com.thekayani:hklib", version = "1.3.1" }
+okhttp-legacy = { module = "com.squareup.okhttp:okhttp", version.ref = "okHttpLegacy" }
+okhttp-legacy-logging-interceptor = { module = "com.squareup.okhttp:logging-interceptor", version.ref = "okHttpLegacy" }
+
+# Client
+okhttp = { module = "com.squareup.okhttp3:okhttp", version.ref = "okHttp" }
+okhttp-logging-interceptor = { module = "com.squareup.okhttp3:logging-interceptor", version.ref = "okHttp" }
+gson-fire = { module = "io.gsonfire:gson-fire", version = "1.8.5" }
+jsr311-api = { module = "javax.ws.rs:jsr311-api", version = "1.1.1" }
+javax-ws-rs-api = { module = "javax.ws.rs:javax.ws.rs-api", version = "2.1.1" }
+javax-annotation-api = { module = "javax.annotation:javax.annotation-api", version = "1.3.2" }
+
+[plugins]
+freefair-lombok = { id = "io.freefair.lombok", version = "8.0.1" }
+nexus-publish = { id = "io.github.gradle-nexus.publish-plugin", version = "1.3.0" }
+ben-manes-versions = { id = "com.github.ben-manes.versions", version = "0.46.0" }
+spring-dependency-management = { id = "io.spring.dependency-management", version = "1.1.0" }
+spring-boot = { id = "org.springframework.boot", version.ref = "springBoot" }
+openapi-generator = { id = "org.openapi.generator", version = "6.5.0" }

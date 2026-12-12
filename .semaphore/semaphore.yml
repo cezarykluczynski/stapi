@@ -21,7 +21,7 @@ blocks:
           commands:
             - sem-version java 17
             - checkout --use-cache
-            - ./gradlew checkstyleMain spotbugsMain codenarcTest test
+            - ./gradlew checkstyleMain spotbugsMain codenarcTest test codeCoverageReport
             - npm install -g junit-report-merger@3.0.0 && jrm build/junit-xml-jvm-report.xml "./**/build/test-results/test/TEST-*.xml"
             - 'bash <(curl -s https://codecov.io/bash) -f "build/reports/jacoco/codeCoverageReport/codeCoverageReport.xml"'
       epilogue:
