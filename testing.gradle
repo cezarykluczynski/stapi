@@ -1,3 +1,7 @@
+jacoco {
+	toolVersion = libs.versions.jacoco.get()
+}
+
 task codeCoverageReport(type: JacocoReport) {
 	executionData fileTree(project.rootDir.absolutePath).include("**/jacoco/*.exec")
 
@@ -22,7 +26,7 @@ task codeCoverageReport(type: JacocoReport) {
 		xml.required = true
 		html.required = true
 		csv.required = false
-		html.destination file("${buildDir}/reports/jacoco")
+		html.outputLocation = layout.buildDirectory.dir("reports/jacoco")
 	}
 	dependsOn('test')
 }
@@ -32,6 +36,10 @@ codeCoverageReport.dependsOn {
 }
 
 subprojects {
+	jacoco {
+		toolVersion = libs.versions.jacoco.get()
+	}
+
 	test {
 		jacoco {
 			destinationFile =  layout.buildDirectory.file("jacoco/${name}.exec").get().asFile
@@ -46,9 +54,5 @@ subprojects {
 
 		minHeapSize = "64m"
 		maxHeapSize = "256m"
-	}
-
-	jacoco {
-		toolVersion = libs.versions.jacoco.get()
 	}
 }
