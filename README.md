@@ -1,4 +1,4 @@
-[![Build Status](https://cezarykluczynski.semaphoreci.com/badges/stapi.svg?style=shields)](https://cezarykluczynski.semaphoreci.com/projects/stapi)
+[![CI](https://github.com/cezarykluczynski/stapi/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/cezarykluczynski/stapi/actions/workflows/ci.yml)
 [![codecov](https://codecov.io/gh/cezarykluczynski/stapi/branch/master/graph/badge.svg?token=QjxVvtnLbW)](https://codecov.io/gh/cezarykluczynski/stapi)
 ![Uptime Robot ratio (30 days)](https://img.shields.io/uptimerobot/ratio/m779070850-6bfc1cd9f79d6161c6728797)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](https://opensource.org/licenses/MIT)
