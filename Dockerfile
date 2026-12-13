@@ -1,4 +1,4 @@
-FROM postgres:15.20-alpine3.25
+FROM postgres:17.12-alpine3.25
 RUN apk update && apk upgrade && apk add openjdk25-jre
 ARG STAPI_DATA_VERSION=$STAPI_DATA_VERSION
 ENV POSTGRES_PASSWORD=postgres86
