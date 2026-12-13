@@ -121,7 +121,10 @@ class NpmRunBuild extends DefaultTask {
 		pb.inheritIO()
 
 		Process proc = pb.start()
-		proc.waitFor()
+		int exitCode = proc.waitFor()
+		if (exitCode != 0) {
+			throw new GradleException("Frontend build (npm run build-prod) failed with exit code ${exitCode}.")
+		}
 	}
 }
 
