@@ -17,8 +17,8 @@ jsoup = "1.16.1"
 javaxJsonApi = "1.1.4"
 okHttp = "4.11.0"
 okHttpLegacy = "2.7.5"
-groovy = "4.0.11"
-spock = "2.3-groovy-4.0"
+groovy = "4.0.33"
+spock = "2.5-groovy-4.0"
 logback = "1.5.34"
 spotbugs = "4.10.5"
 checkstyle = "12.3.1"
@@ -47,7 +47,7 @@ commons-lang3 = { module = "org.apache.commons:commons-lang3", version.ref = "co
 commons-validator = { module = "commons-validator:commons-validator", version = "1.7" }
 commons-logging = { module = "commons-logging:commons-logging", version = "1.2" }
 commons-text = { module = "org.apache.commons:commons-text", version = "1.10.0" }
-commons-io = { module = "commons-io:commons-io", version = "2.11.0" }
+commons-io = { module = "commons-io:commons-io", version = "2.22.0" }
 reflections = { module = "org.reflections:reflections", version = "0.10.2" }
 spotbugs-annotations = { module = "com.github.spotbugs:spotbugs-annotations", version.ref = "spotbugs" }
 logback-core = { module = "ch.qos.logback:logback-core", version.ref = "logback" }
@@ -58,10 +58,10 @@ groovy = { module = "org.apache.groovy:groovy", version.ref = "groovy" }
 spock-core = { module = "org.spockframework:spock-core", version.ref = "spock" }
 spock-spring = { module = "org.spockframework:spock-spring", version.ref = "spock" }
 byte-buddy = { module = "net.bytebuddy:byte-buddy", version.ref = "byteBuddy" }
-javaparser-core = { module = "com.github.javaparser:javaparser-core", version = "3.25.2" }
+javaparser-core = { module = "com.github.javaparser:javaparser-core", version = "3.28.2" }
 cglib-nodep = { module = "cglib:cglib-nodep", version = "3.3.0" }
-objenesis = { module = "org.objenesis:objenesis", version = "3.3" }
-testcontainers-spock = { module = "org.testcontainers:spock", version = "1.18.0" }
+objenesis = { module = "org.objenesis:objenesis", version = "3.6" }
+testcontainers-spock = { module = "org.testcontainers:spock", version = "1.21.4" }
 
 # Spring
 spring-boot = { module = "org.springframework.boot:spring-boot", version.ref = "springBoot" }
