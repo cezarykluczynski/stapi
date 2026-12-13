@@ -61,7 +61,7 @@ Before declaring work done: run the affected modules' tests and the static check
   on the narrowest element (codebase precedent) and explain why.
 - SpotBugs findings are fixed, or suppressed with `@SuppressFBWarnings("CODE")` + a reason when a false positive.
 - Groovy tests follow CodeNarc rules in `config/codenarc/codenarc.groovy` (single quotes, `void "test name"()`).
-- Generated code is never edited by hand: `client/src/main/java/.../client/rest/{api,invoker,model}`,
+- Generated code is never edited by hand: the OpenAPI client in `client/build/generated/openapi`,
   `server/src/main/generated`, Hibernate metamodel `*_` classes.
 - Schema changes: see `model/CLAUDE.md` (Liquibase).
 - Keep changes minimal and focused; no drive-by reformatting of unrelated code.

@@ -17,7 +17,7 @@ dependencies {
 	// probably some problem with Groovy 4.0.x or Spock 2.3, should be checked later
 	implementation libs.javax.servlet.api
 	annotationProcessor libs.hibernate.jpamodelgen
-	testImplementation project(':util').sourceSets.test.output
+	testImplementation rootProject.project(':util').sourceSets.test.output
 }
 
 tasks.withType(JavaCompile) {

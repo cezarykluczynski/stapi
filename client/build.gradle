@@ -37,7 +37,7 @@ dependencies {
 	implementation libs.jsr311.api
 	implementation libs.javax.ws.rs.api
 	implementation libs.javax.annotation.api
-	testImplementation project(':util').sourceSets.test.output
+	testImplementation rootProject.project(':util').sourceSets.test.output
 }
 
 apply plugin: 'org.openapi.generator'
@@ -51,7 +51,8 @@ openApiGenerate {
 	generateApiTests = false
 	generateApiDocumentation = false
 	inputSpec = "$rootDir/client/src/main/resources/openapi/stapi.yaml".toString()
-	outputDir = "$rootDir/client/".toString()
+	outputDir = layout.buildDirectory.dir("generated/openapi").get().asFile.toString()
+	ignoreFileOverride = "$rootDir/client/.openapi-generator-ignore".toString()
 	apiPackage = "com.cezarykluczynski.stapi.client.rest.api"
 	invokerPackage = "com.cezarykluczynski.stapi.client.rest.invoker"
 	modelPackage = "com.cezarykluczynski.stapi.client.rest.model"
@@ -65,6 +66,9 @@ openApiGenerate {
 	httpUserAgent = "STAPI/java/$stapiVersion"
 }
 
+sourceSets.main.java.srcDir(layout.buildDirectory.dir("generated/openapi/src/main/java"))
+
+// generated sources used to live in src/main/java; remove leftovers so they don't clash with build/generated
 clean.doFirst {
 	delete "${rootDir}/client/src/main/java/com/cezarykluczynski/stapi/client/rest/api/"
 	delete "${rootDir}/client/src/main/java/com/cezarykluczynski/stapi/client/rest/invoker/"
@@ -97,10 +101,6 @@ task sourcesJar(type: Jar) {
 	archiveClassifier = 'sources'
 	from sourceSets.main.allSource
 	dependsOn('openApiGenerate')
-}
-
-artifacts {
-	archives javadocJar, sourcesJar
 }
 
 java {
@@ -175,12 +175,12 @@ publishing {
 	}
 	repositories {
 		maven {
-			url version.endsWith('SNAPSHOT')
+			url = version.endsWith('SNAPSHOT')
 					? "https://oss.sonatype.org/content/repositories/snapshots/"
 					: "https://oss.sonatype.org/service/local/staging/deploy/maven2/"
 			credentials {
-				username(project.findProperty("ossrhUsername") as String)
-				password(project.findProperty("ossrhPassword") as String)
+				username = project.findProperty("ossrhUsername") as String
+				password = project.findProperty("ossrhPassword") as String
 			}
 		}
 	}
@@ -191,7 +191,7 @@ signing {
 }
 
 javadoc {
-	failOnError(false)
+	failOnError = false
 	options.addStringOption('Xdoclint:none', '-quiet')
 	if(JavaVersion.current().isJava9Compatible()) {
 		options.addBooleanOption('html5', true)

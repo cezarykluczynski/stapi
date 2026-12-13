@@ -20,5 +20,5 @@ dependencies {
 	implementation libs.okhttp.legacy
 	implementation libs.okhttp.legacy.logging.interceptor
 
-	testImplementation project(':util').sourceSets.test.output
+	testImplementation rootProject.project(':util').sourceSets.test.output
 }

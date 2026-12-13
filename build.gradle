@@ -5,7 +5,7 @@ buildscript {
 	repositories {
 		mavenCentral()
 		maven {
-			url 'https://plugins.gradle.org/m2/'
+			url = 'https://plugins.gradle.org/m2/'
 		}
 	}
 	dependencies {
@@ -23,6 +23,9 @@ plugins {
 	alias(libs.plugins.ben.manes.versions)
 	alias(libs.plugins.spring.dependency.management)
 }
+
+// the version catalog is only declared on the root project; subproject blocks below use this reference
+def catalog = libs
 
 allprojects {
 	apply plugin: 'idea'
@@ -72,36 +75,37 @@ allprojects {
 	configurations.all {
 		resolutionStrategy {
 			// multiple versions
-			force libs.logback.core
-			force libs.logback.classic
+			force catalog.logback.core
+			force catalog.logback.classic
 			// multiple versions
-			force libs.spring.data.jpa
+			force catalog.spring.data.jpa
 			// multiple versions
-			force libs.byte.buddy
+			force catalog.byte.buddy
 		}
 	}
 
 	dependencies {
-		implementation libs.jakartaee.web.api
+		implementation catalog.jakartaee.web.api
 
 		// Utils
-		implementation libs.json
-		implementation libs.guava
-		implementation libs.commons.lang3
-		implementation libs.commons.validator
-		implementation libs.commons.logging
-		implementation libs.commons.text
-		implementation libs.reflections
-		implementation libs.spotbugs.annotations
+		implementation catalog.json
+		implementation catalog.guava
+		implementation catalog.commons.lang3
+		implementation catalog.commons.validator
+		implementation catalog.commons.logging
+		implementation catalog.commons.text
+		implementation catalog.reflections
+		implementation catalog.spotbugs.annotations
 
 		// Testing
-		testImplementation libs.commons.io
-		testImplementation libs.groovy
-		testImplementation libs.spock.core
-		testImplementation libs.byte.buddy
-		testImplementation libs.javaparser.core
-		testImplementation libs.cglib.nodep
-		testImplementation libs.objenesis
+		testImplementation catalog.commons.io
+		testImplementation catalog.groovy
+		testImplementation catalog.spock.core
+		testImplementation catalog.byte.buddy
+		testImplementation catalog.javaparser.core
+		testImplementation catalog.cglib.nodep
+		testImplementation catalog.objenesis
+		testRuntimeOnly catalog.junit.platform.launcher
 	}
 
 	test {
@@ -110,12 +114,12 @@ allprojects {
 	}
 
 	checkstyle {
-		toolVersion = libs.versions.checkstyle.get()
+		toolVersion = catalog.versions.checkstyle.get()
 	}
 
 	codenarc {
 		configFile = "$rootDir/config/codenarc/codenarc.groovy" as File
-		toolVersion = libs.versions.codenarc.get()
+		toolVersion = catalog.versions.codenarc.get()
 	}
 
 	checkstyleMain {
@@ -126,12 +130,12 @@ allprojects {
 
 	plugins.withId('io.freefair.lombok') {
 		lombok {
-			version = libs.versions.lombok.get()
+			version = catalog.versions.lombok.get()
 		}
 	}
 
 	spotbugs {
-		toolVersion = libs.versions.spotbugs.get()
+		toolVersion = catalog.versions.spotbugs.get()
 		excludeFilter.set(file("$rootProject.projectDir/config/spotbugs/spotbugs-filter-exclude.xml"))
 	}
 
@@ -174,6 +178,6 @@ nexusPublishing {
 
 apply from: 'testing.gradle'
 
-group 'com.cezarykluczynski.stapi'
-version "$stapiVersion"
+group = 'com.cezarykluczynski.stapi'
+version = "$stapiVersion"
 

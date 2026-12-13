@@ -1,5 +1,7 @@
+def catalog = libs
+
 jacoco {
-	toolVersion = libs.versions.jacoco.get()
+	toolVersion = catalog.versions.jacoco.get()
 }
 
 task codeCoverageReport(type: JacocoReport) {
@@ -37,7 +39,7 @@ codeCoverageReport.dependsOn {
 
 subprojects {
 	jacoco {
-		toolVersion = libs.versions.jacoco.get()
+		toolVersion = catalog.versions.jacoco.get()
 	}
 
 	test {

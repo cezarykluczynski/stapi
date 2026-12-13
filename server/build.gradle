@@ -5,10 +5,10 @@ buildscript {
 	repositories {
 		mavenCentral()
 		maven {
-			url 'https://plugins.gradle.org/m2/'
+			url = 'https://plugins.gradle.org/m2/'
 		}
 		maven {
-			url 'https://repo.spring.io/libs-release'
+			url = 'https://repo.spring.io/libs-release'
 		}
 	}
 }
@@ -53,15 +53,15 @@ dependencies {
 
 	testImplementation libs.spock.spring
 	testImplementation libs.spring.boot.starter.test
-	testImplementation project(':util').sourceSets.test.output
+	testImplementation rootProject.project(':util').sourceSets.test.output
 
-	integrationTestImplementation project(':server').sourceSets.main.output
+	integrationTestImplementation sourceSets.main.output
 	integrationTestImplementation libs.spock.spring
 	integrationTestImplementation libs.spring.boot.starter.web
 	integrationTestImplementation libs.spring.boot.starter.test
 	integrationTestImplementation libs.gson
 
-	dockerPerformanceTestImplementation project(':server').sourceSets.main.output
+	dockerPerformanceTestImplementation sourceSets.main.output
 	dockerPerformanceTestImplementation libs.spock.spring
 	dockerPerformanceTestImplementation libs.testcontainers.spock
 }
@@ -130,11 +130,14 @@ class NpmRunBuild extends DefaultTask {
 
 class CopyDocs extends DefaultTask {
 
+	@Internal
+	final File rootDirectory = project.rootDir
+
 	@TaskAction
 	def copy() {
 		def dir = new File('./client/src/main/resources/')
 		dir.eachFileRecurse (FileType.FILES) { file ->
-			File destination = new File(project.rootDir, 'server/build/resources/main/' + file.getPath().substring(2))
+			File destination = new File(rootDirectory, 'server/build/resources/main/' + file.getPath().substring(2))
 			destination.parentFile.mkdirs()
 			FileUtils.copyFile(file, destination)
 		}
