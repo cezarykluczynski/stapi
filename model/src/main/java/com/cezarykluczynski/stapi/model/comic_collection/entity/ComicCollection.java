@@ -74,62 +74,62 @@ public class ComicCollection extends PageAwareEntity implements PageAware {
 
 	@ManyToMany(fetch = FetchType.LAZY, cascade = CascadeType.ALL)
 	@JoinTable(name = "comic_collections_series",
-			joinColumns = @JoinColumn(name = "comic_collection_id", nullable = false, updatable = false),
-			inverseJoinColumns = @JoinColumn(name = "comic_series_id", nullable = false, updatable = false))
+			joinColumns = @JoinColumn(name = "comic_collection_id", nullable = false),
+			inverseJoinColumns = @JoinColumn(name = "comic_series_id", nullable = false))
 	private Set<ComicSeries> comicSeries = Sets.newHashSet();
 
 	@ManyToMany(fetch = FetchType.LAZY, cascade = CascadeType.ALL)
 	@JoinTable(name = "comic_collections_child_series",
-			joinColumns = @JoinColumn(name = "comic_collection_id", nullable = false, updatable = false),
-			inverseJoinColumns = @JoinColumn(name = "comic_series_id", nullable = false, updatable = false))
+			joinColumns = @JoinColumn(name = "comic_collection_id", nullable = false),
+			inverseJoinColumns = @JoinColumn(name = "comic_series_id", nullable = false))
 	private Set<ComicSeries> childComicSeries = Sets.newHashSet();
 
 	@ManyToMany(fetch = FetchType.LAZY, cascade = CascadeType.ALL)
 	@JoinTable(name = "comic_collections_writers",
-			joinColumns = @JoinColumn(name = "comic_collection_id", nullable = false, updatable = false),
-			inverseJoinColumns = @JoinColumn(name = "staff_id", nullable = false, updatable = false))
+			joinColumns = @JoinColumn(name = "comic_collection_id", nullable = false),
+			inverseJoinColumns = @JoinColumn(name = "staff_id", nullable = false))
 	private Set<Staff> writers = Sets.newHashSet();
 
 	@ManyToMany(fetch = FetchType.LAZY, cascade = CascadeType.ALL)
 	@JoinTable(name = "comic_collections_artists",
-			joinColumns = @JoinColumn(name = "comic_collection_id", nullable = false, updatable = false),
-			inverseJoinColumns = @JoinColumn(name = "staff_id", nullable = false, updatable = false))
+			joinColumns = @JoinColumn(name = "comic_collection_id", nullable = false),
+			inverseJoinColumns = @JoinColumn(name = "staff_id", nullable = false))
 	private Set<Staff> artists = Sets.newHashSet();
 
 	@ManyToMany(fetch = FetchType.LAZY, cascade = CascadeType.ALL)
 	@JoinTable(name = "comic_collections_editors",
-			joinColumns = @JoinColumn(name = "comic_collection_id", nullable = false, updatable = false),
-			inverseJoinColumns = @JoinColumn(name = "staff_id", nullable = false, updatable = false))
+			joinColumns = @JoinColumn(name = "comic_collection_id", nullable = false),
+			inverseJoinColumns = @JoinColumn(name = "staff_id", nullable = false))
 	private Set<Staff> editors = Sets.newHashSet();
 
 	@ManyToMany(fetch = FetchType.LAZY, cascade = CascadeType.ALL)
 	@JoinTable(name = "comic_collections_staff",
-			joinColumns = @JoinColumn(name = "comic_collection_id", nullable = false, updatable = false),
-			inverseJoinColumns = @JoinColumn(name = "staff_id", nullable = false, updatable = false))
+			joinColumns = @JoinColumn(name = "comic_collection_id", nullable = false),
+			inverseJoinColumns = @JoinColumn(name = "staff_id", nullable = false))
 	private Set<Staff> staff = Sets.newHashSet();
 
 	@ManyToMany(fetch = FetchType.LAZY, cascade = CascadeType.ALL)
 	@JoinTable(name = "comic_collections_publishers",
-			joinColumns = @JoinColumn(name = "comic_collection_id", nullable = false, updatable = false),
-			inverseJoinColumns = @JoinColumn(name = "company_id", nullable = false, updatable = false))
+			joinColumns = @JoinColumn(name = "comic_collection_id", nullable = false),
+			inverseJoinColumns = @JoinColumn(name = "company_id", nullable = false))
 	private Set<Company> publishers = Sets.newHashSet();
 
 	@ManyToMany(fetch = FetchType.LAZY, cascade = CascadeType.ALL)
 	@JoinTable(name = "comic_collections_characters",
-			joinColumns = @JoinColumn(name = "comic_collection_id", nullable = false, updatable = false),
-			inverseJoinColumns = @JoinColumn(name = "character_id", nullable = false, updatable = false))
+			joinColumns = @JoinColumn(name = "comic_collection_id", nullable = false),
+			inverseJoinColumns = @JoinColumn(name = "character_id", nullable = false))
 	private Set<Character> characters = Sets.newHashSet();
 
 	@ManyToMany(fetch = FetchType.LAZY, cascade = CascadeType.ALL)
 	@JoinTable(name = "comic_collections_references",
-			joinColumns = @JoinColumn(name = "comic_collection_id", nullable = false, updatable = false),
-			inverseJoinColumns = @JoinColumn(name = "reference_id", nullable = false, updatable = false))
+			joinColumns = @JoinColumn(name = "comic_collection_id", nullable = false),
+			inverseJoinColumns = @JoinColumn(name = "reference_id", nullable = false))
 	private Set<Reference> references = Sets.newHashSet();
 
 	@ManyToMany(fetch = FetchType.LAZY, cascade = CascadeType.ALL)
 	@JoinTable(name = "comic_collections_comics",
-			joinColumns = @JoinColumn(name = "comic_collection_id", nullable = false, updatable = false),
-			inverseJoinColumns = @JoinColumn(name = "comics_id", nullable = false, updatable = false))
+			joinColumns = @JoinColumn(name = "comic_collection_id", nullable = false),
+			inverseJoinColumns = @JoinColumn(name = "comics_id", nullable = false))
 	private Set<Comics> comics = Sets.newHashSet();
 
 }

@@ -2,16 +2,16 @@
 # The project's own version (stapiVersion) stays in gradle.properties.
 
 [versions]
-springBoot = "3.0.6"
-springData = "3.0.5"
-hibernate = "6.2.2.Final"
-apacheCxf = "4.0.0"
-liquibase = "4.21.1"
-jackson = "2.15.0"
-mapstruct = "1.5.5.Final"
+springBoot = "3.5.16"
+springData = "3.5.13"
+hibernate = "6.6.53.Final"
+apacheCxf = "4.1.10"
+liquibase = "4.31.1"
+jackson = "2.21.4"
+mapstruct = "1.6.3"
 ztZip = "1.18.3"
 commonsLang = "3.12.0"
-byteBuddy = "1.12.20"
+byteBuddy = "1.17.8"
 jakartaPersistenceApi = "3.1.0"
 jsoup = "1.16.1"
 javaxJsonApi = "1.1.4"
@@ -19,7 +19,7 @@ okHttp = "4.11.0"
 okHttpLegacy = "2.7.5"
 groovy = "4.0.11"
 spock = "2.3-groovy-4.0"
-logback = "1.4.5"
+logback = "1.5.34"
 spotbugs = "4.10.5"
 checkstyle = "12.3.1"
 codenarc = "3.7.0-groovy-4.0"
@@ -80,8 +80,8 @@ hibernate-core = { module = "org.hibernate:hibernate-core", version.ref = "hiber
 hibernate-jpamodelgen = { module = "org.hibernate:hibernate-jpamodelgen", version.ref = "hibernate" }
 jakarta-persistence-api = { module = "jakarta.persistence:jakarta.persistence-api", version.ref = "jakartaPersistenceApi" }
 liquibase-core = { module = "org.liquibase:liquibase-core", version.ref = "liquibase" }
-hikaricp = { module = "com.zaxxer:HikariCP", version = "5.0.1" }
-postgresql = { module = "org.postgresql:postgresql", version = "42.6.0" }
+hikaricp = { module = "com.zaxxer:HikariCP", version = "6.3.3" }
+postgresql = { module = "org.postgresql:postgresql", version = "42.7.11" }
 
 # Server
 cxf-spring-boot-starter-jaxws = { module = "org.apache.cxf:cxf-spring-boot-starter-jaxws", version.ref = "apacheCxf" }
@@ -91,7 +91,7 @@ jackson-jakarta-rs-json-provider = { module = "com.fasterxml.jackson.jakarta.rs:
 jackson-datatype-jsr310 = { module = "com.fasterxml.jackson.datatype:jackson-datatype-jsr310", version.ref = "jackson" }
 mapstruct = { module = "org.mapstruct:mapstruct", version.ref = "mapstruct" }
 mapstruct-processor = { module = "org.mapstruct:mapstruct-processor", version.ref = "mapstruct" }
-aspectjweaver = { module = "org.aspectj:aspectjweaver", version = "1.9.19" }
+aspectjweaver = { module = "org.aspectj:aspectjweaver", version = "1.9.25.1" }
 javax-servlet-api = { module = "javax.servlet:javax.servlet-api", version.ref = "javaxServletApi" }
 javax-json-api = { module = "javax.json:javax.json-api", version.ref = "javaxJsonApi" }
 glassfish-javax-json = { module = "org.glassfish:javax.json", version.ref = "javaxJsonApi" }

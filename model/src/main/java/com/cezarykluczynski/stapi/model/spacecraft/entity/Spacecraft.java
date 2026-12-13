@@ -68,8 +68,8 @@ public class Spacecraft extends PageAwareEntity implements PageAware {
 
 	@ManyToMany(fetch = FetchType.LAZY, cascade = CascadeType.ALL)
 	@JoinTable(name = "spacecrafts_spacecraft_types",
-			joinColumns = @JoinColumn(name = "spacecraft_id", nullable = false, updatable = false),
-			inverseJoinColumns = @JoinColumn(name = "spacecraft_type_id", nullable = false, updatable = false))
+			joinColumns = @JoinColumn(name = "spacecraft_id", nullable = false),
+			inverseJoinColumns = @JoinColumn(name = "spacecraft_type_id", nullable = false))
 	private Set<SpacecraftType> spacecraftTypes = Sets.newHashSet();
 
 }

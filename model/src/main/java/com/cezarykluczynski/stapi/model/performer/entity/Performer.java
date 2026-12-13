@@ -106,14 +106,14 @@ public class Performer extends RealWorldPerson implements PageAware {
 
 	@ManyToMany(fetch = FetchType.LAZY, cascade = CascadeType.ALL)
 	@JoinTable(name = "performers_characters",
-			joinColumns = @JoinColumn(name = "performer_id", nullable = false, updatable = false),
-			inverseJoinColumns = @JoinColumn(name = "character_id", nullable = false, updatable = false))
+			joinColumns = @JoinColumn(name = "performer_id", nullable = false),
+			inverseJoinColumns = @JoinColumn(name = "character_id", nullable = false))
 	private Set<Character> characters = Sets.newHashSet();
 
 	@ManyToMany(fetch = FetchType.LAZY, cascade = CascadeType.ALL)
 	@JoinTable(name = "performers_external_links",
-			joinColumns = @JoinColumn(name = "performer_id", nullable = false, updatable = false),
-			inverseJoinColumns = @JoinColumn(name = "external_link_id", nullable = false, updatable = false))
+			joinColumns = @JoinColumn(name = "performer_id", nullable = false),
+			inverseJoinColumns = @JoinColumn(name = "external_link_id", nullable = false))
 	private Set<ExternalLink> externalLinks = Sets.newHashSet();
 
 }

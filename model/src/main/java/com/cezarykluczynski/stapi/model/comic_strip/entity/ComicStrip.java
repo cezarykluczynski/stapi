@@ -65,26 +65,26 @@ public class ComicStrip extends PageAwareEntity implements PageAware {
 
 	@ManyToMany(fetch = FetchType.LAZY, cascade = CascadeType.ALL)
 	@JoinTable(name = "comic_strips_comics_series",
-			joinColumns = @JoinColumn(name = "comic_strip_id", nullable = false, updatable = false),
-			inverseJoinColumns = @JoinColumn(name = "comic_series_id", nullable = false, updatable = false))
+			joinColumns = @JoinColumn(name = "comic_strip_id", nullable = false),
+			inverseJoinColumns = @JoinColumn(name = "comic_series_id", nullable = false))
 	private Set<ComicSeries> comicSeries = Sets.newHashSet();
 
 	@ManyToMany(fetch = FetchType.LAZY, cascade = CascadeType.ALL)
 	@JoinTable(name = "comic_strips_writers",
-			joinColumns = @JoinColumn(name = "comic_strip_id", nullable = false, updatable = false),
-			inverseJoinColumns = @JoinColumn(name = "staff_id", nullable = false, updatable = false))
+			joinColumns = @JoinColumn(name = "comic_strip_id", nullable = false),
+			inverseJoinColumns = @JoinColumn(name = "staff_id", nullable = false))
 	private Set<Staff> writers = Sets.newHashSet();
 
 	@ManyToMany(fetch = FetchType.LAZY, cascade = CascadeType.ALL)
 	@JoinTable(name = "comic_strips_artists",
-			joinColumns = @JoinColumn(name = "comic_strip_id", nullable = false, updatable = false),
-			inverseJoinColumns = @JoinColumn(name = "staff_id", nullable = false, updatable = false))
+			joinColumns = @JoinColumn(name = "comic_strip_id", nullable = false),
+			inverseJoinColumns = @JoinColumn(name = "staff_id", nullable = false))
 	private Set<Staff> artists = Sets.newHashSet();
 
 	@ManyToMany(fetch = FetchType.LAZY, cascade = CascadeType.ALL)
 	@JoinTable(name = "comic_strips_characters",
-			joinColumns = @JoinColumn(name = "comic_strip_id", nullable = false, updatable = false),
-			inverseJoinColumns = @JoinColumn(name = "character_id", nullable = false, updatable = false))
+			joinColumns = @JoinColumn(name = "comic_strip_id", nullable = false),
+			inverseJoinColumns = @JoinColumn(name = "character_id", nullable = false))
 	private Set<Character> characters = Sets.newHashSet();
 
 }

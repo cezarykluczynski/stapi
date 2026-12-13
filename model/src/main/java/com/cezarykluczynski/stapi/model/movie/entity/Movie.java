@@ -81,62 +81,62 @@ public class Movie extends PageAwareEntity implements PageAware {
 
 	@ManyToMany(fetch = FetchType.LAZY, cascade = CascadeType.ALL)
 	@JoinTable(name = "movies_writers",
-			joinColumns = @JoinColumn(name = "movie_id", nullable = false, updatable = false),
-			inverseJoinColumns = @JoinColumn(name = "staff_id", nullable = false, updatable = false))
+			joinColumns = @JoinColumn(name = "movie_id", nullable = false),
+			inverseJoinColumns = @JoinColumn(name = "staff_id", nullable = false))
 	private Set<Staff> writers = Sets.newHashSet();
 
 	@ManyToMany(fetch = FetchType.LAZY, cascade = CascadeType.ALL)
 	@JoinTable(name = "movies_screenplay_authors",
-			joinColumns = @JoinColumn(name = "movie_id", nullable = false, updatable = false),
-			inverseJoinColumns = @JoinColumn(name = "staff_id", nullable = false, updatable = false))
+			joinColumns = @JoinColumn(name = "movie_id", nullable = false),
+			inverseJoinColumns = @JoinColumn(name = "staff_id", nullable = false))
 	private Set<Staff> screenplayAuthors = Sets.newHashSet();
 
 	@ManyToMany(fetch = FetchType.LAZY, cascade = CascadeType.ALL)
 	@JoinTable(name = "movies_story_authors",
-			joinColumns = @JoinColumn(name = "movie_id", nullable = false, updatable = false),
-			inverseJoinColumns = @JoinColumn(name = "staff_id", nullable = false, updatable = false))
+			joinColumns = @JoinColumn(name = "movie_id", nullable = false),
+			inverseJoinColumns = @JoinColumn(name = "staff_id", nullable = false))
 	private Set<Staff> storyAuthors = Sets.newHashSet();
 
 	@ManyToMany(fetch = FetchType.LAZY, cascade = CascadeType.ALL)
 	@JoinTable(name = "movies_directors",
-			joinColumns = @JoinColumn(name = "movie_id", nullable = false, updatable = false),
-			inverseJoinColumns = @JoinColumn(name = "staff_id", nullable = false, updatable = false))
+			joinColumns = @JoinColumn(name = "movie_id", nullable = false),
+			inverseJoinColumns = @JoinColumn(name = "staff_id", nullable = false))
 	private Set<Staff> directors = Sets.newHashSet();
 
 	@ManyToMany(fetch = FetchType.LAZY, cascade = CascadeType.ALL)
 	@JoinTable(name = "movies_producers",
-			joinColumns = @JoinColumn(name = "movie_id", nullable = false, updatable = false),
-			inverseJoinColumns = @JoinColumn(name = "staff_id", nullable = false, updatable = false))
+			joinColumns = @JoinColumn(name = "movie_id", nullable = false),
+			inverseJoinColumns = @JoinColumn(name = "staff_id", nullable = false))
 	private Set<Staff> producers = Sets.newHashSet();
 
 	@ManyToMany(fetch = FetchType.LAZY, cascade = CascadeType.ALL)
 	@JoinTable(name = "movies_staff",
-			joinColumns = @JoinColumn(name = "movie_id", nullable = false, updatable = false),
-			inverseJoinColumns = @JoinColumn(name = "staff_id", nullable = false, updatable = false))
+			joinColumns = @JoinColumn(name = "movie_id", nullable = false),
+			inverseJoinColumns = @JoinColumn(name = "staff_id", nullable = false))
 	private Set<Staff> staff = Sets.newHashSet();
 
 	@ManyToMany(fetch = FetchType.LAZY, cascade = CascadeType.ALL)
 	@JoinTable(name = "movies_performers",
-			joinColumns = @JoinColumn(name = "movie_id", nullable = false, updatable = false),
-			inverseJoinColumns = @JoinColumn(name = "performer_id", nullable = false, updatable = false))
+			joinColumns = @JoinColumn(name = "movie_id", nullable = false),
+			inverseJoinColumns = @JoinColumn(name = "performer_id", nullable = false))
 	private Set<Performer> performers = Sets.newHashSet();
 
 	@ManyToMany(fetch = FetchType.LAZY, cascade = CascadeType.ALL)
 	@JoinTable(name = "movies_stunt_performers",
-			joinColumns = @JoinColumn(name = "movie_id", nullable = false, updatable = false),
-			inverseJoinColumns = @JoinColumn(name = "performer_id", nullable = false, updatable = false))
+			joinColumns = @JoinColumn(name = "movie_id", nullable = false),
+			inverseJoinColumns = @JoinColumn(name = "performer_id", nullable = false))
 	private Set<Performer> stuntPerformers = Sets.newHashSet();
 
 	@ManyToMany(fetch = FetchType.LAZY, cascade = CascadeType.ALL)
 	@JoinTable(name = "movies_stand_in_performers",
-			joinColumns = @JoinColumn(name = "movie_id", nullable = false, updatable = false),
-			inverseJoinColumns = @JoinColumn(name = "performer_id", nullable = false, updatable = false))
+			joinColumns = @JoinColumn(name = "movie_id", nullable = false),
+			inverseJoinColumns = @JoinColumn(name = "performer_id", nullable = false))
 	private Set<Performer> standInPerformers = Sets.newHashSet();
 
 	@ManyToMany(fetch = FetchType.LAZY, cascade = CascadeType.ALL)
 	@JoinTable(name = "movies_characters",
-			joinColumns = @JoinColumn(name = "movie_id", nullable = false, updatable = false),
-			inverseJoinColumns = @JoinColumn(name = "character_id", nullable = false, updatable = false))
+			joinColumns = @JoinColumn(name = "movie_id", nullable = false),
+			inverseJoinColumns = @JoinColumn(name = "character_id", nullable = false))
 	private Set<Character> characters = Sets.newHashSet();
 
 }

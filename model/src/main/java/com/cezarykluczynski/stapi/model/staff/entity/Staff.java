@@ -197,8 +197,8 @@ public class Staff extends RealWorldPerson implements PageAware {
 
 	@ManyToMany(fetch = FetchType.LAZY, cascade = CascadeType.ALL)
 	@JoinTable(name = "staff_external_links",
-			joinColumns = @JoinColumn(name = "staff_id", nullable = false, updatable = false),
-			inverseJoinColumns = @JoinColumn(name = "external_link_id", nullable = false, updatable = false))
+			joinColumns = @JoinColumn(name = "staff_id", nullable = false),
+			inverseJoinColumns = @JoinColumn(name = "external_link_id", nullable = false))
 	private Set<ExternalLink> externalLinks = Sets.newHashSet();
 
 }

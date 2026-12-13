@@ -63,20 +63,20 @@ public class BookSeries extends PageAwareEntity implements PageAware {
 
 	@ManyToMany(fetch = FetchType.LAZY, cascade = CascadeType.ALL)
 	@JoinTable(name = "book_series_book_series",
-			joinColumns = @JoinColumn(name = "book_series_id", nullable = false, updatable = false),
-			inverseJoinColumns = @JoinColumn(name = "book_series_parent_id", nullable = false, updatable = false))
+			joinColumns = @JoinColumn(name = "book_series_id", nullable = false),
+			inverseJoinColumns = @JoinColumn(name = "book_series_parent_id", nullable = false))
 	private Set<BookSeries> parentSeries = Sets.newHashSet();
 
 	@ManyToMany(fetch = FetchType.LAZY, cascade = CascadeType.ALL)
 	@JoinTable(name = "book_series_book_series",
-			joinColumns = @JoinColumn(name = "book_series_parent_id", nullable = false, updatable = false),
-			inverseJoinColumns = @JoinColumn(name = "book_series_id", nullable = false, updatable = false))
+			joinColumns = @JoinColumn(name = "book_series_parent_id", nullable = false),
+			inverseJoinColumns = @JoinColumn(name = "book_series_id", nullable = false))
 	private Set<BookSeries> childSeries = Sets.newHashSet();
 
 	@ManyToMany(fetch = FetchType.LAZY, cascade = CascadeType.ALL)
 	@JoinTable(name = "book_series_publishers",
-			joinColumns = @JoinColumn(name = "book_series_id", nullable = false, updatable = false),
-			inverseJoinColumns = @JoinColumn(name = "company_id", nullable = false, updatable = false))
+			joinColumns = @JoinColumn(name = "book_series_id", nullable = false),
+			inverseJoinColumns = @JoinColumn(name = "company_id", nullable = false))
 	private Set<Company> publishers = Sets.newHashSet();
 
 	@ManyToMany(mappedBy = "bookSeries")

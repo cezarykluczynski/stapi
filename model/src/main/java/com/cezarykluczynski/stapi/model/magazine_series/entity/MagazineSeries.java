@@ -55,14 +55,14 @@ public class MagazineSeries extends PageAwareEntity implements PageAware {
 
 	@ManyToMany(fetch = FetchType.LAZY, cascade = CascadeType.ALL)
 	@JoinTable(name = "magazine_series_publishers",
-			joinColumns = @JoinColumn(name = "magazine_series_id", nullable = false, updatable = false),
-			inverseJoinColumns = @JoinColumn(name = "company_id", nullable = false, updatable = false))
+			joinColumns = @JoinColumn(name = "magazine_series_id", nullable = false),
+			inverseJoinColumns = @JoinColumn(name = "company_id", nullable = false))
 	private Set<Company> publishers = Sets.newHashSet();
 
 	@ManyToMany(fetch = FetchType.LAZY, cascade = CascadeType.ALL)
 	@JoinTable(name = "magazine_series_editors",
-			joinColumns = @JoinColumn(name = "magazine_series_id", nullable = false, updatable = false),
-			inverseJoinColumns = @JoinColumn(name = "staff_id", nullable = false, updatable = false))
+			joinColumns = @JoinColumn(name = "magazine_series_id", nullable = false),
+			inverseJoinColumns = @JoinColumn(name = "staff_id", nullable = false))
 	private Set<Staff> editors = Sets.newHashSet();
 
 	@ManyToMany(mappedBy = "magazineSeries")

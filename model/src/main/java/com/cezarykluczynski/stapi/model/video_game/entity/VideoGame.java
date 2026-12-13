@@ -59,38 +59,38 @@ public class VideoGame extends PageAwareEntity implements PageAware {
 
 	@ManyToMany(fetch = FetchType.LAZY, cascade = CascadeType.ALL)
 	@JoinTable(name = "video_games_publishers",
-			joinColumns = @JoinColumn(name = "video_game_id", nullable = false, updatable = false),
-			inverseJoinColumns = @JoinColumn(name = "company_id", nullable = false, updatable = false))
+			joinColumns = @JoinColumn(name = "video_game_id", nullable = false),
+			inverseJoinColumns = @JoinColumn(name = "company_id", nullable = false))
 	private Set<Company> publishers = Sets.newHashSet();
 
 	@ManyToMany(fetch = FetchType.LAZY, cascade = CascadeType.ALL)
 	@JoinTable(name = "video_games_developers",
-			joinColumns = @JoinColumn(name = "video_game_id", nullable = false, updatable = false),
-			inverseJoinColumns = @JoinColumn(name = "company_id", nullable = false, updatable = false))
+			joinColumns = @JoinColumn(name = "video_game_id", nullable = false),
+			inverseJoinColumns = @JoinColumn(name = "company_id", nullable = false))
 	private Set<Company> developers = Sets.newHashSet();
 
 	@ManyToMany(fetch = FetchType.LAZY, cascade = CascadeType.ALL)
 	@JoinTable(name = "video_games_platforms",
-			joinColumns = @JoinColumn(name = "video_game_id", nullable = false, updatable = false),
-			inverseJoinColumns = @JoinColumn(name = "platform_id", nullable = false, updatable = false))
+			joinColumns = @JoinColumn(name = "video_game_id", nullable = false),
+			inverseJoinColumns = @JoinColumn(name = "platform_id", nullable = false))
 	private Set<Platform> platforms = Sets.newHashSet();
 
 	@ManyToMany(fetch = FetchType.LAZY, cascade = CascadeType.ALL)
 	@JoinTable(name = "video_games_genres",
-			joinColumns = @JoinColumn(name = "video_game_id", nullable = false, updatable = false),
-			inverseJoinColumns = @JoinColumn(name = "genre_id", nullable = false, updatable = false))
+			joinColumns = @JoinColumn(name = "video_game_id", nullable = false),
+			inverseJoinColumns = @JoinColumn(name = "genre_id", nullable = false))
 	private Set<Genre> genres = Sets.newHashSet();
 
 	@ManyToMany(fetch = FetchType.LAZY, cascade = CascadeType.ALL)
 	@JoinTable(name = "video_games_ratings",
-			joinColumns = @JoinColumn(name = "video_game_id", nullable = false, updatable = false),
-			inverseJoinColumns = @JoinColumn(name = "content_rating_id", nullable = false, updatable = false))
+			joinColumns = @JoinColumn(name = "video_game_id", nullable = false),
+			inverseJoinColumns = @JoinColumn(name = "content_rating_id", nullable = false))
 	private Set<ContentRating> ratings = Sets.newHashSet();
 
 	@ManyToMany(fetch = FetchType.LAZY, cascade = CascadeType.ALL)
 	@JoinTable(name = "video_games_references",
-			joinColumns = @JoinColumn(name = "video_game_id", nullable = false, updatable = false),
-			inverseJoinColumns = @JoinColumn(name = "reference_id", nullable = false, updatable = false))
+			joinColumns = @JoinColumn(name = "video_game_id", nullable = false),
+			inverseJoinColumns = @JoinColumn(name = "reference_id", nullable = false))
 	private Set<Reference> references = Sets.newHashSet();
 
 }

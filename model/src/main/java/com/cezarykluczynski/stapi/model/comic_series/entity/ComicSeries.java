@@ -70,20 +70,20 @@ public class ComicSeries extends PageAwareEntity implements PageAware {
 
 	@ManyToMany(fetch = FetchType.LAZY, cascade = CascadeType.ALL)
 	@JoinTable(name = "comic_series_comic_series",
-			joinColumns = @JoinColumn(name = "comic_series_id", nullable = false, updatable = false),
-			inverseJoinColumns = @JoinColumn(name = "comic_series_parent_id", nullable = false, updatable = false))
+			joinColumns = @JoinColumn(name = "comic_series_id", nullable = false),
+			inverseJoinColumns = @JoinColumn(name = "comic_series_parent_id", nullable = false))
 	private Set<ComicSeries> parentSeries = Sets.newHashSet();
 
 	@ManyToMany(fetch = FetchType.LAZY, cascade = CascadeType.ALL)
 	@JoinTable(name = "comic_series_comic_series",
-			joinColumns = @JoinColumn(name = "comic_series_parent_id", nullable = false, updatable = false),
-			inverseJoinColumns = @JoinColumn(name = "comic_series_id", nullable = false, updatable = false))
+			joinColumns = @JoinColumn(name = "comic_series_parent_id", nullable = false),
+			inverseJoinColumns = @JoinColumn(name = "comic_series_id", nullable = false))
 	private Set<ComicSeries> childSeries = Sets.newHashSet();
 
 	@ManyToMany(fetch = FetchType.LAZY, cascade = CascadeType.ALL)
 	@JoinTable(name = "comic_series_publishers",
-			joinColumns = @JoinColumn(name = "comic_series_id", nullable = false, updatable = false),
-			inverseJoinColumns = @JoinColumn(name = "company_id", nullable = false, updatable = false))
+			joinColumns = @JoinColumn(name = "comic_series_id", nullable = false),
+			inverseJoinColumns = @JoinColumn(name = "company_id", nullable = false))
 	private Set<Company> publishers = Sets.newHashSet();
 
 	@ManyToMany(mappedBy = "comicSeries")

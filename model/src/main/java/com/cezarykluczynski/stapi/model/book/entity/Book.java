@@ -97,62 +97,62 @@ public class Book extends PageAwareEntity implements PageAware {
 
 	@ManyToMany(fetch = FetchType.LAZY, cascade = CascadeType.ALL)
 	@JoinTable(name = "books_book_series",
-			joinColumns = @JoinColumn(name = "book_id", nullable = false, updatable = false),
-			inverseJoinColumns = @JoinColumn(name = "book_series_id", nullable = false, updatable = false))
+			joinColumns = @JoinColumn(name = "book_id", nullable = false),
+			inverseJoinColumns = @JoinColumn(name = "book_series_id", nullable = false))
 	private Set<BookSeries> bookSeries = Sets.newHashSet();
 
 	@ManyToMany(fetch = FetchType.LAZY, cascade = CascadeType.ALL)
 	@JoinTable(name = "books_authors",
-			joinColumns = @JoinColumn(name = "book_id", nullable = false, updatable = false),
-			inverseJoinColumns = @JoinColumn(name = "staff_id", nullable = false, updatable = false))
+			joinColumns = @JoinColumn(name = "book_id", nullable = false),
+			inverseJoinColumns = @JoinColumn(name = "staff_id", nullable = false))
 	private Set<Staff> authors = Sets.newHashSet();
 
 	@ManyToMany(fetch = FetchType.LAZY, cascade = CascadeType.ALL)
 	@JoinTable(name = "books_artists",
-			joinColumns = @JoinColumn(name = "book_id", nullable = false, updatable = false),
-			inverseJoinColumns = @JoinColumn(name = "staff_id", nullable = false, updatable = false))
+			joinColumns = @JoinColumn(name = "book_id", nullable = false),
+			inverseJoinColumns = @JoinColumn(name = "staff_id", nullable = false))
 	private Set<Staff> artists = Sets.newHashSet();
 
 	@ManyToMany(fetch = FetchType.LAZY, cascade = CascadeType.ALL)
 	@JoinTable(name = "books_editors",
-			joinColumns = @JoinColumn(name = "book_id", nullable = false, updatable = false),
-			inverseJoinColumns = @JoinColumn(name = "staff_id", nullable = false, updatable = false))
+			joinColumns = @JoinColumn(name = "book_id", nullable = false),
+			inverseJoinColumns = @JoinColumn(name = "staff_id", nullable = false))
 	private Set<Staff> editors = Sets.newHashSet();
 
 	@ManyToMany(fetch = FetchType.LAZY, cascade = CascadeType.ALL)
 	@JoinTable(name = "audiobooks_narrators",
-			joinColumns = @JoinColumn(name = "book_id", nullable = false, updatable = false),
-			inverseJoinColumns = @JoinColumn(name = "staff_id", nullable = false, updatable = false))
+			joinColumns = @JoinColumn(name = "book_id", nullable = false),
+			inverseJoinColumns = @JoinColumn(name = "staff_id", nullable = false))
 	private Set<Staff> audiobookNarrators = Sets.newHashSet();
 
 	@ManyToMany(fetch = FetchType.LAZY, cascade = CascadeType.ALL)
 	@JoinTable(name = "books_publishers",
-			joinColumns = @JoinColumn(name = "book_id", nullable = false, updatable = false),
-			inverseJoinColumns = @JoinColumn(name = "company_id", nullable = false, updatable = false))
+			joinColumns = @JoinColumn(name = "book_id", nullable = false),
+			inverseJoinColumns = @JoinColumn(name = "company_id", nullable = false))
 	private Set<Company> publishers = Sets.newHashSet();
 
 	@ManyToMany(fetch = FetchType.LAZY, cascade = CascadeType.ALL)
 	@JoinTable(name = "audiobooks_publishers",
-			joinColumns = @JoinColumn(name = "book_id", nullable = false, updatable = false),
-			inverseJoinColumns = @JoinColumn(name = "company_id", nullable = false, updatable = false))
+			joinColumns = @JoinColumn(name = "book_id", nullable = false),
+			inverseJoinColumns = @JoinColumn(name = "company_id", nullable = false))
 	private Set<Company> audiobookPublishers = Sets.newHashSet();
 
 	@ManyToMany(fetch = FetchType.LAZY, cascade = CascadeType.ALL)
 	@JoinTable(name = "books_characters",
-			joinColumns = @JoinColumn(name = "book_id", nullable = false, updatable = false),
-			inverseJoinColumns = @JoinColumn(name = "character_id", nullable = false, updatable = false))
+			joinColumns = @JoinColumn(name = "book_id", nullable = false),
+			inverseJoinColumns = @JoinColumn(name = "character_id", nullable = false))
 	private Set<Character> characters = Sets.newHashSet();
 
 	@ManyToMany(fetch = FetchType.LAZY, cascade = CascadeType.ALL)
 	@JoinTable(name = "books_references",
-			joinColumns = @JoinColumn(name = "book_id", nullable = false, updatable = false),
-			inverseJoinColumns = @JoinColumn(name = "reference_id", nullable = false, updatable = false))
+			joinColumns = @JoinColumn(name = "book_id", nullable = false),
+			inverseJoinColumns = @JoinColumn(name = "reference_id", nullable = false))
 	private Set<Reference> references = Sets.newHashSet();
 
 	@ManyToMany(fetch = FetchType.LAZY, cascade = CascadeType.ALL)
 	@JoinTable(name = "audiobooks_references",
-			joinColumns = @JoinColumn(name = "book_id", nullable = false, updatable = false),
-			inverseJoinColumns = @JoinColumn(name = "reference_id", nullable = false, updatable = false))
+			joinColumns = @JoinColumn(name = "book_id", nullable = false),
+			inverseJoinColumns = @JoinColumn(name = "reference_id", nullable = false))
 	private Set<Reference> audiobookReferences = Sets.newHashSet();
 
 	@ManyToMany(mappedBy = "books")

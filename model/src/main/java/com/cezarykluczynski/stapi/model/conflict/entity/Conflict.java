@@ -61,44 +61,44 @@ public class Conflict extends PageAwareEntity implements PageAware {
 
 	@ManyToMany(fetch = FetchType.LAZY, cascade = CascadeType.ALL)
 	@JoinTable(name = "conflicts_locations",
-			joinColumns = @JoinColumn(name = "conflict_id", nullable = false, updatable = false),
-			inverseJoinColumns = @JoinColumn(name = "location_id", nullable = false, updatable = false))
+			joinColumns = @JoinColumn(name = "conflict_id", nullable = false),
+			inverseJoinColumns = @JoinColumn(name = "location_id", nullable = false))
 	private Set<Location> locations = Sets.newHashSet();
 
 	@ManyToMany(fetch = FetchType.LAZY, cascade = CascadeType.ALL)
 	@JoinTable(name = "conflicts_1side_belligerents",
-			joinColumns = @JoinColumn(name = "conflict_id", nullable = false, updatable = false),
-			inverseJoinColumns = @JoinColumn(name = "organization_id", nullable = false, updatable = false))
+			joinColumns = @JoinColumn(name = "conflict_id", nullable = false),
+			inverseJoinColumns = @JoinColumn(name = "organization_id", nullable = false))
 	private Set<Organization> firstSideBelligerents = Sets.newHashSet();
 
 	@ManyToMany(fetch = FetchType.LAZY, cascade = CascadeType.ALL)
 	@JoinTable(name = "conflicts_2side_belligerents",
-			joinColumns = @JoinColumn(name = "conflict_id", nullable = false, updatable = false),
-			inverseJoinColumns = @JoinColumn(name = "organization_id", nullable = false, updatable = false))
+			joinColumns = @JoinColumn(name = "conflict_id", nullable = false),
+			inverseJoinColumns = @JoinColumn(name = "organization_id", nullable = false))
 	private Set<Organization> secondSideBelligerents = Sets.newHashSet();
 
 	@ManyToMany(fetch = FetchType.LAZY, cascade = CascadeType.ALL)
 	@JoinTable(name = "conflicts_1side_locations",
-			joinColumns = @JoinColumn(name = "conflict_id", nullable = false, updatable = false),
-			inverseJoinColumns = @JoinColumn(name = "location_id", nullable = false, updatable = false))
+			joinColumns = @JoinColumn(name = "conflict_id", nullable = false),
+			inverseJoinColumns = @JoinColumn(name = "location_id", nullable = false))
 	private Set<Location> firstSideLocations = Sets.newHashSet();
 
 	@ManyToMany(fetch = FetchType.LAZY, cascade = CascadeType.ALL)
 	@JoinTable(name = "conflicts_2side_locations",
-			joinColumns = @JoinColumn(name = "conflict_id", nullable = false, updatable = false),
-			inverseJoinColumns = @JoinColumn(name = "location_id", nullable = false, updatable = false))
+			joinColumns = @JoinColumn(name = "conflict_id", nullable = false),
+			inverseJoinColumns = @JoinColumn(name = "location_id", nullable = false))
 	private Set<Location> secondSideLocations = Sets.newHashSet();
 
 	@ManyToMany(fetch = FetchType.LAZY, cascade = CascadeType.ALL)
 	@JoinTable(name = "conflicts_1side_commanders",
-			joinColumns = @JoinColumn(name = "conflict_id", nullable = false, updatable = false),
-			inverseJoinColumns = @JoinColumn(name = "character_id", nullable = false, updatable = false))
+			joinColumns = @JoinColumn(name = "conflict_id", nullable = false),
+			inverseJoinColumns = @JoinColumn(name = "character_id", nullable = false))
 	private Set<Character> firstSideCommanders = Sets.newHashSet();
 
 	@ManyToMany(fetch = FetchType.LAZY, cascade = CascadeType.ALL)
 	@JoinTable(name = "conflicts_2side_commanders",
-			joinColumns = @JoinColumn(name = "conflict_id", nullable = false, updatable = false),
-			inverseJoinColumns = @JoinColumn(name = "character_id", nullable = false, updatable = false))
+			joinColumns = @JoinColumn(name = "conflict_id", nullable = false),
+			inverseJoinColumns = @JoinColumn(name = "character_id", nullable = false))
 	private Set<Character> secondSideCommanders = Sets.newHashSet();
 
 }

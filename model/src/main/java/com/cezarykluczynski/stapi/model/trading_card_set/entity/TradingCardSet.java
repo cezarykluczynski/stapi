@@ -71,8 +71,8 @@ public class TradingCardSet {
 
 	@ManyToMany(fetch = FetchType.LAZY, cascade = CascadeType.ALL)
 	@JoinTable(name = "trading_card_set_manufacturers",
-			joinColumns = @JoinColumn(name = "trading_card_set_id", nullable = false, updatable = false),
-			inverseJoinColumns = @JoinColumn(name = "company_id", nullable = false, updatable = false))
+			joinColumns = @JoinColumn(name = "trading_card_set_id", nullable = false),
+			inverseJoinColumns = @JoinColumn(name = "company_id", nullable = false))
 	private Set<Company> manufacturers = Sets.newHashSet();
 
 	@OneToMany(mappedBy = "tradingCardSet", fetch = FetchType.LAZY, targetEntity = TradingCard.class, cascade = CascadeType.ALL)
@@ -83,8 +83,8 @@ public class TradingCardSet {
 
 	@ManyToMany(fetch = FetchType.LAZY, cascade = CascadeType.ALL)
 	@JoinTable(name = "trading_card_sets_countries",
-			joinColumns = @JoinColumn(name = "trading_card_set_id", nullable = false, updatable = false),
-			inverseJoinColumns = @JoinColumn(name = "country_id", nullable = false, updatable = false))
+			joinColumns = @JoinColumn(name = "trading_card_set_id", nullable = false),
+			inverseJoinColumns = @JoinColumn(name = "country_id", nullable = false))
 	private Set<Country> countriesOfOrigin = Sets.newHashSet();
 
 }

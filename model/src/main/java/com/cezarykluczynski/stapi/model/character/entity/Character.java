@@ -111,32 +111,32 @@ public class Character extends PageAwareEntity implements PageAware {
 
 	@ManyToMany(fetch = FetchType.LAZY, cascade = CascadeType.ALL)
 	@JoinTable(name = "characters_character_species",
-			joinColumns = @JoinColumn(name = "character_id", nullable = false, updatable = false),
-			inverseJoinColumns = @JoinColumn(name = "character_species_id", nullable = false, updatable = false))
+			joinColumns = @JoinColumn(name = "character_id", nullable = false),
+			inverseJoinColumns = @JoinColumn(name = "character_species_id", nullable = false))
 	private Set<CharacterSpecies> characterSpecies = Sets.newHashSet();
 
 	@ManyToMany(fetch = FetchType.LAZY, cascade = CascadeType.ALL)
 	@JoinTable(name = "characters_character_relations",
-			joinColumns = @JoinColumn(name = "character_id", nullable = false, updatable = false),
-			inverseJoinColumns = @JoinColumn(name = "character_relation_id", nullable = false, updatable = false))
+			joinColumns = @JoinColumn(name = "character_id", nullable = false),
+			inverseJoinColumns = @JoinColumn(name = "character_relation_id", nullable = false))
 	private Set<CharacterRelation> characterRelations = Sets.newHashSet();
 
 	@ManyToMany(fetch = FetchType.LAZY, cascade = CascadeType.ALL)
 	@JoinTable(name = "characters_titles",
-			joinColumns = @JoinColumn(name = "character_id", nullable = false, updatable = false),
-			inverseJoinColumns = @JoinColumn(name = "title_id", nullable = false, updatable = false))
+			joinColumns = @JoinColumn(name = "character_id", nullable = false),
+			inverseJoinColumns = @JoinColumn(name = "title_id", nullable = false))
 	private Set<Title> titles = Sets.newHashSet();
 
 	@ManyToMany(fetch = FetchType.LAZY, cascade = CascadeType.ALL)
 	@JoinTable(name = "characters_occupations",
-			joinColumns = @JoinColumn(name = "character_id", nullable = false, updatable = false),
-			inverseJoinColumns = @JoinColumn(name = "occupation_id", nullable = false, updatable = false))
+			joinColumns = @JoinColumn(name = "character_id", nullable = false),
+			inverseJoinColumns = @JoinColumn(name = "occupation_id", nullable = false))
 	private Set<Occupation> occupations = Sets.newHashSet();
 
 	@ManyToMany(fetch = FetchType.LAZY, cascade = CascadeType.ALL)
 	@JoinTable(name = "characters_organizations",
-			joinColumns = @JoinColumn(name = "character_id", nullable = false, updatable = false),
-			inverseJoinColumns = @JoinColumn(name = "organization_id", nullable = false, updatable = false))
+			joinColumns = @JoinColumn(name = "character_id", nullable = false),
+			inverseJoinColumns = @JoinColumn(name = "organization_id", nullable = false))
 	private Set<Organization> organizations = Sets.newHashSet();
 
 }

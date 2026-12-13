@@ -53,20 +53,20 @@ public class VideoRelease extends PageAwareEntity implements PageAware {
 
 	@ManyToMany(fetch = FetchType.LAZY, cascade = CascadeType.ALL)
 	@JoinTable(name = "video_releases_series",
-			joinColumns = @JoinColumn(name = "video_release_id", nullable = false, updatable = false),
-			inverseJoinColumns = @JoinColumn(name = "series_id", nullable = false, updatable = false))
+			joinColumns = @JoinColumn(name = "video_release_id", nullable = false),
+			inverseJoinColumns = @JoinColumn(name = "series_id", nullable = false))
 	private Set<Series> series = Sets.newHashSet();
 
 	@ManyToMany(fetch = FetchType.LAZY, cascade = CascadeType.ALL)
 	@JoinTable(name = "video_releases_seasons",
-			joinColumns = @JoinColumn(name = "video_release_id", nullable = false, updatable = false),
-			inverseJoinColumns = @JoinColumn(name = "season_id", nullable = false, updatable = false))
+			joinColumns = @JoinColumn(name = "video_release_id", nullable = false),
+			inverseJoinColumns = @JoinColumn(name = "season_id", nullable = false))
 	private Set<Season> seasons = Sets.newHashSet();
 
 	@ManyToMany(fetch = FetchType.LAZY, cascade = CascadeType.ALL)
 	@JoinTable(name = "video_releases_movies",
-			joinColumns = @JoinColumn(name = "video_release_id", nullable = false, updatable = false),
-			inverseJoinColumns = @JoinColumn(name = "movie_id", nullable = false, updatable = false))
+			joinColumns = @JoinColumn(name = "video_release_id", nullable = false),
+			inverseJoinColumns = @JoinColumn(name = "movie_id", nullable = false))
 	private Set<Movie> movies = Sets.newHashSet();
 
 	@Enumerated(EnumType.STRING)
@@ -133,32 +133,32 @@ public class VideoRelease extends PageAwareEntity implements PageAware {
 
 	@ManyToMany(fetch = FetchType.LAZY, cascade = CascadeType.ALL)
 	@JoinTable(name = "video_releases_references",
-			joinColumns = @JoinColumn(name = "video_release_id", nullable = false, updatable = false),
-			inverseJoinColumns = @JoinColumn(name = "reference_id", nullable = false, updatable = false))
+			joinColumns = @JoinColumn(name = "video_release_id", nullable = false),
+			inverseJoinColumns = @JoinColumn(name = "reference_id", nullable = false))
 	private Set<Reference> references = Sets.newHashSet();
 
 	@ManyToMany(fetch = FetchType.LAZY, cascade = CascadeType.ALL)
 	@JoinTable(name = "video_releases_ratings",
-			joinColumns = @JoinColumn(name = "video_release_id", nullable = false, updatable = false),
-			inverseJoinColumns = @JoinColumn(name = "content_rating_id", nullable = false, updatable = false))
+			joinColumns = @JoinColumn(name = "video_release_id", nullable = false),
+			inverseJoinColumns = @JoinColumn(name = "content_rating_id", nullable = false))
 	private Set<ContentRating> ratings = Sets.newHashSet();
 
 	@ManyToMany(fetch = FetchType.LAZY, cascade = CascadeType.ALL)
 	@JoinTable(name = "video_releases_languages",
-			joinColumns = @JoinColumn(name = "video_release_id", nullable = false, updatable = false),
-			inverseJoinColumns = @JoinColumn(name = "content_language_id", nullable = false, updatable = false))
+			joinColumns = @JoinColumn(name = "video_release_id", nullable = false),
+			inverseJoinColumns = @JoinColumn(name = "content_language_id", nullable = false))
 	private Set<ContentLanguage> languages = Sets.newHashSet();
 
 	@ManyToMany(fetch = FetchType.LAZY, cascade = CascadeType.ALL)
 	@JoinTable(name = "video_releases_languages_sub",
-			joinColumns = @JoinColumn(name = "video_release_id", nullable = false, updatable = false),
-			inverseJoinColumns = @JoinColumn(name = "content_language_id", nullable = false, updatable = false))
+			joinColumns = @JoinColumn(name = "video_release_id", nullable = false),
+			inverseJoinColumns = @JoinColumn(name = "content_language_id", nullable = false))
 	private Set<ContentLanguage> languagesSubtitles = Sets.newHashSet();
 
 	@ManyToMany(fetch = FetchType.LAZY, cascade = CascadeType.ALL)
 	@JoinTable(name = "video_releases_languages_dub",
-			joinColumns = @JoinColumn(name = "video_release_id", nullable = false, updatable = false),
-			inverseJoinColumns = @JoinColumn(name = "content_language_id", nullable = false, updatable = false))
+			joinColumns = @JoinColumn(name = "video_release_id", nullable = false),
+			inverseJoinColumns = @JoinColumn(name = "content_language_id", nullable = false))
 	private Set<ContentLanguage> languagesDubbed = Sets.newHashSet();
 
 }

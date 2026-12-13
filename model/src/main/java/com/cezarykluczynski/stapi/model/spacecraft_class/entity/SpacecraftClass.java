@@ -69,38 +69,38 @@ public class SpacecraftClass extends PageAwareEntity implements PageAware {
 
 	@ManyToMany(fetch = FetchType.LAZY, cascade = CascadeType.ALL)
 	@JoinTable(name = "spacecraft_classes_owners",
-			joinColumns = @JoinColumn(name = "spacecraft_class_id", nullable = false, updatable = false),
-			inverseJoinColumns = @JoinColumn(name = "organization_id", nullable = false, updatable = false))
+			joinColumns = @JoinColumn(name = "spacecraft_class_id", nullable = false),
+			inverseJoinColumns = @JoinColumn(name = "organization_id", nullable = false))
 	private Set<Organization> owners = Sets.newHashSet();
 
 	@ManyToMany(fetch = FetchType.LAZY, cascade = CascadeType.ALL)
 	@JoinTable(name = "spacecraft_classes_operators",
-			joinColumns = @JoinColumn(name = "spacecraft_class_id", nullable = false, updatable = false),
-			inverseJoinColumns = @JoinColumn(name = "organization_id", nullable = false, updatable = false))
+			joinColumns = @JoinColumn(name = "spacecraft_class_id", nullable = false),
+			inverseJoinColumns = @JoinColumn(name = "organization_id", nullable = false))
 	private Set<Organization> operators = Sets.newHashSet();
 
 	@ManyToMany(fetch = FetchType.LAZY, cascade = CascadeType.ALL)
 	@JoinTable(name = "spacecraft_classes_affiliations",
-			joinColumns = @JoinColumn(name = "spacecraft_class_id", nullable = false, updatable = false),
-			inverseJoinColumns = @JoinColumn(name = "organization_id", nullable = false, updatable = false))
+			joinColumns = @JoinColumn(name = "spacecraft_class_id", nullable = false),
+			inverseJoinColumns = @JoinColumn(name = "organization_id", nullable = false))
 	private Set<Organization> affiliations = Sets.newHashSet();
 
 	@ManyToMany(fetch = FetchType.LAZY, cascade = CascadeType.ALL)
 	@JoinTable(name = "spacecraft_classes_types",
-			joinColumns = @JoinColumn(name = "spacecraft_class_id", nullable = false, updatable = false),
-			inverseJoinColumns = @JoinColumn(name = "spacecraft_type_id", nullable = false, updatable = false))
+			joinColumns = @JoinColumn(name = "spacecraft_class_id", nullable = false),
+			inverseJoinColumns = @JoinColumn(name = "spacecraft_type_id", nullable = false))
 	private Set<SpacecraftType> spacecraftTypes = Sets.newHashSet();
 
 	@ManyToMany(fetch = FetchType.LAZY, cascade = CascadeType.ALL)
 	@JoinTable(name = "spacecraft_classes_weapons",
-			joinColumns = @JoinColumn(name = "spacecraft_class_id", nullable = false, updatable = false),
-			inverseJoinColumns = @JoinColumn(name = "weapon_id", nullable = false, updatable = false))
+			joinColumns = @JoinColumn(name = "spacecraft_class_id", nullable = false),
+			inverseJoinColumns = @JoinColumn(name = "weapon_id", nullable = false))
 	private Set<Weapon> armaments = Sets.newHashSet();
 
 	@ManyToMany(fetch = FetchType.LAZY, cascade = CascadeType.ALL)
 	@JoinTable(name = "spacecraft_classes_defenses",
-			joinColumns = @JoinColumn(name = "spacecraft_class_id", nullable = false, updatable = false),
-			inverseJoinColumns = @JoinColumn(name = "technology_id", nullable = false, updatable = false))
+			joinColumns = @JoinColumn(name = "spacecraft_class_id", nullable = false),
+			inverseJoinColumns = @JoinColumn(name = "technology_id", nullable = false))
 	private Set<Technology> defenses = Sets.newHashSet();
 
 	@OneToMany(mappedBy = "spacecraftClass", fetch = FetchType.LAZY, cascade = CascadeType.ALL)
