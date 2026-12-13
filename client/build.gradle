@@ -9,6 +9,23 @@ plugins {
 sourceCompatibility = 1.8
 targetCompatibility = 1.8
 
+// The published client stays on Java 8; its tests run with Groovy 5, which needs Java 11+.
+['testCompileClasspath', 'testRuntimeClasspath'].each { name ->
+	configurations.named(name) {
+		attributes {
+			attribute(TargetJvmVersion.TARGET_JVM_VERSION_ATTRIBUTE, 17)
+		}
+	}
+}
+tasks.named('compileTestGroovy') {
+	sourceCompatibility = '17'
+	targetCompatibility = '17'
+}
+tasks.named('compileTestJava') {
+	sourceCompatibility = '17'
+	targetCompatibility = '17'
+}
+
 dependencies {
 	implementation libs.okhttp
 	implementation libs.okhttp.logging.interceptor
