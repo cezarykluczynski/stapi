@@ -4,7 +4,7 @@ import com.cezarykluczynski.stapi.etl.configuration.job.StepConfigurationValidat
 import com.cezarykluczynski.stapi.etl.util.constant.JobName
 import com.google.common.collect.Lists
 import org.springframework.batch.core.BatchStatus
-import org.springframework.batch.core.StepExecution
+import org.springframework.batch.core.step.StepExecution
 import spock.lang.Specification
 
 class JobCompletenessDeciderTest extends Specification {

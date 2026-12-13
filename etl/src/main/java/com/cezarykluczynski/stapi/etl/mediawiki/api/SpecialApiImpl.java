@@ -6,12 +6,12 @@ import com.cezarykluczynski.stapi.etl.mediawiki.converter.PageHeaderConverter;
 import com.cezarykluczynski.stapi.etl.mediawiki.dto.PageHeader;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.common.collect.Lists;
 import lombok.Data;
 import lombok.RequiredArgsConstructor;
 import lombok.SneakyThrows;
 import org.springframework.stereotype.Service;
+import tools.jackson.databind.ObjectMapper;
 
 import java.util.Collection;
 import java.util.List;

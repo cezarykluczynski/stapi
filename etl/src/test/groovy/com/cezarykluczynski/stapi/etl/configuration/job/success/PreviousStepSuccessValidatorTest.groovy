@@ -3,7 +3,7 @@ package com.cezarykluczynski.stapi.etl.configuration.job.success
 import com.cezarykluczynski.stapi.etl.common.service.step.diff.StepDiff
 import com.cezarykluczynski.stapi.etl.common.service.step.diff.StepDiffProvider
 import com.google.common.collect.Lists
-import org.springframework.batch.core.StepExecution
+import org.springframework.batch.core.step.StepExecution
 import spock.lang.Specification
 import spock.lang.Unroll
 

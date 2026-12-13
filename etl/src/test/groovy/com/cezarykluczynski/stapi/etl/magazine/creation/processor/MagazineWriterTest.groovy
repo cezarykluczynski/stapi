@@ -3,7 +3,7 @@ package com.cezarykluczynski.stapi.etl.magazine.creation.processor
 import com.cezarykluczynski.stapi.model.magazine.entity.Magazine
 import com.cezarykluczynski.stapi.model.magazine.repository.MagazineRepository
 import com.google.common.collect.Lists
-import org.springframework.batch.item.Chunk
+import org.springframework.batch.infrastructure.item.Chunk
 import spock.lang.Specification
 
 class MagazineWriterTest extends Specification {

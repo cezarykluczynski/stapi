@@ -3,7 +3,7 @@ package com.cezarykluczynski.stapi.etl.comic_collection.creation.processor;
 import com.cezarykluczynski.stapi.etl.template.comics.dto.ComicCollectionTemplate;
 import com.cezarykluczynski.stapi.model.comic_collection.entity.ComicCollection;
 import com.cezarykluczynski.stapi.model.common.service.UidGenerator;
-import org.springframework.batch.item.ItemProcessor;
+import org.springframework.batch.infrastructure.item.ItemProcessor;
 import org.springframework.stereotype.Service;
 
 @Service

@@ -5,8 +5,8 @@ import com.cezarykluczynski.stapi.etl.mediawiki.connector.bliki.BlikiConnector
 import com.cezarykluczynski.stapi.etl.mediawiki.converter.PageHeaderConverter
 import com.cezarykluczynski.stapi.etl.mediawiki.dto.PageHeader
 import com.cezarykluczynski.stapi.util.constant.TemplateTitle
-import com.fasterxml.jackson.databind.ObjectMapper
 import spock.lang.Specification
+import tools.jackson.databind.ObjectMapper
 
 class SpecialApiImplTest extends Specification {
 

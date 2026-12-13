@@ -1,9 +1,10 @@
 package com.cezarykluczynski.stapi.etl.wordpress.api;
 
-import com.afrozaar.wordpress.wpapi.v2.response.PagedResponse;
 import com.cezarykluczynski.stapi.etl.wordpress.api.enums.WordPressSource;
-import com.cezarykluczynski.stapi.etl.wordpress.connector.afrozaar.WordPressAfrozaarConnector;
-import com.cezarykluczynski.stapi.etl.wordpress.connector.afrozaar.WordPressPageMapper;
+import com.cezarykluczynski.stapi.etl.wordpress.connector.WordPressConnector;
+import com.cezarykluczynski.stapi.etl.wordpress.connector.WordPressPageMapper;
+import com.cezarykluczynski.stapi.etl.wordpress.connector.dto.WordPressPageResponse;
+import com.cezarykluczynski.stapi.etl.wordpress.connector.dto.WordPressPagedResponse;
 import com.cezarykluczynski.stapi.etl.wordpress.dto.Page;
 import com.google.common.collect.Lists;
 import org.springframework.stereotype.Service;
@@ -14,26 +15,26 @@ import java.util.stream.Collectors;
 @Service
 public class WordPressApi {
 
-	private final WordPressAfrozaarConnector wordPressAfrozaarConnector;
+	private final WordPressConnector wordPressConnector;
 
 	private final WordPressPageMapper wordPressPageMapper;
 
-	public WordPressApi(WordPressAfrozaarConnector wordPressAfrozaarConnector, WordPressPageMapper wordPressPageMapper) {
-		this.wordPressAfrozaarConnector = wordPressAfrozaarConnector;
+	public WordPressApi(WordPressConnector wordPressConnector, WordPressPageMapper wordPressPageMapper) {
+		this.wordPressConnector = wordPressConnector;
 		this.wordPressPageMapper = wordPressPageMapper;
 	}
 
 	public List<Page> getAllPagesUnderPage(String pageId, WordPressSource wordPressSource) {
-		List<com.afrozaar.wordpress.wpapi.v2.model.Page> pageList = Lists.newArrayList();
+		List<WordPressPageResponse> pageList = Lists.newArrayList();
 		int pageNumber = 1;
 
 		while (true) {
-			PagedResponse<com.afrozaar.wordpress.wpapi.v2.model.Page> pagedResponse = wordPressAfrozaarConnector
+			WordPressPagedResponse pagedResponse = wordPressConnector
 					.getPagesUnderPage(pageId, pageNumber, wordPressSource);
 
-			pageList.addAll(pagedResponse.getList());
+			pageList.addAll(pagedResponse.getPages());
 
-			if (!pagedResponse.hasNext() || pagedResponse.getList().isEmpty()) {
+			if (!pagedResponse.isNextPageAvailable() || pagedResponse.getPages().isEmpty()) {
 				break;
 			}
 

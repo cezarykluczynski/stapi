@@ -3,7 +3,7 @@ package com.cezarykluczynski.stapi.etl.food.creation.processor
 import com.cezarykluczynski.stapi.model.food.entity.Food
 import com.cezarykluczynski.stapi.model.food.repository.FoodRepository
 import com.google.common.collect.Lists
-import org.springframework.batch.item.Chunk
+import org.springframework.batch.infrastructure.item.Chunk
 import spock.lang.Specification
 
 class FoodWriterTest extends Specification {

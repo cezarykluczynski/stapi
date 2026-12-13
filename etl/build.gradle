@@ -7,14 +7,13 @@ plugins {
 dependencies {
 	implementation project(':util'), project(':model'), project(':client')
 	implementation libs.spring.boot
-	implementation libs.spring.boot.starter.web.services
-	implementation libs.spring.boot.starter.batch
+	implementation libs.spring.boot.starter.webservices
+	implementation libs.spring.boot.starter.batch.jdbc
 	implementation libs.spring.data.commons
 	implementation libs.spring.data.jpa
 	implementation libs.jakarta.persistence.api
 	implementation libs.java.string.similarity
 	implementation libs.bliki.core
-	implementation libs.wp.api.v2.client.java
 	implementation libs.jsoup
 	implementation libs.hklib
 	implementation libs.okhttp.legacy

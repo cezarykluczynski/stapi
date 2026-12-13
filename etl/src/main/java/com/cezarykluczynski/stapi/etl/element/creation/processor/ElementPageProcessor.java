@@ -14,7 +14,7 @@ import com.cezarykluczynski.stapi.model.common.service.UidGenerator;
 import com.cezarykluczynski.stapi.model.element.entity.Element;
 import com.cezarykluczynski.stapi.util.constant.TemplateTitle;
 import lombok.RequiredArgsConstructor;
-import org.springframework.batch.item.ItemProcessor;
+import org.springframework.batch.infrastructure.item.ItemProcessor;
 import org.springframework.stereotype.Service;
 
 import java.util.Optional;

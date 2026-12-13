@@ -5,7 +5,7 @@ import com.cezarykluczynski.stapi.etl.template.individual.dto.DayMonthDTO;
 import com.cezarykluczynski.stapi.etl.template.util.PatternDictionary;
 import com.cezarykluczynski.stapi.etl.util.TitleUtil;
 import org.apache.commons.lang3.ObjectUtils;
-import org.springframework.batch.item.ItemProcessor;
+import org.springframework.batch.infrastructure.item.ItemProcessor;
 import org.springframework.stereotype.Service;
 
 import java.time.Month;

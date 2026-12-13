@@ -3,11 +3,11 @@ package com.cezarykluczynski.stapi.etl.common.listener;
 import com.cezarykluczynski.stapi.etl.common.service.step.ChunkLogger;
 import com.cezarykluczynski.stapi.etl.common.service.step.StepLogger;
 import lombok.RequiredArgsConstructor;
-import org.springframework.batch.core.ChunkListener;
 import org.springframework.batch.core.ExitStatus;
-import org.springframework.batch.core.StepExecution;
-import org.springframework.batch.core.StepExecutionListener;
+import org.springframework.batch.core.listener.ChunkListener;
+import org.springframework.batch.core.listener.StepExecutionListener;
 import org.springframework.batch.core.scope.context.ChunkContext;
+import org.springframework.batch.core.step.StepExecution;
 import org.springframework.stereotype.Service;
 
 import java.util.List;

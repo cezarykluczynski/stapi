@@ -5,7 +5,7 @@ import com.cezarykluczynski.stapi.etl.configuration.job.properties.StepToStepPro
 import com.zaxxer.hikari.HikariDataSource;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.batch.core.StepExecution;
+import org.springframework.batch.core.step.StepExecution;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 

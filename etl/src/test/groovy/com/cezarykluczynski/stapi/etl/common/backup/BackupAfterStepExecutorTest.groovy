@@ -3,7 +3,7 @@ package com.cezarykluczynski.stapi.etl.common.backup
 import com.cezarykluczynski.stapi.etl.configuration.job.properties.StepProperties
 import com.cezarykluczynski.stapi.etl.configuration.job.properties.StepToStepPropertiesProvider
 import com.zaxxer.hikari.HikariDataSource
-import org.springframework.batch.core.StepExecution
+import org.springframework.batch.core.step.StepExecution
 import spock.lang.Specification
 
 class BackupAfterStepExecutorTest extends Specification {
@@ -41,7 +41,7 @@ class BackupAfterStepExecutorTest extends Specification {
 
 	void "when backup after step is enabled, it is delegated"() {
 		given:
-		StepExecution stepExecution = new StepExecution(STEP_NAME)
+		StepExecution stepExecution = new StepExecution(STEP_NAME, null)
 		StepProperties stepProperties = new StepProperties()
 
 		when:

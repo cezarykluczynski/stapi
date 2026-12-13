@@ -27,11 +27,10 @@ import com.google.common.collect.Maps;
 import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.metamodel.EntityType;
-import jakarta.persistence.metamodel.Metamodel;
 import org.hibernate.Session;
 import org.hibernate.SessionFactory;
-import org.hibernate.metadata.ClassMetadata;
-import org.hibernate.metamodel.spi.MetamodelImplementor;
+import org.hibernate.engine.spi.SessionFactoryImplementor;
+import org.hibernate.metamodel.MappingMetamodel;
 import org.hibernate.persister.entity.EntityPersister;
 import org.springframework.stereotype.Service;
 
@@ -73,7 +72,7 @@ public class EntityMetadataProvider {
 
 	private Map<String, String> classNameToSymbolMap;
 
-	private Map<String, ClassMetadata> classNameToMetadataMap;
+	private Map<String, EntityPersister> classNameToMetadataMap;
 
 	private Map<String, Class> classSimpleNameToClassMap;
 
@@ -89,7 +88,7 @@ public class EntityMetadataProvider {
 		return Maps.newHashMap(classNameToSymbolMap);
 	}
 
-	public Map<String, ClassMetadata> provideClassNameToMetadataMap() {
+	public Map<String, EntityPersister> provideClassNameToMetadataMap() {
 		return Maps.newHashMap(classNameToMetadataMap);
 	}
 
@@ -104,11 +103,11 @@ public class EntityMetadataProvider {
 	private void buildClassNameToSymbolMap() {
 		classNameToSymbolMap = Maps.newHashMap();
 
-		Map<String, ClassMetadata> classMetadataMap = getClassMetadata();
+		Map<String, EntityPersister> classMetadataMap = getClassMetadata();
 
 		classMetadataMap.entrySet().forEach(stringClassMetadataEntry -> {
-			ClassMetadata classMetadata = stringClassMetadataEntry.getValue();
-			Class mappedClass = classMetadata.getMappedClass();
+			EntityPersister entityPersister = stringClassMetadataEntry.getValue();
+			Class mappedClass = entityPersister.getMappedClass();
 			String mappedClassCanonicalName = mappedClass.getCanonicalName();
 			String symbol = buildClassSymbol(mappedClass);
 
@@ -122,34 +121,24 @@ public class EntityMetadataProvider {
 	}
 
 	private void buildClassSimpleNameToClassMap() {
-		Map<String, ClassMetadata> classMetadataMap = getClassMetadata();
+		Map<String, EntityPersister> classMetadataMap = getClassMetadata();
 		classSimpleNameToClassMap = classMetadataMap.entrySet().stream()
 				.collect(Collectors.toMap(this::toSimpleName, entry -> entry.getValue().getMappedClass()));
 	}
 
-	private String toSimpleName(Map.Entry<String, ClassMetadata> entry) {
+	private String toSimpleName(Map.Entry<String, EntityPersister> entry) {
 		List<String> classNameParts = Lists.newArrayList(entry.getKey().split("\\."));
 		return classNameParts.get(classNameParts.size() - 1);
 	}
 
-	private Map<String, ClassMetadata> getClassMetadata() {
+	private Map<String, EntityPersister> getClassMetadata() {
 		SessionFactory sessionFactory = ((Session) entityManager.getDelegate()).getSessionFactory();
-		final Metamodel metamodel = sessionFactory.getMetamodel();
-		Map<String, ClassMetadata> classMetadataMap = Maps.newLinkedHashMap();
-		if (metamodel instanceof MetamodelImplementor) {
-			MetamodelImplementor metamodelImplementor = (MetamodelImplementor) metamodel;
-			final Set<EntityType<?>> entities = metamodel.getEntities();
-			for (EntityType<?> entity : entities) {
-				String canonicalName = entity.getJavaType().getCanonicalName();
-				final EntityPersister entityPersister = metamodelImplementor.entityPersister(canonicalName);
-				if (entityPersister instanceof ClassMetadata) {
-					classMetadataMap.put(canonicalName, (ClassMetadata) entityPersister);
-				} else {
-					throw new StapiRuntimeException("Expected entityPersister to be an instance of ClassMetadata, but it wasn't.");
-				}
-			}
-		} else {
-			throw new StapiRuntimeException("Expected metamodel to be instance of MetamodelImplementor, but it wasn't.");
+		final MappingMetamodel mappingMetamodel = sessionFactory.unwrap(SessionFactoryImplementor.class).getMappingMetamodel();
+		Map<String, EntityPersister> classMetadataMap = Maps.newLinkedHashMap();
+		final Set<EntityType<?>> entities = sessionFactory.getMetamodel().getEntities();
+		for (EntityType<?> entity : entities) {
+			String canonicalName = entity.getJavaType().getCanonicalName();
+			classMetadataMap.put(canonicalName, mappingMetamodel.getEntityDescriptor(canonicalName));
 		}
 		return classMetadataMap;
 	}

@@ -5,7 +5,7 @@ import com.cezarykluczynski.stapi.etl.template.book.dto.BookCollectionTemplate;
 import com.cezarykluczynski.stapi.etl.template.book.dto.BookTemplate;
 import com.cezarykluczynski.stapi.etl.template.book.processor.BookTemplatePageProcessor;
 import lombok.RequiredArgsConstructor;
-import org.springframework.batch.item.ItemProcessor;
+import org.springframework.batch.infrastructure.item.ItemProcessor;
 import org.springframework.stereotype.Service;
 
 @Service

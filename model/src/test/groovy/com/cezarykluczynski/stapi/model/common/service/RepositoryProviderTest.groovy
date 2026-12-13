@@ -9,7 +9,7 @@ import com.cezarykluczynski.stapi.model.species.repository.SpeciesRepository
 import com.cezarykluczynski.stapi.model.trading_card.entity.TradingCard
 import com.cezarykluczynski.stapi.model.trading_card.repository.TradingCardRepository
 import com.google.common.collect.Maps
-import org.hibernate.metadata.ClassMetadata
+import org.hibernate.persister.entity.EntityPersister
 import org.springframework.data.repository.CrudRepository
 import org.springframework.data.repository.support.Repositories
 import spock.lang.Specification
@@ -33,14 +33,14 @@ class RepositoryProviderTest extends Specification {
 		SeriesRepository seriesRepository = Mock()
 		SpeciesRepository speciesRepository = Mock()
 		TradingCardRepository tradingCardRepository = Mock()
-		Map<String, ClassMetadata> classNameToMetadataMap = Maps.newHashMap()
-		ClassMetadata pageClassMetadata = Mock()
+		Map<String, EntityPersister> classNameToMetadataMap = Maps.newHashMap()
+		EntityPersister pageClassMetadata = Mock()
 		classNameToMetadataMap.put('com.cezarykluczynski.stapi.model.page.entity.Page', pageClassMetadata)
-		ClassMetadata seriesClassMetadata = Mock()
+		EntityPersister seriesClassMetadata = Mock()
 		classNameToMetadataMap.put('com.cezarykluczynski.stapi.model.series.entity.Series', seriesClassMetadata)
-		ClassMetadata speciesClassMetadata = Mock()
+		EntityPersister speciesClassMetadata = Mock()
 		classNameToMetadataMap.put('com.cezarykluczynski.stapi.model.species.entity.Species', speciesClassMetadata)
-		ClassMetadata tradingCardsClassMetadata = Mock()
+		EntityPersister tradingCardsClassMetadata = Mock()
 		classNameToMetadataMap.put('com.cezarykluczynski.stapi.model.trading_card.entity.TradingCard', tradingCardsClassMetadata)
 
 		when:

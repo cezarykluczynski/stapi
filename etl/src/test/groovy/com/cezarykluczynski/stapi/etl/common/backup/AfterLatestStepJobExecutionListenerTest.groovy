@@ -2,9 +2,9 @@ package com.cezarykluczynski.stapi.etl.common.backup
 
 import com.cezarykluczynski.stapi.etl.configuration.job.AsyncAfterJobExecutor
 import org.springframework.batch.core.ExitStatus
-import org.springframework.batch.core.JobExecution
-import org.springframework.batch.core.JobParameters
-import org.springframework.batch.core.StepExecution
+import org.springframework.batch.core.job.JobExecution
+import org.springframework.batch.core.job.parameters.JobParameters
+import org.springframework.batch.core.step.StepExecution
 import spock.lang.Specification
 
 class AfterLatestStepJobExecutionListenerTest extends Specification {
@@ -26,9 +26,9 @@ class AfterLatestStepJobExecutionListenerTest extends Specification {
 
 	void "executes step for latest step"() {
 		given:
-		JobExecution jobExecution = new JobExecution(JOB_ID, new JobParameters())
-		StepExecution stepExecution1 = new StepExecution(STEP_NAME_1, jobExecution, STEP_ID_1)
-		StepExecution stepExecution2 = new StepExecution(STEP_NAME_2, jobExecution, STEP_ID_2)
+		JobExecution jobExecution = new JobExecution(JOB_ID, null, new JobParameters())
+		StepExecution stepExecution1 = new StepExecution(STEP_ID_1, STEP_NAME_1, jobExecution)
+		StepExecution stepExecution2 = new StepExecution(STEP_ID_2, STEP_NAME_2, jobExecution)
 		stepExecution1.setExitStatus(ExitStatus.COMPLETED)
 		stepExecution2.setExitStatus(ExitStatus.COMPLETED)
 		jobExecution.addStepExecutions([stepExecution1, stepExecution2])
@@ -43,7 +43,7 @@ class AfterLatestStepJobExecutionListenerTest extends Specification {
 
 	void "does nothing for an empty execution"() {
 		given:
-		JobExecution jobExecution = new JobExecution(JOB_ID, new JobParameters())
+		JobExecution jobExecution = new JobExecution(JOB_ID, null, new JobParameters())
 
 		when:
 		afterLatestStepJobExecutionListener.afterJob(jobExecution)

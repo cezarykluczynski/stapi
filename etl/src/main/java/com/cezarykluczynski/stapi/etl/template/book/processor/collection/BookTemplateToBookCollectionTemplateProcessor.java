@@ -2,7 +2,7 @@ package com.cezarykluczynski.stapi.etl.template.book.processor.collection;
 
 import com.cezarykluczynski.stapi.etl.template.book.dto.BookCollectionTemplate;
 import com.cezarykluczynski.stapi.etl.template.book.dto.BookTemplate;
-import org.springframework.batch.item.ItemProcessor;
+import org.springframework.batch.infrastructure.item.ItemProcessor;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.Nonnull;

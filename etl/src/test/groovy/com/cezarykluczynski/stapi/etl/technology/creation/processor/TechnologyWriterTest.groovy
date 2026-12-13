@@ -3,7 +3,7 @@ package com.cezarykluczynski.stapi.etl.technology.creation.processor
 import com.cezarykluczynski.stapi.model.technology.entity.Technology
 import com.cezarykluczynski.stapi.model.technology.repository.TechnologyRepository
 import com.google.common.collect.Lists
-import org.springframework.batch.item.Chunk
+import org.springframework.batch.infrastructure.item.Chunk
 import spock.lang.Specification
 
 class TechnologyWriterTest extends Specification {

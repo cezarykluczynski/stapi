@@ -3,7 +3,7 @@ package com.cezarykluczynski.stapi.etl.template.actor.processor;
 import com.cezarykluczynski.stapi.etl.mediawiki.dto.Page;
 import com.cezarykluczynski.stapi.etl.performer.creation.service.ActorPageFilter;
 import com.cezarykluczynski.stapi.etl.template.actor.dto.ActorTemplate;
-import org.springframework.batch.item.ItemProcessor;
+import org.springframework.batch.infrastructure.item.ItemProcessor;
 
 public class ActorTemplatePageProcessor implements ItemProcessor<Page, ActorTemplate> {
 

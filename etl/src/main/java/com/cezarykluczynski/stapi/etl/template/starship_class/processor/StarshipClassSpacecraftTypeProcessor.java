@@ -11,7 +11,7 @@ import com.cezarykluczynski.stapi.util.tool.StringUtil;
 import com.google.common.collect.Sets;
 import info.bliki.api.PageInfo;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.batch.item.ItemProcessor;
+import org.springframework.batch.infrastructure.item.ItemProcessor;
 import org.springframework.lang.NonNull;
 import org.springframework.stereotype.Service;
 

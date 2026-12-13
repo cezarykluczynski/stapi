@@ -3,7 +3,6 @@ package com.cezarykluczynski.stapi.etl.book_series.link.configuration;
 import com.cezarykluczynski.stapi.etl.book_series.link.processor.BookSeriesLinkReader;
 import com.cezarykluczynski.stapi.etl.configuration.job.properties.StepsProperties;
 import com.cezarykluczynski.stapi.model.book_series.repository.BookSeriesRepository;
-import com.google.common.collect.ImmutableMap;
 import jakarta.inject.Inject;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -20,10 +19,9 @@ public class BookSeriesLinkConfiguration {
 
 	@Bean
 	public BookSeriesLinkReader bookSeriesLinkReader() throws Exception {
-		BookSeriesLinkReader bookSeriesLinkReader = new BookSeriesLinkReader();
+		BookSeriesLinkReader bookSeriesLinkReader = new BookSeriesLinkReader(bookSeriesRepository);
 		bookSeriesLinkReader.setPageSize(stepsProperties.getLinkBookSeries().getCommitInterval());
-		bookSeriesLinkReader.setRepository(bookSeriesRepository);
-		bookSeriesLinkReader.setSort(ImmutableMap.of("id", Sort.Direction.ASC));
+		bookSeriesLinkReader.setSort(Sort.by(Sort.Direction.ASC, "id"));
 		bookSeriesLinkReader.setMethodName("findAll");
 		bookSeriesLinkReader.afterPropertiesSet();
 		return bookSeriesLinkReader;

@@ -3,7 +3,7 @@ package com.cezarykluczynski.stapi.etl.spacecraft_type.creation.processor
 import com.cezarykluczynski.stapi.model.spacecraft_type.entity.SpacecraftType
 import com.cezarykluczynski.stapi.model.spacecraft_type.repository.SpacecraftTypeRepository
 import com.google.common.collect.Lists
-import org.springframework.batch.item.Chunk
+import org.springframework.batch.infrastructure.item.Chunk
 import spock.lang.Specification
 
 class SpacecraftTypeWriterTest extends Specification {

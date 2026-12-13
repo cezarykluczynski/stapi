@@ -20,7 +20,7 @@ import com.cezarykluczynski.stapi.util.tool.LogicUtil;
 import com.google.common.collect.Lists;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.batch.item.ItemProcessor;
+import org.springframework.batch.infrastructure.item.ItemProcessor;
 
 import java.util.List;
 import java.util.Objects;

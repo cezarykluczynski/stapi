@@ -5,7 +5,7 @@ import com.google.common.collect.Lists;
 import com.google.common.primitives.Ints;
 import io.micrometer.common.util.StringUtils;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.batch.item.ItemProcessor;
+import org.springframework.batch.infrastructure.item.ItemProcessor;
 import org.springframework.lang.Nullable;
 import org.springframework.stereotype.Service;
 

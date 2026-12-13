@@ -3,7 +3,7 @@ package com.cezarykluczynski.stapi.etl.movie.creation.processor
 import com.cezarykluczynski.stapi.model.movie.entity.Movie
 import com.cezarykluczynski.stapi.model.movie.repository.MovieRepository
 import com.google.common.collect.Lists
-import org.springframework.batch.item.Chunk
+import org.springframework.batch.infrastructure.item.Chunk
 import spock.lang.Specification
 
 class MovieWriterTest extends Specification {

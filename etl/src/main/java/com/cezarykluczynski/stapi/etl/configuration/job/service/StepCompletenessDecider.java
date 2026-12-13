@@ -4,7 +4,7 @@ import com.cezarykluczynski.stapi.etl.configuration.job.properties.StepPropertie
 import com.cezarykluczynski.stapi.etl.configuration.job.properties.StepToStepPropertiesProvider;
 import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import org.springframework.batch.core.BatchStatus;
-import org.springframework.batch.core.StepExecution;
+import org.springframework.batch.core.step.StepExecution;
 import org.springframework.context.annotation.DependsOn;
 import org.springframework.stereotype.Service;
 

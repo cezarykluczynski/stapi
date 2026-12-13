@@ -13,7 +13,7 @@ import com.cezarykluczynski.stapi.model.trading_card_set.entity.TradingCardSet
 import com.cezarykluczynski.stapi.util.exception.StapiRuntimeException
 import com.google.common.collect.Maps
 import org.apache.commons.lang3.tuple.Pair
-import org.hibernate.metadata.ClassMetadata
+import org.hibernate.persister.entity.EntityPersister
 import spock.lang.Specification
 import spock.lang.Unroll
 
@@ -46,20 +46,20 @@ class UidGeneratorTest extends Specification {
 
 	private UidGenerator uidGenerator
 
-	private Map<String, ClassMetadata> classMetadataMap
+	private Map<String, EntityPersister> classMetadataMap
 
 	private Map<String, String> classNameToSymbolMap = Maps.newHashMap()
 
 	void setup() {
 		classMetadataMap = Maps.newHashMap()
 
-		ClassMetadata characterClassMetadata = Mock()
+		EntityPersister characterClassMetadata = Mock()
 		characterClassMetadata.mappedClass >> Character
 		classMetadataMap.put('com.cezarykluczynski.stapi.model.character.entity.Character', characterClassMetadata)
-		ClassMetadata seriesClassMetadata = Mock()
+		EntityPersister seriesClassMetadata = Mock()
 		seriesClassMetadata.mappedClass >> Series
 		classMetadataMap.put('com.cezarykluczynski.stapi.model.series.entity.Series', seriesClassMetadata)
-		ClassMetadata comicSeriesClassMetadata = Mock()
+		EntityPersister comicSeriesClassMetadata = Mock()
 		comicSeriesClassMetadata.mappedClass >> ComicSeries
 		classMetadataMap.put('com.cezarykluczynski.stapi.model.comic_series.entity.ComicSeries', comicSeriesClassMetadata)
 

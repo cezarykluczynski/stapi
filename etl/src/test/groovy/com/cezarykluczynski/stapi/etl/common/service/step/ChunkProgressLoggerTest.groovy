@@ -1,9 +1,9 @@
 package com.cezarykluczynski.stapi.etl.common.service.step
 
-import org.springframework.batch.core.JobExecution
-import org.springframework.batch.core.StepExecution
+import org.springframework.batch.core.job.JobExecution
 import org.springframework.batch.core.scope.context.ChunkContext
 import org.springframework.batch.core.scope.context.StepContext
+import org.springframework.batch.core.step.StepExecution
 import spock.lang.Specification
 
 import java.time.LocalDateTime
@@ -33,13 +33,13 @@ class ChunkProgressLoggerTest extends Specification {
 		LocalDateTime secondChunkTime = LocalDateTime.of(2023, 2, 19, 9, 22, 0)
 		LocalDateTime firstChunkEstimatedEndTime = LocalDateTime.of(2023, 2, 19, 9, 32, 0)
 		LocalDateTime secondChunkEstimatedEndTime = LocalDateTime.of(2023, 2, 19, 9, 28, 0)
-		StepExecution stepExecutionInitial = new StepExecution(STEP_NAME, new JobExecution(null, null, null))
+		StepExecution stepExecutionInitial = new StepExecution(STEP_NAME, new JobExecution(1L, null, null))
 		stepExecutionInitial.setStartTime(startTime)
-		StepExecution stepExecutionFirstChunk = new StepExecution(STEP_NAME, new JobExecution(null, null, null))
+		StepExecution stepExecutionFirstChunk = new StepExecution(STEP_NAME, new JobExecution(1L, null, null))
 		stepExecutionFirstChunk.setWriteCount(28)
 		stepExecutionFirstChunk.setFilterCount(2)
 		stepExecutionFirstChunk.setLastUpdated(firstChunkTime)
-		StepExecution stepExecutionSecondChunk = new StepExecution(STEP_NAME, new JobExecution(null, null, null))
+		StepExecution stepExecutionSecondChunk = new StepExecution(STEP_NAME, new JobExecution(1L, null, null))
 		stepExecutionSecondChunk.setWriteCount(57)
 		stepExecutionSecondChunk.setFilterCount(3)
 		stepExecutionSecondChunk.setStartTime(secondChunkTime)

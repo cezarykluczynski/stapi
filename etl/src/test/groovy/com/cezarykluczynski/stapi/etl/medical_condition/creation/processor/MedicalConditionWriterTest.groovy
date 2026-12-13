@@ -3,7 +3,7 @@ package com.cezarykluczynski.stapi.etl.medical_condition.creation.processor
 import com.cezarykluczynski.stapi.model.medical_condition.entity.MedicalCondition
 import com.cezarykluczynski.stapi.model.medical_condition.repository.MedicalConditionRepository
 import com.google.common.collect.Lists
-import org.springframework.batch.item.Chunk
+import org.springframework.batch.infrastructure.item.Chunk
 import spock.lang.Specification
 
 class MedicalConditionWriterTest extends Specification {

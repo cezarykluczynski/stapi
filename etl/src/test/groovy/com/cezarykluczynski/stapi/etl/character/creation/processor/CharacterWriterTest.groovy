@@ -3,7 +3,7 @@ package com.cezarykluczynski.stapi.etl.character.creation.processor
 import com.cezarykluczynski.stapi.model.character.entity.Character
 import com.cezarykluczynski.stapi.model.character.repository.CharacterRepository
 import com.google.common.collect.Lists
-import org.springframework.batch.item.Chunk
+import org.springframework.batch.infrastructure.item.Chunk
 import spock.lang.Specification
 
 class CharacterWriterTest extends Specification {

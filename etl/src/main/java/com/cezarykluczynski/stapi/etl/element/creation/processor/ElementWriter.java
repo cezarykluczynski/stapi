@@ -3,8 +3,8 @@ package com.cezarykluczynski.stapi.etl.element.creation.processor;
 import com.cezarykluczynski.stapi.model.element.entity.Element;
 import com.cezarykluczynski.stapi.model.element.repository.ElementRepository;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.batch.item.Chunk;
-import org.springframework.batch.item.ItemWriter;
+import org.springframework.batch.infrastructure.item.Chunk;
+import org.springframework.batch.infrastructure.item.ItemWriter;
 import org.springframework.stereotype.Service;
 
 @Service

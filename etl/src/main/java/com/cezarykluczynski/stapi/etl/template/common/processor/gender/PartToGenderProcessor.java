@@ -3,7 +3,7 @@ package com.cezarykluczynski.stapi.etl.template.common.processor.gender;
 import com.cezarykluczynski.stapi.etl.mediawiki.dto.Template;
 import com.cezarykluczynski.stapi.etl.template.common.dto.enums.Gender;
 import org.apache.commons.lang3.StringUtils;
-import org.springframework.batch.item.ItemProcessor;
+import org.springframework.batch.infrastructure.item.ItemProcessor;
 import org.springframework.stereotype.Service;
 
 @Service

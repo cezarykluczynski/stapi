@@ -7,12 +7,12 @@ import com.cezarykluczynski.stapi.etl.configuration.job.service.JobCompletenessD
 import com.cezarykluczynski.stapi.etl.configuration.job.service.StepCompletenessDecider
 import com.cezarykluczynski.stapi.etl.util.constant.JobName
 import com.cezarykluczynski.stapi.etl.util.constant.StepName
-import org.springframework.batch.core.Step
 import org.springframework.batch.core.job.builder.JobBuilder as SpringBatchJobBuilder
 import org.springframework.batch.core.job.flow.FlowJob
 import org.springframework.batch.core.job.flow.support.SimpleFlow
 import org.springframework.batch.core.job.flow.support.state.SplitState
 import org.springframework.batch.core.repository.JobRepository
+import org.springframework.batch.core.step.Step
 import org.springframework.context.ApplicationContext
 import org.springframework.core.task.SimpleAsyncTaskExecutor
 import spock.lang.Specification
@@ -182,8 +182,7 @@ class JobBuilderTest extends Specification {
 		createMedicalConditionsStep = Mock()
 		createTechnologyStep = Mock()
 		createOccupationsStep = Mock()
-		springBatchJobBuilder = new SpringBatchJobBuilder(JobName.JOB_CREATE)
-		springBatchJobBuilder.repository(jobRepository)
+		springBatchJobBuilder = new SpringBatchJobBuilder(JobName.JOB_CREATE, jobRepository)
 		afterLatestStepJobExecutionListenerMock = Mock()
 		jobBuilder = new JobBuilder(applicationContextMock, jobBuilderFactoryMock, stepConfigurationValidatorMock, jobCompletenessDeciderMock,
 				stepToStepPropertiesProviderMock, stepCompletenessDeciderMock)

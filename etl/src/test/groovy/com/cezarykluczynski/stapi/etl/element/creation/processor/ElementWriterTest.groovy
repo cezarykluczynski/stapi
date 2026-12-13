@@ -3,7 +3,7 @@ package com.cezarykluczynski.stapi.etl.element.creation.processor
 import com.cezarykluczynski.stapi.model.element.entity.Element
 import com.cezarykluczynski.stapi.model.element.repository.ElementRepository
 import com.google.common.collect.Lists
-import org.springframework.batch.item.Chunk
+import org.springframework.batch.infrastructure.item.Chunk
 import spock.lang.Specification
 
 class ElementWriterTest extends Specification {

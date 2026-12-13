@@ -4,7 +4,7 @@ import com.cezarykluczynski.stapi.util.tool.StringUtil;
 import com.google.common.primitives.Ints;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang3.StringUtils;
-import org.springframework.batch.item.ItemProcessor;
+import org.springframework.batch.infrastructure.item.ItemProcessor;
 import org.springframework.stereotype.Service;
 
 import java.util.List;

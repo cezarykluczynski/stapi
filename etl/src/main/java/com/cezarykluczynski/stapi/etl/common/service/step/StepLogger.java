@@ -1,6 +1,6 @@
 package com.cezarykluczynski.stapi.etl.common.service.step;
 
-import org.springframework.batch.core.StepExecution;
+import org.springframework.batch.core.step.StepExecution;
 
 public interface StepLogger {
 

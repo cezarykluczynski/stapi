@@ -2,8 +2,8 @@ package com.cezarykluczynski.stapi.etl.astronomical_object.creation.processor;
 
 import com.cezarykluczynski.stapi.model.astronomical_object.entity.AstronomicalObject;
 import com.cezarykluczynski.stapi.model.astronomical_object.repository.AstronomicalObjectRepository;
-import org.springframework.batch.item.Chunk;
-import org.springframework.batch.item.ItemWriter;
+import org.springframework.batch.infrastructure.item.Chunk;
+import org.springframework.batch.infrastructure.item.ItemWriter;
 import org.springframework.stereotype.Service;
 
 @Service

@@ -8,7 +8,7 @@ import com.cezarykluczynski.stapi.etl.template.book_series.dto.BookSeriesTemplat
 import com.cezarykluczynski.stapi.etl.template.service.TemplateFinder;
 import com.cezarykluczynski.stapi.etl.util.TitleUtil;
 import com.cezarykluczynski.stapi.util.constant.TemplateTitle;
-import org.springframework.batch.item.ItemProcessor;
+import org.springframework.batch.infrastructure.item.ItemProcessor;
 import org.springframework.stereotype.Service;
 
 import java.util.Optional;

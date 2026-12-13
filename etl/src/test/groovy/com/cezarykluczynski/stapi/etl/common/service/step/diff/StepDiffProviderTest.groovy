@@ -1,6 +1,6 @@
 package com.cezarykluczynski.stapi.etl.common.service.step.diff
 
-import org.springframework.batch.core.StepExecution
+import org.springframework.batch.core.step.StepExecution
 import spock.lang.Specification
 
 class StepDiffProviderTest extends Specification {

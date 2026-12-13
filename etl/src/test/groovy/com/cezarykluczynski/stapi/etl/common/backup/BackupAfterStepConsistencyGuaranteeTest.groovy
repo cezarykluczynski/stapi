@@ -1,10 +1,10 @@
 package com.cezarykluczynski.stapi.etl.common.backup
 
 import org.springframework.batch.core.ExitStatus
-import org.springframework.batch.core.JobExecution
-import org.springframework.batch.core.StepExecution
+import org.springframework.batch.core.job.JobExecution
 import org.springframework.batch.core.repository.dao.JobExecutionDao
 import org.springframework.batch.core.repository.dao.JobInstanceDao
+import org.springframework.batch.core.step.StepExecution
 import spock.lang.Specification
 
 class BackupAfterStepConsistencyGuaranteeTest extends Specification {
@@ -28,10 +28,10 @@ class BackupAfterStepConsistencyGuaranteeTest extends Specification {
 
 	void "unblocks thread when jobs and steps are completed"() {
 		given:
-		JobExecution jobExecutionCompleted = new JobExecution(JOB_1_ID)
-		JobExecution jobExecutionNotCompleted = new JobExecution(JOB_2_ID)
-		JobExecution jobExecutionCompletedWithNotCompletedSteps = new JobExecution(JOB_2_ID)
-		JobExecution jobExecutionCompletedWithCompletedSteps = new JobExecution(JOB_2_ID)
+		JobExecution jobExecutionCompleted = new JobExecution(JOB_1_ID, null, null)
+		JobExecution jobExecutionNotCompleted = new JobExecution(JOB_2_ID, null, null)
+		JobExecution jobExecutionCompletedWithNotCompletedSteps = new JobExecution(JOB_2_ID, null, null)
+		JobExecution jobExecutionCompletedWithCompletedSteps = new JobExecution(JOB_2_ID, null, null)
 		StepExecution stepExecution = new StepExecution(JOB_2_STEP_1_NAME, null)
 		StepExecution stepExecutionNotCompleted = new StepExecution(JOB_2_STEP_2_NAME, null)
 		StepExecution stepExecutionCompleted = new StepExecution(JOB_2_STEP_2_NAME, null)

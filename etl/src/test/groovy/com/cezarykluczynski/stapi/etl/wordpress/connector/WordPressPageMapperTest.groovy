@@ -1,8 +1,7 @@
-package com.cezarykluczynski.stapi.etl.wordpress.connector.afrozaar
+package com.cezarykluczynski.stapi.etl.wordpress.connector
 
-import com.afrozaar.wordpress.wpapi.v2.model.Content
-import com.afrozaar.wordpress.wpapi.v2.model.Page as WordPressPage
-import com.afrozaar.wordpress.wpapi.v2.model.Title
+import com.cezarykluczynski.stapi.etl.wordpress.connector.dto.WordPressPageResponse
+import com.cezarykluczynski.stapi.etl.wordpress.connector.dto.WordPressRenderedText
 import com.cezarykluczynski.stapi.etl.wordpress.dto.Page
 import spock.lang.Specification
 
@@ -31,10 +30,10 @@ class WordPressPageMapperTest extends Specification {
 
 	void "maps WordPress page with title"() {
 		given:
-		WordPressPage wordPressPage = new WordPressPage(
+		WordPressPageResponse wordPressPage = new WordPressPageResponse(
 				id: ID,
 				slug: SLUG,
-				title: new Title(
+				title: new WordPressRenderedText(
 						raw: RAW_TITLE,
 						rendered: RENDERED_TITLE))
 
@@ -50,10 +49,10 @@ class WordPressPageMapperTest extends Specification {
 
 	void "maps WordPress page with content"() {
 		given:
-		WordPressPage wordPressPage = new WordPressPage(
+		WordPressPageResponse wordPressPage = new WordPressPageResponse(
 				id: ID,
 				slug: SLUG,
-				content: new Content(
+				content: new WordPressRenderedText(
 						raw: RAW_CONTENT,
 						rendered: RENDERED_CONTENT))
 
@@ -69,7 +68,7 @@ class WordPressPageMapperTest extends Specification {
 
 	void "maps WordPress page without title and without content"() {
 		given:
-		WordPressPage wordPressPage = new WordPressPage(
+		WordPressPageResponse wordPressPage = new WordPressPageResponse(
 				id: ID,
 				slug: SLUG)
 

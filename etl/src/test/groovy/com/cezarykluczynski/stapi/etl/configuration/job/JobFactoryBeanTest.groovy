@@ -1,6 +1,6 @@
 package com.cezarykluczynski.stapi.etl.configuration.job
 
-import org.springframework.batch.core.Job
+import org.springframework.batch.core.job.Job
 import spock.lang.Specification
 
 class JobFactoryBeanTest extends Specification {

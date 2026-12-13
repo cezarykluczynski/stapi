@@ -3,7 +3,7 @@ package com.cezarykluczynski.stapi.etl.species.creation.processor
 import com.cezarykluczynski.stapi.model.species.entity.Species
 import com.cezarykluczynski.stapi.model.species.repository.SpeciesRepository
 import com.google.common.collect.Lists
-import org.springframework.batch.item.Chunk
+import org.springframework.batch.infrastructure.item.Chunk
 import spock.lang.Specification
 
 class SpeciesWriterTest extends Specification {

@@ -6,7 +6,7 @@ import com.cezarykluczynski.stapi.server.common.dto.RestEndpointDetailDTO;
 import com.cezarykluczynski.stapi.server.common.dto.RestEndpointDetailsDTO;
 import com.cezarykluczynski.stapi.util.tool.StringUtil;
 import org.apache.commons.lang3.tuple.Pair;
-import org.hibernate.metadata.ClassMetadata;
+import org.hibernate.persister.entity.EntityPersister;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -21,7 +21,7 @@ public class CommonEntitiesDetailsReader {
 
 	private Map<String, String> simpleClassNameToSymbolMap;
 
-	private Map<String, ClassMetadata> classNameToMetadataMap;
+	private Map<String, EntityPersister> classNameToMetadataMap;
 
 	CommonEntitiesDetailsReader(EntityMetadataProvider entityMetadataProvider) {
 		this.entityMetadataProvider = entityMetadataProvider;
@@ -62,7 +62,7 @@ public class CommonEntitiesDetailsReader {
 				.collect(Collectors.toMap(Pair::getKey, Pair::getValue));
 	}
 
-	private RestEndpointDetailDTO map(Map.Entry<String, ClassMetadata> entry) {
+	private RestEndpointDetailDTO map(Map.Entry<String, EntityPersister> entry) {
 		RestEndpointDetailDTO restEndpointDetailDTO = new RestEndpointDetailDTO();
 		Class clazz = entry.getValue().getMappedClass();
 		TrackedEntity trackedEntity = (TrackedEntity) clazz.getAnnotation(TrackedEntity.class);

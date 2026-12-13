@@ -3,7 +3,7 @@ package com.cezarykluczynski.stapi.etl.video_release.creation.processor
 import com.cezarykluczynski.stapi.model.video_release.entity.VideoRelease
 import com.cezarykluczynski.stapi.model.video_release.repository.VideoReleaseRepository
 import com.google.common.collect.Lists
-import org.springframework.batch.item.Chunk
+import org.springframework.batch.infrastructure.item.Chunk
 import spock.lang.Specification
 
 class VideoReleaseWriterTest extends Specification {

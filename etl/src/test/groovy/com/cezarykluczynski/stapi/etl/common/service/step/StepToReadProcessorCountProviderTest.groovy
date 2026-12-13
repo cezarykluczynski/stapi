@@ -46,8 +46,7 @@ class StepToReadProcessorCountProviderTest extends Specification {
 	void "returns item count from RepositoryItemReader"() {
 		given:
 		AstronomicalObjectRepository astronomicalObjectRepository = Mock()
-		AstronomicalObjectLinkReader astronomicalObjectLinkReader = new AstronomicalObjectLinkReader()
-		astronomicalObjectLinkReader.setRepository(astronomicalObjectRepository)
+		AstronomicalObjectLinkReader astronomicalObjectLinkReader = new AstronomicalObjectLinkReader(astronomicalObjectRepository)
 
 		when:
 		int readCountForStep = stepToReadProcessorCountProvider.getReadCountForStep(StepName.LINK_ASTRONOMICAL_OBJECTS)

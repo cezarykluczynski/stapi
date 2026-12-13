@@ -3,7 +3,7 @@ package com.cezarykluczynski.stapi.etl.video_game.creation.processor
 import com.cezarykluczynski.stapi.model.video_game.entity.VideoGame
 import com.cezarykluczynski.stapi.model.video_game.repository.VideoGameRepository
 import com.google.common.collect.Lists
-import org.springframework.batch.item.Chunk
+import org.springframework.batch.infrastructure.item.Chunk
 import spock.lang.Specification
 
 class VideoGameWriterTest extends Specification {

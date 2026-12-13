@@ -3,7 +3,7 @@ package com.cezarykluczynski.stapi.etl.common.configuration
 import com.cezarykluczynski.stapi.etl.mediawiki.dto.PageHeader
 import com.cezarykluczynski.stapi.etl.wordpress.dto.Page
 import com.google.common.collect.Lists
-import org.springframework.batch.item.support.ListItemReader
+import org.springframework.batch.infrastructure.item.support.ListItemReader
 import spock.lang.Specification
 
 import java.util.stream.Collectors

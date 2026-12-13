@@ -3,7 +3,7 @@ package com.cezarykluczynski.stapi.etl.location.creation.processor
 import com.cezarykluczynski.stapi.model.location.entity.Location
 import com.cezarykluczynski.stapi.model.location.repository.LocationRepository
 import com.google.common.collect.Lists
-import org.springframework.batch.item.Chunk
+import org.springframework.batch.infrastructure.item.Chunk
 import spock.lang.Specification
 
 class LocationWriterTest extends Specification {

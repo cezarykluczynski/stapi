@@ -5,7 +5,7 @@ import com.cezarykluczynski.stapi.etl.common.service.PageSectionExtractor;
 import com.cezarykluczynski.stapi.etl.mediawiki.dto.Page;
 import com.cezarykluczynski.stapi.model.character.entity.Character;
 import com.google.common.collect.Sets;
-import org.springframework.batch.item.ItemProcessor;
+import org.springframework.batch.infrastructure.item.ItemProcessor;
 import org.springframework.stereotype.Service;
 
 import java.util.Set;

@@ -1,7 +1,7 @@
 package com.cezarykluczynski.stapi.etl.common.backup
 
 import com.cezarykluczynski.stapi.etl.configuration.job.properties.StepProperties
-import org.springframework.batch.core.StepExecution
+import org.springframework.batch.core.step.StepExecution
 import spock.lang.Specification
 
 class PostgresAfterStepBackupWorkerTest extends Specification {
@@ -20,7 +20,7 @@ class PostgresAfterStepBackupWorkerTest extends Specification {
 
 	void "does nothing more when target directory does not exist"() {
 		given:
-		StepExecution stepExecution = new StepExecution(STEP_NAME)
+		StepExecution stepExecution = new StepExecution(STEP_NAME, null)
 		StepProperties stepProperties = Mock()
 
 		when:
@@ -33,7 +33,7 @@ class PostgresAfterStepBackupWorkerTest extends Specification {
 
 	void "does nothing more when backup file cannot be created"() {
 		given:
-		StepExecution stepExecution = new StepExecution(STEP_NAME)
+		StepExecution stepExecution = new StepExecution(STEP_NAME, null)
 		StepProperties stepProperties = Mock()
 
 		when:
@@ -47,7 +47,7 @@ class PostgresAfterStepBackupWorkerTest extends Specification {
 
 	void "does nothing more when command is empty"() {
 		given:
-		StepExecution stepExecution = new StepExecution(STEP_NAME)
+		StepExecution stepExecution = new StepExecution(STEP_NAME, null)
 		StepProperties stepProperties = Mock()
 		File backupFile = Mock()
 
@@ -63,7 +63,7 @@ class PostgresAfterStepBackupWorkerTest extends Specification {
 
 	void "executes command when it is valid"() {
 		given:
-		StepExecution stepExecution = new StepExecution(STEP_NAME)
+		StepExecution stepExecution = new StepExecution(STEP_NAME, null)
 		StepProperties stepProperties = Mock()
 		File backupFile = Mock()
 		File postgresOutput = Mock()

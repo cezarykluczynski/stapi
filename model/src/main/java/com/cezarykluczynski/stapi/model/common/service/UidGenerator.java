@@ -12,7 +12,7 @@ import com.google.common.collect.Maps;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.tuple.Pair;
-import org.hibernate.metadata.ClassMetadata;
+import org.hibernate.persister.entity.EntityPersister;
 import org.springframework.stereotype.Service;
 import org.springframework.util.DigestUtils;
 
@@ -48,8 +48,8 @@ public class UidGenerator {
 	public String generateFromPage(Page page, Class<? extends PageAware> clazz) {
 		Preconditions.checkNotNull(page, "Page cannot be null");
 		Preconditions.checkNotNull(page.getPageId(), "Page ID cannot be null");
-		Map<String, ClassMetadata> classMetadataMap = entityMetadataProvider.provideClassNameToMetadataMap();
-		ClassMetadata classMetadata = classMetadataMap.get(clazz.getCanonicalName());
+		Map<String, EntityPersister> classMetadataMap = entityMetadataProvider.provideClassNameToMetadataMap();
+		EntityPersister classMetadata = classMetadataMap.get(clazz.getCanonicalName());
 		if (classMetadata == null) {
 			throw new StapiRuntimeException(String.format("No class metadata for entity %s.", clazz.getCanonicalName()));
 		}

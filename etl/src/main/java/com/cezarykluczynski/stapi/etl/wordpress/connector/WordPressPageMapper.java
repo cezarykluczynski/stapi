@@ -1,14 +1,14 @@
-package com.cezarykluczynski.stapi.etl.wordpress.connector.afrozaar;
+package com.cezarykluczynski.stapi.etl.wordpress.connector;
 
-import com.afrozaar.wordpress.wpapi.v2.model.Content;
-import com.afrozaar.wordpress.wpapi.v2.model.Title;
+import com.cezarykluczynski.stapi.etl.wordpress.connector.dto.WordPressPageResponse;
+import com.cezarykluczynski.stapi.etl.wordpress.connector.dto.WordPressRenderedText;
 import com.cezarykluczynski.stapi.etl.wordpress.dto.Page;
 import org.springframework.stereotype.Service;
 
 @Service
 public class WordPressPageMapper {
 
-	public Page map(com.afrozaar.wordpress.wpapi.v2.model.Page input) {
+	public Page map(WordPressPageResponse input) {
 		if (input == null) {
 			return null;
 		}
@@ -17,14 +17,14 @@ public class WordPressPageMapper {
 		page.setId(input.getId());
 		page.setSlug(input.getSlug());
 
-		Title title = input.getTitle();
+		WordPressRenderedText title = input.getTitle();
 
 		if (title != null) {
 			page.setRawTitle(title.getRaw());
 			page.setRenderedTitle(title.getRendered());
 		}
 
-		Content content = input.getContent();
+		WordPressRenderedText content = input.getContent();
 		if (content != null) {
 			page.setRawContent(content.getRaw());
 			page.setRenderedContent(content.getRendered());

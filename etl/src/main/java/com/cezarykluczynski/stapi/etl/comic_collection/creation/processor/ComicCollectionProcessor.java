@@ -5,7 +5,7 @@ import com.cezarykluczynski.stapi.etl.page.common.processor.PageHeaderProcessor;
 import com.cezarykluczynski.stapi.etl.template.comics.processor.collection.ComicCollectionTemplatePageProcessor;
 import com.cezarykluczynski.stapi.model.comic_collection.entity.ComicCollection;
 import com.google.common.collect.Lists;
-import org.springframework.batch.item.support.CompositeItemProcessor;
+import org.springframework.batch.infrastructure.item.support.CompositeItemProcessor;
 import org.springframework.stereotype.Service;
 
 @Service

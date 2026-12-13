@@ -1,7 +1,7 @@
 package com.cezarykluczynski.stapi.etl.template.publishable_series.processor;
 
 import com.cezarykluczynski.stapi.etl.mediawiki.api.WikitextApi;
-import org.springframework.batch.item.ItemProcessor;
+import org.springframework.batch.infrastructure.item.ItemProcessor;
 import org.springframework.stereotype.Service;
 
 import java.util.List;

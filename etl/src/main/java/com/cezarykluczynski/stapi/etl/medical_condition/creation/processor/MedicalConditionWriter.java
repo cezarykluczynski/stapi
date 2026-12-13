@@ -3,8 +3,8 @@ package com.cezarykluczynski.stapi.etl.medical_condition.creation.processor;
 import com.cezarykluczynski.stapi.model.medical_condition.entity.MedicalCondition;
 import com.cezarykluczynski.stapi.model.medical_condition.repository.MedicalConditionRepository;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.batch.item.Chunk;
-import org.springframework.batch.item.ItemWriter;
+import org.springframework.batch.infrastructure.item.Chunk;
+import org.springframework.batch.infrastructure.item.ItemWriter;
 import org.springframework.stereotype.Service;
 
 @Service

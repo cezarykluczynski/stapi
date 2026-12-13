@@ -3,7 +3,7 @@ package com.cezarykluczynski.stapi.etl.material.creation.processor
 import com.cezarykluczynski.stapi.model.material.entity.Material
 import com.cezarykluczynski.stapi.model.material.repository.MaterialRepository
 import com.google.common.collect.Lists
-import org.springframework.batch.item.Chunk
+import org.springframework.batch.infrastructure.item.Chunk
 import spock.lang.Specification
 
 class MaterialWriterTest extends Specification {

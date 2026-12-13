@@ -2,8 +2,8 @@ package com.cezarykluczynski.stapi.etl.book_collection.creation.processor;
 
 import com.cezarykluczynski.stapi.model.book_collection.entity.BookCollection;
 import com.cezarykluczynski.stapi.model.book_collection.repository.BookCollectionRepository;
-import org.springframework.batch.item.Chunk;
-import org.springframework.batch.item.ItemWriter;
+import org.springframework.batch.infrastructure.item.Chunk;
+import org.springframework.batch.infrastructure.item.ItemWriter;
 import org.springframework.stereotype.Service;
 
 @Service

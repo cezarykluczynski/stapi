@@ -1,7 +1,7 @@
 package com.cezarykluczynski.stapi.etl.common.service.step
 
 import com.cezarykluczynski.stapi.etl.common.dto.Range
-import org.springframework.batch.core.StepExecution
+import org.springframework.batch.core.step.StepExecution
 import spock.lang.Specification
 
 import java.time.LocalDateTime

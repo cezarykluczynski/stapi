@@ -5,7 +5,7 @@ import com.cezarykluczynski.stapi.model.series.repository.SeriesRepository;
 import com.cezarykluczynski.stapi.util.exception.StapiRuntimeException;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang3.StringUtils;
-import org.springframework.batch.item.ItemProcessor;
+import org.springframework.batch.infrastructure.item.ItemProcessor;
 import org.springframework.stereotype.Service;
 
 import java.util.List;

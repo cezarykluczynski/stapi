@@ -2,24 +2,24 @@
 # The project's own version (stapiVersion) stays in gradle.properties.
 
 [versions]
-springBoot = "3.5.16"
-springData = "3.5.13"
-hibernate = "6.6.53.Final"
-apacheCxf = "4.1.10"
-liquibase = "4.31.1"
-jackson = "2.21.4"
+springBoot = "4.2.0"
+springData = "4.2.0"
+hibernate = "7.4.18.Final"
+apacheCxf = "4.2.5"
+liquibase = "5.0.5"
+jackson = "2.21.8"
 mapstruct = "1.6.3"
 ztZip = "1.18.3"
 commonsLang = "3.22.0"
-byteBuddy = "1.17.8"
-jakartaPersistenceApi = "3.1.0"
+byteBuddy = "1.18.17"
+jakartaPersistenceApi = "3.2.0"
 jsoup = "1.16.1"
 javaxJsonApi = "1.1.4"
 okHttp = "4.12.1"
 okHttpLegacy = "2.7.5"
 groovy = "5.0.8"
 spock = "2.5-groovy-5.0"
-logback = "1.5.34"
+logback = "1.6.8"
 spotbugs = "4.10.5"
 checkstyle = "14.5.0"
 codenarc = "4.0.0"
@@ -40,7 +40,7 @@ spotbugs = { module = "com.github.spotbugs:spotbugs", version.ref = "spotbugs" }
 jacoco-agent = { module = "org.jacoco:org.jacoco.agent", version.ref = "jacoco" }
 
 # Common (all projects)
-jakartaee-web-api = { module = "jakarta.platform:jakarta.jakartaee-web-api", version = "10.0.0" }
+jakartaee-web-api = { module = "jakarta.platform:jakarta.jakartaee-web-api", version = "11.0.0" }
 json = { module = "org.json:json", version = "20230227" }
 guava = { module = "com.google.guava:guava", version = "33.8.0-jre" }
 commons-lang3 = { module = "org.apache.commons:commons-lang3", version.ref = "commonsLang" }
@@ -67,23 +67,25 @@ testcontainers-spock = { module = "org.testcontainers:spock", version = "1.21.4"
 
 # Spring
 spring-boot = { module = "org.springframework.boot:spring-boot", version.ref = "springBoot" }
-spring-boot-starter-batch = { module = "org.springframework.boot:spring-boot-starter-batch", version.ref = "springBoot" }
+spring-boot-starter-batch-jdbc = { module = "org.springframework.boot:spring-boot-starter-batch-jdbc", version.ref = "springBoot" }
 spring-boot-starter-data-jpa = { module = "org.springframework.boot:spring-boot-starter-data-jpa", version.ref = "springBoot" }
 spring-boot-starter-jdbc = { module = "org.springframework.boot:spring-boot-starter-jdbc", version.ref = "springBoot" }
+spring-boot-starter-liquibase = { module = "org.springframework.boot:spring-boot-starter-liquibase", version.ref = "springBoot" }
 spring-boot-starter-test = { module = "org.springframework.boot:spring-boot-starter-test", version.ref = "springBoot" }
 spring-boot-starter-tomcat = { module = "org.springframework.boot:spring-boot-starter-tomcat", version.ref = "springBoot" }
-spring-boot-starter-web = { module = "org.springframework.boot:spring-boot-starter-web", version.ref = "springBoot" }
-spring-boot-starter-web-services = { module = "org.springframework.boot:spring-boot-starter-web-services", version.ref = "springBoot" }
+spring-boot-starter-webmvc = { module = "org.springframework.boot:spring-boot-starter-webmvc", version.ref = "springBoot" }
+spring-boot-starter-webservices = { module = "org.springframework.boot:spring-boot-starter-webservices", version.ref = "springBoot" }
+spring-boot-validation = { module = "org.springframework.boot:spring-boot-validation", version.ref = "springBoot" }
 spring-data-commons = { module = "org.springframework.data:spring-data-commons", version.ref = "springData" }
 spring-data-jpa = { module = "org.springframework.data:spring-data-jpa", version.ref = "springData" }
 
 # Persistence
-hibernate-core = { module = "org.hibernate:hibernate-core", version.ref = "hibernate" }
-hibernate-jpamodelgen = { module = "org.hibernate:hibernate-jpamodelgen", version.ref = "hibernate" }
+hibernate-core = { module = "org.hibernate.orm:hibernate-core", version.ref = "hibernate" }
+hibernate-processor = { module = "org.hibernate.orm:hibernate-processor", version.ref = "hibernate" }
 jakarta-persistence-api = { module = "jakarta.persistence:jakarta.persistence-api", version.ref = "jakartaPersistenceApi" }
 liquibase-core = { module = "org.liquibase:liquibase-core", version.ref = "liquibase" }
-hikaricp = { module = "com.zaxxer:HikariCP", version = "6.3.3" }
-postgresql = { module = "org.postgresql:postgresql", version = "42.7.11" }
+hikaricp = { module = "com.zaxxer:HikariCP", version = "7.1.0" }
+postgresql = { module = "org.postgresql:postgresql", version = "42.7.15" }
 
 # Server
 cxf-spring-boot-starter-jaxws = { module = "org.apache.cxf:cxf-spring-boot-starter-jaxws", version.ref = "apacheCxf" }
@@ -102,7 +104,6 @@ gson = { module = "com.google.code.gson:gson", version.ref = "gson" }
 # ETL
 java-string-similarity = { module = "info.debatty:java-string-similarity", version = "2.0.0" }
 bliki-core = { module = "info.bliki.wiki:bliki-core", version = "3.1.0" }
-wp-api-v2-client-java = { module = "com.afrozaar.wordpress:wp-api-v2-client-java", version = "4.8.3" }
 jsoup = { module = "org.jsoup:jsoup", version.ref = "jsoup" }
 hklib = { module = "com.thekayani:hklib", version = "1.3.1" }
 okhttp-legacy = { module = "com.squareup.okhttp:okhttp", version.ref = "okHttpLegacy" }

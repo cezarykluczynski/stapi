@@ -6,7 +6,7 @@ import com.cezarykluczynski.stapi.etl.performer.creation.configuration.Performer
 import com.cezarykluczynski.stapi.etl.template.actor.processor.ActorTemplatePageProcessor;
 import com.cezarykluczynski.stapi.model.performer.entity.Performer;
 import com.google.common.collect.Lists;
-import org.springframework.batch.item.support.CompositeItemProcessor;
+import org.springframework.batch.infrastructure.item.support.CompositeItemProcessor;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 

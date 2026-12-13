@@ -3,7 +3,7 @@ package com.cezarykluczynski.stapi.etl.weapon.creation.processor
 import com.cezarykluczynski.stapi.model.weapon.entity.Weapon
 import com.cezarykluczynski.stapi.model.weapon.repository.WeaponRepository
 import com.google.common.collect.Lists
-import org.springframework.batch.item.Chunk
+import org.springframework.batch.infrastructure.item.Chunk
 import spock.lang.Specification
 
 class WeaponWriterTest extends Specification {

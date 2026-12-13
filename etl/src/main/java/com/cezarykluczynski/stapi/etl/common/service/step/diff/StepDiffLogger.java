@@ -3,7 +3,7 @@ package com.cezarykluczynski.stapi.etl.common.service.step.diff;
 import com.cezarykluczynski.stapi.etl.common.service.step.StepLogger;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.batch.core.StepExecution;
+import org.springframework.batch.core.step.StepExecution;
 import org.springframework.stereotype.Service;
 
 @Slf4j

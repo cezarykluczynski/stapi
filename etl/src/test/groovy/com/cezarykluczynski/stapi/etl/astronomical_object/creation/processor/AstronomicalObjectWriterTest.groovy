@@ -3,7 +3,7 @@ package com.cezarykluczynski.stapi.etl.astronomical_object.creation.processor
 import com.cezarykluczynski.stapi.model.astronomical_object.entity.AstronomicalObject
 import com.cezarykluczynski.stapi.model.astronomical_object.repository.AstronomicalObjectRepository
 import com.google.common.collect.Lists
-import org.springframework.batch.item.Chunk
+import org.springframework.batch.infrastructure.item.Chunk
 import spock.lang.Specification
 
 class AstronomicalObjectWriterTest extends Specification {

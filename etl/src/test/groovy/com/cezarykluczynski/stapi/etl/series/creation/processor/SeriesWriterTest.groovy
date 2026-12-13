@@ -3,7 +3,7 @@ package com.cezarykluczynski.stapi.etl.series.creation.processor
 import com.cezarykluczynski.stapi.model.series.entity.Series
 import com.cezarykluczynski.stapi.model.series.repository.SeriesRepository
 import com.google.common.collect.Lists
-import org.springframework.batch.item.Chunk
+import org.springframework.batch.infrastructure.item.Chunk
 import spock.lang.Specification
 
 class SeriesWriterTest extends Specification {

@@ -2,7 +2,7 @@ package com.cezarykluczynski.stapi.etl.template.common.processor;
 
 import com.google.common.primitives.Ints;
 import org.apache.commons.lang3.StringUtils;
-import org.springframework.batch.item.ItemProcessor;
+import org.springframework.batch.infrastructure.item.ItemProcessor;
 import org.springframework.stereotype.Service;
 
 @Service

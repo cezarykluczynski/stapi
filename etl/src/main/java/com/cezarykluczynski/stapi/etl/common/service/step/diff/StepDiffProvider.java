@@ -1,10 +1,10 @@
 package com.cezarykluczynski.stapi.etl.common.service.step.diff;
 
 import com.cezarykluczynski.stapi.client.rest.StapiRestClient;
+import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import io.micrometer.common.util.StringUtils;
-import org.assertj.core.util.Lists;
-import org.springframework.batch.core.StepExecution;
+import org.springframework.batch.core.step.StepExecution;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 

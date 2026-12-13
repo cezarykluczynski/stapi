@@ -3,7 +3,7 @@ package com.cezarykluczynski.stapi.etl.conflict.creation.processor
 import com.cezarykluczynski.stapi.model.conflict.entity.Conflict
 import com.cezarykluczynski.stapi.model.conflict.repository.ConflictRepository
 import com.google.common.collect.Lists
-import org.springframework.batch.item.Chunk
+import org.springframework.batch.infrastructure.item.Chunk
 import spock.lang.Specification
 
 class ConflictWriterTest extends Specification {

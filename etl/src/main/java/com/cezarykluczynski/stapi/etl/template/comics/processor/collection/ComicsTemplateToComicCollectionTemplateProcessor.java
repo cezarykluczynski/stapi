@@ -2,7 +2,7 @@ package com.cezarykluczynski.stapi.etl.template.comics.processor.collection;
 
 import com.cezarykluczynski.stapi.etl.template.comics.dto.ComicCollectionTemplate;
 import com.cezarykluczynski.stapi.etl.template.comics.dto.ComicsTemplate;
-import org.springframework.batch.item.ItemProcessor;
+import org.springframework.batch.infrastructure.item.ItemProcessor;
 import org.springframework.lang.NonNull;
 import org.springframework.stereotype.Service;
 

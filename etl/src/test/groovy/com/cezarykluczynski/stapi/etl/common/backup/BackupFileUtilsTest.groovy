@@ -2,7 +2,7 @@ package com.cezarykluczynski.stapi.etl.common.backup
 
 import com.cezarykluczynski.stapi.etl.configuration.job.properties.StepProperties
 import org.apache.commons.lang3.RandomUtils
-import org.springframework.batch.core.StepExecution
+import org.springframework.batch.core.step.StepExecution
 import spock.lang.Specification
 
 class BackupFileUtilsTest extends Specification {
@@ -41,7 +41,7 @@ class BackupFileUtilsTest extends Specification {
 	void "creates temp file, then backup file"() {
 		given:
 		String fileName = UUID.randomUUID()
-		StepExecution stepExecution = new StepExecution(STEP_NAME)
+		StepExecution stepExecution = new StepExecution(STEP_NAME, null)
 		StepProperties stepProperties = new StepProperties(order: RandomUtils.nextInt(0, 100))
 
 		when:

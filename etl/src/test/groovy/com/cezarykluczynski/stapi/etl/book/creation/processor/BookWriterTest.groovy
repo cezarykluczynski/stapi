@@ -3,7 +3,7 @@ package com.cezarykluczynski.stapi.etl.book.creation.processor
 import com.cezarykluczynski.stapi.model.book.entity.Book
 import com.cezarykluczynski.stapi.model.book.repository.BookRepository
 import com.google.common.collect.Lists
-import org.springframework.batch.item.Chunk
+import org.springframework.batch.infrastructure.item.Chunk
 import spock.lang.Specification
 
 class BookWriterTest extends Specification {

@@ -5,7 +5,7 @@ import com.cezarykluczynski.stapi.model.common.annotation.enums.TrackedEntityTyp
 import com.google.common.collect.Maps;
 import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import org.apache.commons.lang3.tuple.Pair;
-import org.hibernate.metadata.ClassMetadata;
+import org.hibernate.persister.entity.EntityPersister;
 import org.springframework.data.repository.CrudRepository;
 import org.springframework.data.repository.support.Repositories;
 import org.springframework.stereotype.Service;
@@ -40,7 +40,7 @@ public class RepositoryProvider {
 		return entityMetadataProvider.provideClassNameToMetadataMap().entrySet()
 				.stream()
 				.map(Map.Entry::getValue)
-				.map(ClassMetadata::getMappedClass)
+				.map(EntityPersister::getMappedClass)
 				.filter(this::isPrimaryEntity)
 				.map(clazz -> {
 					CrudRepository crudRepository = (CrudRepository) repositories.getRepositoryFor(clazz).get();

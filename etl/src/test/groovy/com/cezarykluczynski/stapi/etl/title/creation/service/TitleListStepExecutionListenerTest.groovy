@@ -1,6 +1,6 @@
 package com.cezarykluczynski.stapi.etl.title.creation.service
 
-import org.springframework.batch.core.StepExecution
+import org.springframework.batch.core.step.StepExecution
 import spock.lang.Specification
 
 class TitleListStepExecutionListenerTest extends Specification {

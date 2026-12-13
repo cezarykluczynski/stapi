@@ -2,7 +2,7 @@ package com.cezarykluczynski.stapi.etl.configuration.job;
 
 import com.cezarykluczynski.stapi.etl.common.backup.BackupAfterStepExecutor;
 import lombok.RequiredArgsConstructor;
-import org.springframework.batch.core.StepExecution;
+import org.springframework.batch.core.step.StepExecution;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 

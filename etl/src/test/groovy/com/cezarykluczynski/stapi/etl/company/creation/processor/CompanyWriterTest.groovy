@@ -3,7 +3,7 @@ package com.cezarykluczynski.stapi.etl.company.creation.processor
 import com.cezarykluczynski.stapi.model.company.entity.Company
 import com.cezarykluczynski.stapi.model.company.repository.CompanyRepository
 import com.google.common.collect.Lists
-import org.springframework.batch.item.Chunk
+import org.springframework.batch.infrastructure.item.Chunk
 import spock.lang.Specification
 
 class CompanyWriterTest extends Specification {

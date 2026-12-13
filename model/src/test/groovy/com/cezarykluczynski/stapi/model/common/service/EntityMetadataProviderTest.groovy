@@ -8,17 +8,19 @@ import com.google.common.collect.Maps
 import com.google.common.collect.Sets
 import jakarta.persistence.EntityManager
 import jakarta.persistence.metamodel.EntityType
+import jakarta.persistence.metamodel.Metamodel
 import org.hibernate.Session
 import org.hibernate.SessionFactory
-import org.hibernate.metadata.ClassMetadata
-import org.hibernate.metamodel.spi.MetamodelImplementor
-import org.hibernate.persister.entity.SingleTableEntityPersister
-import org.hibernate.type.descriptor.java.JavaType
+import org.hibernate.engine.spi.SessionFactoryImplementor
+import org.hibernate.metamodel.spi.MappingMetamodelImplementor
+import org.hibernate.persister.entity.EntityPersister
 import spock.lang.Specification
 
 class EntityMetadataProviderTest extends Specification {
 
-	private MetamodelImplementor metamodel
+	private Metamodel metamodel
+
+	private MappingMetamodelImplementor mappingMetamodel
 
 	private Set<EntityType> entities
 
@@ -26,41 +28,36 @@ class EntityMetadataProviderTest extends Specification {
 
 	private EntityMetadataProvider entityMetadataProvider
 
-	private Map<String, ClassMetadata> classNameToMetadataMap
+	private Map<String, EntityPersister> classNameToMetadataMap
 
 	void setup() {
 		classNameToMetadataMap = Maps.newHashMap()
 
 		metamodel = Mock()
+		mappingMetamodel = Mock()
 
 		entities = Sets.newHashSet()
 
 		EntityType characterEntityType = Mock()
 		characterEntityType.javaType >> Character
-		SingleTableEntityPersister characterClassMetadata = Mock()
-		JavaType characterJavaType = Mock()
-		characterJavaType.javaTypeClass >> Character
-		characterClassMetadata.mappedJavaType >> characterJavaType
+		EntityPersister characterClassMetadata = Mock()
+		characterClassMetadata.mappedClass >> Character
 		classNameToMetadataMap.put('com.cezarykluczynski.stapi.model.character.entity.Character', characterClassMetadata)
-		metamodel.entityPersister('com.cezarykluczynski.stapi.model.character.entity.Character') >> characterClassMetadata
+		mappingMetamodel.getEntityDescriptor('com.cezarykluczynski.stapi.model.character.entity.Character') >> characterClassMetadata
 
 		EntityType seriesEntityType = Mock()
 		seriesEntityType.javaType >> Series
-		SingleTableEntityPersister seriesClassMetadata = Mock()
-		JavaType seriesJavaType = Mock()
-		seriesJavaType.javaTypeClass >> Series
-		seriesClassMetadata.mappedJavaType >> seriesJavaType
+		EntityPersister seriesClassMetadata = Mock()
+		seriesClassMetadata.mappedClass >> Series
 		classNameToMetadataMap.put('com.cezarykluczynski.stapi.model.series.entity.Series', seriesClassMetadata)
-		metamodel.entityPersister('com.cezarykluczynski.stapi.model.series.entity.Series') >> seriesClassMetadata
+		mappingMetamodel.getEntityDescriptor('com.cezarykluczynski.stapi.model.series.entity.Series') >> seriesClassMetadata
 
 		EntityType comicSeriesEntityType = Mock()
 		comicSeriesEntityType.javaType >> ComicSeries
-		SingleTableEntityPersister comicSeriesClassMetadata = Mock()
-		JavaType comicSeriesJavaType = Mock()
-		comicSeriesJavaType.javaTypeClass >> ComicSeries
-		comicSeriesClassMetadata.mappedJavaType >> comicSeriesJavaType
+		EntityPersister comicSeriesClassMetadata = Mock()
+		comicSeriesClassMetadata.mappedClass >> ComicSeries
 		classNameToMetadataMap.put('com.cezarykluczynski.stapi.model.comic_series.entity.ComicSeries', comicSeriesClassMetadata)
-		metamodel.entityPersister('com.cezarykluczynski.stapi.model.comic_series.entity.ComicSeries') >> comicSeriesClassMetadata
+		mappingMetamodel.getEntityDescriptor('com.cezarykluczynski.stapi.model.comic_series.entity.ComicSeries') >> comicSeriesClassMetadata
 
 		entities.addAll(Sets.newHashSet(characterEntityType, seriesEntityType, comicSeriesEntityType))
 		metamodel.entities >> entities
@@ -71,6 +68,9 @@ class EntityMetadataProviderTest extends Specification {
 		session.sessionFactory >> sessionFactoryMock
 
 		sessionFactoryMock.metamodel >> metamodel
+		SessionFactoryImplementor sessionFactoryImplementorMock = Mock()
+		sessionFactoryImplementorMock.mappingMetamodel >> mappingMetamodel
+		sessionFactoryMock.unwrap(SessionFactoryImplementor) >> sessionFactoryImplementorMock
 
 		entityManagerMock = Mock()
 		entityManagerMock.delegate >> session
@@ -80,12 +80,10 @@ class EntityMetadataProviderTest extends Specification {
 		given:
 		EntityType charSequenceEntityType = Mock()
 		charSequenceEntityType.javaType >> CharSequence
-		SingleTableEntityPersister charSequenceClassMetadata = Mock()
-		JavaType charSequenceJavaType = Mock()
-		charSequenceJavaType.javaTypeClass >> CharSequence
-		charSequenceClassMetadata.mappedJavaType >> charSequenceJavaType
+		EntityPersister charSequenceClassMetadata = Mock()
+		charSequenceClassMetadata.mappedClass >> CharSequence
 		entities.add(charSequenceEntityType)
-		metamodel.entityPersister('java.lang.CharSequence') >> charSequenceClassMetadata
+		mappingMetamodel.getEntityDescriptor('java.lang.CharSequence') >> charSequenceClassMetadata
 
 		when:
 		entityMetadataProvider = new EntityMetadataProvider(entityManagerMock)
@@ -110,7 +108,7 @@ class EntityMetadataProviderTest extends Specification {
 	void "provides class name to metadata map"() {
 		when:
 		entityMetadataProvider = new EntityMetadataProvider(entityManagerMock)
-		Map<String, ClassMetadata> classNameToMetadataMapOutput = entityMetadataProvider.provideClassNameToMetadataMap()
+		Map<String, EntityPersister> classNameToMetadataMapOutput = entityMetadataProvider.provideClassNameToMetadataMap()
 
 		then:
 		classNameToMetadataMapOutput == classNameToMetadataMap

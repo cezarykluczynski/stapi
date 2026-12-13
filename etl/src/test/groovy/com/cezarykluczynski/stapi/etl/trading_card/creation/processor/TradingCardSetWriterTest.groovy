@@ -3,7 +3,7 @@ package com.cezarykluczynski.stapi.etl.trading_card.creation.processor
 import com.cezarykluczynski.stapi.model.trading_card_set.entity.TradingCardSet
 import com.cezarykluczynski.stapi.model.trading_card_set.repository.TradingCardSetRepository
 import com.google.common.collect.Lists
-import org.springframework.batch.item.Chunk
+import org.springframework.batch.infrastructure.item.Chunk
 import spock.lang.Specification
 
 class TradingCardSetWriterTest extends Specification {

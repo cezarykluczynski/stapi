@@ -3,7 +3,7 @@ package com.cezarykluczynski.stapi.etl.organization.creation.processor
 import com.cezarykluczynski.stapi.model.organization.entity.Organization
 import com.cezarykluczynski.stapi.model.organization.repository.OrganizationRepository
 import com.google.common.collect.Lists
-import org.springframework.batch.item.Chunk
+import org.springframework.batch.infrastructure.item.Chunk
 import spock.lang.Specification
 
 class OrganizationWriterTest extends Specification {

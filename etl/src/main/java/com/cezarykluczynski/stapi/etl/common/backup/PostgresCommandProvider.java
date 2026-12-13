@@ -1,10 +1,10 @@
 package com.cezarykluczynski.stapi.etl.common.backup;
 
 import com.cezarykluczynski.stapi.model.util.DbUtils;
+import com.google.common.collect.Lists;
 import com.zaxxer.hikari.HikariDataSource;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.assertj.core.util.Lists;
 import org.springframework.stereotype.Service;
 
 import java.io.File;

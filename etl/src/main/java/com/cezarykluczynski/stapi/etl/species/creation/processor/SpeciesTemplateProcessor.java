@@ -3,7 +3,7 @@ package com.cezarykluczynski.stapi.etl.species.creation.processor;
 import com.cezarykluczynski.stapi.etl.template.species.dto.SpeciesTemplate;
 import com.cezarykluczynski.stapi.model.common.service.UidGenerator;
 import com.cezarykluczynski.stapi.model.species.entity.Species;
-import org.springframework.batch.item.ItemProcessor;
+import org.springframework.batch.infrastructure.item.ItemProcessor;
 import org.springframework.stereotype.Service;
 
 @Service

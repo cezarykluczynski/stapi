@@ -2,12 +2,12 @@ package com.cezarykluczynski.stapi.etl.configuration.job
 
 import com.cezarykluczynski.stapi.etl.configuration.job.success.PreviousStepSuccessValidator
 import org.springframework.batch.core.ExitStatus
-import org.springframework.batch.core.Job
-import org.springframework.batch.core.JobExecution
-import org.springframework.batch.core.JobInstance
-import org.springframework.batch.core.JobParameters
-import org.springframework.batch.core.StepExecution
+import org.springframework.batch.core.job.Job
+import org.springframework.batch.core.job.JobExecution
+import org.springframework.batch.core.job.JobInstance
+import org.springframework.batch.core.job.parameters.JobParameters
 import org.springframework.batch.core.launch.JobLauncher
+import org.springframework.batch.core.step.StepExecution
 import spock.lang.Specification
 
 class NextJobRunnerTest extends Specification {
@@ -41,7 +41,7 @@ class NextJobRunnerTest extends Specification {
 	void "does not schedule next job when previous job was not completed"() {
 		given:
 		JobInstance jobInstance = new JobInstance(1L, 'jobName')
-		JobExecution jobExecution = new JobExecution(jobInstance, null, null)
+		JobExecution jobExecution = new JobExecution(1L, jobInstance, null)
 		StepExecution stepExecution = new StepExecution(STEP_NAME, jobExecution)
 		stepExecution.setExitStatus(ExitStatus.COMPLETED)
 		jobExecution.setExitStatus(ExitStatus.FAILED)
@@ -55,7 +55,7 @@ class NextJobRunnerTest extends Specification {
 
 	void "does not schedule next job when previous step was not successful"() {
 		given:
-		JobExecution jobExecution = new JobExecution(null, null, null)
+		JobExecution jobExecution = new JobExecution(1L, null, null)
 		StepExecution stepExecution = new StepExecution(STEP_NAME, jobExecution)
 		stepExecution.setExitStatus(ExitStatus.COMPLETED)
 		jobExecution.setExitStatus(ExitStatus.COMPLETED)
@@ -70,7 +70,7 @@ class NextJobRunnerTest extends Specification {
 
 	void "does not schedule next job when previous step was successful, but there is no next step available"() {
 		given:
-		JobExecution jobExecution = new JobExecution(null, null, null)
+		JobExecution jobExecution = new JobExecution(1L, null, null)
 		StepExecution stepExecution = new StepExecution(STEP_NAME, jobExecution)
 		stepExecution.setExitStatus(ExitStatus.COMPLETED)
 		jobExecution.setExitStatus(ExitStatus.COMPLETED)
@@ -86,8 +86,8 @@ class NextJobRunnerTest extends Specification {
 
 	void "schedules next job when previous step was successful, and next job is available"() {
 		given:
-		JobParameters jobParameters = Mock()
-		JobExecution jobExecution = new JobExecution(null, null, jobParameters)
+		JobParameters jobParameters = new JobParameters()
+		JobExecution jobExecution = new JobExecution(1L, null, jobParameters)
 		StepExecution stepExecution = new StepExecution(STEP_NAME, jobExecution)
 		stepExecution.setExitStatus(ExitStatus.COMPLETED)
 		jobExecution.setExitStatus(ExitStatus.COMPLETED)

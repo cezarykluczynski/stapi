@@ -8,7 +8,7 @@ import com.cezarykluczynski.stapi.etl.template.common.processor.PageLinkToYearPr
 import com.cezarykluczynski.stapi.util.tool.LogicUtil;
 import com.cezarykluczynski.stapi.util.tool.NumberUtil;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.batch.item.ItemProcessor;
+import org.springframework.batch.infrastructure.item.ItemProcessor;
 import org.springframework.stereotype.Service;
 
 import java.util.List;

@@ -25,16 +25,21 @@ dependencies {
 	implementation project(':util'), project(':model'), project(':etl'), project(':client')
 	implementation libs.spring.boot
 	implementation libs.spring.boot.starter.tomcat
-	implementation libs.spring.boot.starter.web.services
-	implementation libs.spring.boot.starter.batch
+	implementation libs.spring.boot.starter.webservices
+	implementation libs.spring.boot.starter.batch.jdbc
 	implementation libs.spring.data.jpa
 	implementation libs.hibernate.core
+	implementation libs.spring.boot.starter.liquibase
 	implementation libs.liquibase.core
 
 	// CXF
 	implementation libs.cxf.spring.boot.starter.jaxws
 	implementation libs.cxf.spring.boot.starter.jaxrs
 	implementation libs.cxf.rt.rs.security.cors
+	constraints {
+		// the CXF starter is built against an older Spring Boot; keep its Boot modules on our Boot version
+		implementation libs.spring.boot.validation
+	}
 	implementation libs.jackson.jakarta.rs.json.provider
 	implementation libs.jackson.datatype.jsr310
 
@@ -57,7 +62,7 @@ dependencies {
 
 	integrationTestImplementation sourceSets.main.output
 	integrationTestImplementation libs.spock.spring
-	integrationTestImplementation libs.spring.boot.starter.web
+	integrationTestImplementation libs.spring.boot.starter.webmvc
 	integrationTestImplementation libs.spring.boot.starter.test
 	integrationTestImplementation libs.gson
 

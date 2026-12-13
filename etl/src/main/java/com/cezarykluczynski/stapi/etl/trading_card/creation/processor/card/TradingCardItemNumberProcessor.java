@@ -4,7 +4,7 @@ import com.cezarykluczynski.stapi.util.constant.AttributeName;
 import com.google.common.primitives.Ints;
 import org.apache.commons.lang3.StringUtils;
 import org.jsoup.nodes.Element;
-import org.springframework.batch.item.ItemProcessor;
+import org.springframework.batch.infrastructure.item.ItemProcessor;
 import org.springframework.stereotype.Service;
 
 import java.util.regex.Matcher;

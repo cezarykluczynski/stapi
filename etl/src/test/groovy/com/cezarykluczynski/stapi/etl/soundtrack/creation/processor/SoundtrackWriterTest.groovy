@@ -3,7 +3,7 @@ package com.cezarykluczynski.stapi.etl.soundtrack.creation.processor
 import com.cezarykluczynski.stapi.model.soundtrack.entity.Soundtrack
 import com.cezarykluczynski.stapi.model.soundtrack.repository.SoundtrackRepository
 import com.google.common.collect.Lists
-import org.springframework.batch.item.Chunk
+import org.springframework.batch.infrastructure.item.Chunk
 import spock.lang.Specification
 
 class SoundtrackWriterTest extends Specification {

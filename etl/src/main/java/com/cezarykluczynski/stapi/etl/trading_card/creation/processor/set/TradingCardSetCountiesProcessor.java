@@ -3,7 +3,7 @@ package com.cezarykluczynski.stapi.etl.trading_card.creation.processor.set;
 import com.cezarykluczynski.stapi.etl.country.service.CountryDTOProvider;
 import com.cezarykluczynski.stapi.etl.country.service.CountryFactory;
 import com.cezarykluczynski.stapi.model.country.entity.Country;
-import org.springframework.batch.item.ItemProcessor;
+import org.springframework.batch.infrastructure.item.ItemProcessor;
 import org.springframework.stereotype.Service;
 
 import java.util.Set;

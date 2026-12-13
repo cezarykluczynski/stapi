@@ -5,7 +5,7 @@ import com.cezarykluczynski.stapi.etl.configuration.job.properties.StepToStepPro
 import com.google.common.collect.Lists
 import com.google.common.collect.Maps
 import org.springframework.batch.core.BatchStatus
-import org.springframework.batch.core.StepExecution
+import org.springframework.batch.core.step.StepExecution
 import spock.lang.Specification
 
 class StepCompletenessDeciderTest extends Specification {

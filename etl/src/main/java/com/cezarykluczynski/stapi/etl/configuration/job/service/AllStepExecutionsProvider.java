@@ -2,14 +2,14 @@ package com.cezarykluczynski.stapi.etl.configuration.job.service;
 
 import com.google.common.collect.Lists;
 import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
-import org.springframework.batch.core.JobExecution;
-import org.springframework.batch.core.JobInstance;
-import org.springframework.batch.core.JobParameters;
-import org.springframework.batch.core.StepExecution;
+import org.springframework.batch.core.job.JobExecution;
+import org.springframework.batch.core.job.JobInstance;
+import org.springframework.batch.core.job.parameters.JobParameters;
 import org.springframework.batch.core.repository.dao.ExecutionContextDao;
 import org.springframework.batch.core.repository.dao.JobExecutionDao;
 import org.springframework.batch.core.repository.dao.JobInstanceDao;
 import org.springframework.batch.core.repository.dao.StepExecutionDao;
+import org.springframework.batch.core.step.StepExecution;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -47,8 +47,7 @@ public class AllStepExecutionsProvider {
 
 		jobExecutionList.forEach(jobExecution -> {
 			jobExecution.setExecutionContext(executionContextDao.getExecutionContext(jobExecution));
-			stepExecutionDao.addStepExecutions(jobExecution);
-			stepExecutionList.addAll(jobExecution.getStepExecutions());
+			stepExecutionList.addAll(stepExecutionDao.getStepExecutions(jobExecution));
 		});
 
 		return stepExecutionList;

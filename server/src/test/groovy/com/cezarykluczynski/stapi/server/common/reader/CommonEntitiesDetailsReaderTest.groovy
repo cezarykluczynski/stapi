@@ -7,7 +7,7 @@ import com.cezarykluczynski.stapi.model.common.service.EntityMetadataProvider
 import com.cezarykluczynski.stapi.model.reference.entity.Reference
 import com.cezarykluczynski.stapi.server.common.dto.RestEndpointDetailsDTO
 import com.google.common.collect.Maps
-import org.hibernate.metadata.ClassMetadata
+import org.hibernate.persister.entity.EntityPersister
 import spock.lang.Specification
 
 class CommonEntitiesDetailsReaderTest extends Specification {
@@ -16,13 +16,13 @@ class CommonEntitiesDetailsReaderTest extends Specification {
 
 	private CommonEntitiesDetailsReader commonEntitiesDetailsReader
 
-	private ClassMetadata referenceClassMetadata
+	private EntityPersister referenceClassMetadata
 
-	private ClassMetadata characterClassMetadata
+	private EntityPersister characterClassMetadata
 
-	private ClassMetadata bookClassMetadata
+	private EntityPersister bookClassMetadata
 
-	private Map<String, ClassMetadata> classMetadataMap
+	private Map<String, EntityPersister> classMetadataMap
 
 	private Map<String, String> classNameToSymbolMap
 

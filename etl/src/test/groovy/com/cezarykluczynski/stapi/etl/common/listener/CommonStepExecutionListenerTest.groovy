@@ -2,8 +2,8 @@ package com.cezarykluczynski.stapi.etl.common.listener
 
 import com.cezarykluczynski.stapi.etl.common.service.step.ChunkLogger
 import com.cezarykluczynski.stapi.etl.common.service.step.StepLogger
-import org.springframework.batch.core.StepExecution
 import org.springframework.batch.core.scope.context.ChunkContext
+import org.springframework.batch.core.step.StepExecution
 import spock.lang.Specification
 
 class CommonStepExecutionListenerTest extends Specification {

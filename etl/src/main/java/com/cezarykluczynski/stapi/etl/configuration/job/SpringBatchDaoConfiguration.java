@@ -9,6 +9,7 @@ import org.springframework.batch.core.repository.dao.ExecutionContextDao;
 import org.springframework.batch.core.repository.dao.JobExecutionDao;
 import org.springframework.batch.core.repository.dao.JobInstanceDao;
 import org.springframework.batch.core.repository.dao.StepExecutionDao;
+import org.springframework.batch.core.repository.explore.support.SimpleJobExplorer;
 import org.springframework.batch.core.repository.support.SimpleJobRepository;
 import org.springframework.beans.factory.BeanInitializationException;
 import org.springframework.context.annotation.Bean;
@@ -45,7 +46,7 @@ public class SpringBatchDaoConfiguration {
 	private <T> T getFieldFromJobRepository(String name, Class<T> type) {
 		SimpleJobRepository simpleJobRepository = getSimpleJobRepository();
 		try {
-			return ReflectionUtil.getFieldValue(simpleJobRepository.getClass(), simpleJobRepository, name, type);
+			return ReflectionUtil.getFieldValue(SimpleJobExplorer.class, simpleJobRepository, name, type);
 		} catch (NoSuchFieldException | IllegalAccessException e) {
 			throw new BeanInitializationException(String.format("Cannot extract field %s from JobRepository", name), e);
 		}

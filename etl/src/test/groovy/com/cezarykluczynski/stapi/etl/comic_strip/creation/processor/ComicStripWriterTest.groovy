@@ -3,7 +3,7 @@ package com.cezarykluczynski.stapi.etl.comic_strip.creation.processor
 import com.cezarykluczynski.stapi.model.comic_strip.entity.ComicStrip
 import com.cezarykluczynski.stapi.model.comic_strip.repository.ComicStripRepository
 import com.google.common.collect.Lists
-import org.springframework.batch.item.Chunk
+import org.springframework.batch.infrastructure.item.Chunk
 import spock.lang.Specification
 
 class ComicStripWriterTest extends Specification {

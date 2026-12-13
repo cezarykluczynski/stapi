@@ -7,7 +7,7 @@ import com.cezarykluczynski.stapi.etl.template.comics.dto.ComicCollectionTemplat
 import com.cezarykluczynski.stapi.etl.template.comics.dto.ComicsTemplate;
 import com.cezarykluczynski.stapi.etl.template.comics.processor.ComicsTemplatePageProcessor;
 import lombok.RequiredArgsConstructor;
-import org.springframework.batch.item.ItemProcessor;
+import org.springframework.batch.infrastructure.item.ItemProcessor;
 import org.springframework.stereotype.Service;
 
 @Service

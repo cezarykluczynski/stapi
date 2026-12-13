@@ -3,10 +3,10 @@ package com.cezarykluczynski.stapi.etl.common.service.step.diff;
 import com.cezarykluczynski.stapi.client.rest.StapiRestClient;
 import com.cezarykluczynski.stapi.client.rest.model.ResponsePage;
 import com.cezarykluczynski.stapi.util.tool.ReflectionUtil;
+import com.google.common.collect.Lists;
 import lombok.RequiredArgsConstructor;
 import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
-import org.assertj.core.util.Lists;
 import org.springframework.stereotype.Service;
 
 import java.lang.reflect.Field;

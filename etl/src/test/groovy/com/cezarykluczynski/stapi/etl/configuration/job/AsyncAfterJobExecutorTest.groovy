@@ -1,7 +1,7 @@
 package com.cezarykluczynski.stapi.etl.configuration.job
 
 import com.cezarykluczynski.stapi.etl.common.backup.BackupAfterStepExecutor
-import org.springframework.batch.core.StepExecution
+import org.springframework.batch.core.step.StepExecution
 import spock.lang.Specification
 
 class AsyncAfterJobExecutorTest extends Specification {
