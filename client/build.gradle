@@ -38,6 +38,10 @@ openApiGenerate {
 	configOptions = [
 			dateLibrary: "java8"
 	]
+	// keep the constant name generated before openapi-generator 7, which would name it BLU_RAY_4_K_UHD
+	enumNameMappings = [
+			BLU_RAY_4K_UHD: "BLU_RAY_4K_UHD"
+	]
 	httpUserAgent = "STAPI/java/$stapiVersion"
 }
 
