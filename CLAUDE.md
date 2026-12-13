@@ -23,7 +23,7 @@ util  <-  model  <-  etl  <-  server
 
 ## Toolchain
 
-- Java 21 (Corretto) via a Gradle toolchain, downloaded automatically if missing; the published client is compiled for
+- Java 25 (Corretto) via a Gradle toolchain, downloaded automatically if missing; the published client is compiled for
   Java 8. Gradle wrapper (`./gradlew`, on Windows `gradlew.bat`), Groovy 5 + Spock 2.5 for tests.
 - Node/npm for the frontend (`server/src/main/web`).
 - PostgreSQL (schema `stapi`) only for running the app/ETL and for `integrationTest`; unit tests need no DB.
