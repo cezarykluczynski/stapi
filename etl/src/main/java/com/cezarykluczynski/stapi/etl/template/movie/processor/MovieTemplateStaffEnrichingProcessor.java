@@ -197,7 +197,7 @@ public class MovieTemplateStaffEnrichingProcessor implements ItemWithTemplateEnr
 	}
 
 	@Data
-	private static class StaffParsingState {
+	private static final class StaffParsingState {
 
 		private String rawValue;
 

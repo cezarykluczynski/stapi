@@ -4,7 +4,6 @@ import com.cezarykluczynski.stapi.model.character.repository.CharacterSpeciesRep
 import com.cezarykluczynski.stapi.model.common.annotation.TrackedEntity;
 import com.cezarykluczynski.stapi.model.common.annotation.enums.TrackedEntityType;
 import com.cezarykluczynski.stapi.model.species.entity.Species;
-import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -28,7 +27,6 @@ import java.io.Serializable;
 @EqualsAndHashCode(exclude = {"species"})
 @TrackedEntity(type = TrackedEntityType.FICTIONAL_HELPER, repository = CharacterSpeciesRepository.class, apiEntity = false,
 		singularName = "character species", pluralName = "characters species")
-@SuppressFBWarnings("SE_BAD_FIELD")
 public class CharacterSpecies implements Serializable {
 
 	@Id

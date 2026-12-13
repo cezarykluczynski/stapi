@@ -102,7 +102,7 @@ public class TradingCardItemsProcessor implements ItemProcessor<String, Integer>
 
 	@Data
 	@AllArgsConstructor(staticName = "of")
-	private static class NumberWithType {
+	private static final class NumberWithType {
 
 		private Integer number;
 

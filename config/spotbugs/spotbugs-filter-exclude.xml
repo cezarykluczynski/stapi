@@ -13,4 +13,13 @@
 	<Match>
 		<Bug pattern="RV_RETURN_VALUE_IGNORED"/>
 	</Match>
+	<!-- Boolean search parameters are tri-state: null means "do not filter by this criterion". -->
+	<Match>
+		<Class name="~com\.cezarykluczynski\.stapi\.server\..*RestBeanParams"/>
+		<Bug pattern="NP_BOOLEAN_RETURN_NULL"/>
+	</Match>
+	<!-- Finalizer attacks are not a concern for Spring beans and internal parsers. -->
+	<Match>
+		<Bug pattern="CT_CONSTRUCTOR_THROW"/>
+	</Match>
 </FindBugsFilter>

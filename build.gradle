@@ -51,6 +51,10 @@ allprojects {
 				outputLocation = file("$buildDir/reports/spotbugs/main/spotbugs.html")
 				stylesheet = 'fancy-hist.xsl'
 			}
+			xml {
+				required = true
+				outputLocation = file("$buildDir/reports/spotbugs/main/spotbugs.xml")
+			}
 		}
 	}
 
@@ -111,6 +115,12 @@ allprojects {
 		configProperties = [
 				'baseDir': "$rootDir"
 		]
+	}
+
+	plugins.withId('io.freefair.lombok') {
+		lombok {
+			version = libs.versions.lombok.get()
+		}
 	}
 
 	spotbugs {

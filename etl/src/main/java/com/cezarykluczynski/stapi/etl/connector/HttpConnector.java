@@ -2,7 +2,6 @@ package com.cezarykluczynski.stapi.etl.connector;
 
 import com.cezarykluczynski.stapi.etl.mediawiki.util.constant.ConnectionConstant;
 import com.google.common.collect.Lists;
-import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.http.HttpEntity;
 import org.apache.http.HttpResponse;
@@ -33,7 +32,6 @@ public class HttpConnector {
 		return post(url, params, 0L);
 	}
 
-	@SuppressFBWarnings("SWL_SLEEP_WITH_LOCK_HELD")
 	private HttpEntity post(String url, List<NameValuePair> params, Long waitPeriod) {
 		if (waitPeriod > 0L) {
 			try {

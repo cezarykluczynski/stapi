@@ -208,7 +208,7 @@ public class VideoTemplateContentsFixedValueEnricher implements ItemEnrichingPro
 	}
 
 	@AllArgsConstructor
-	private static class Movies {
+	private static final class Movies {
 
 		@Getter
 		private List<Integer> indices;
@@ -232,7 +232,7 @@ public class VideoTemplateContentsFixedValueEnricher implements ItemEnrichingPro
 	}
 
 	@AllArgsConstructor
-	private static class SeriesList {
+	private static final class SeriesList {
 
 		@Getter
 		private List<String> abbreviations;
@@ -244,7 +244,7 @@ public class VideoTemplateContentsFixedValueEnricher implements ItemEnrichingPro
 	}
 
 	@AllArgsConstructor
-	private static class Seasons {
+	private static final class Seasons {
 
 		@Getter
 		private final List<SeriesSeason> seriesSeasons;
@@ -277,7 +277,7 @@ public class VideoTemplateContentsFixedValueEnricher implements ItemEnrichingPro
 		}
 
 		@AllArgsConstructor
-		private static class SeriesSeason {
+		private static final class SeriesSeason {
 
 			@Getter
 			private final String seriesAbbreviation;

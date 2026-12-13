@@ -107,12 +107,12 @@ public class StepTimeFormatter {
 	}
 
 	private String formatDate(LocalDateTime localDateTime) {
-		return localDateTime.format(DateTimeFormatter.ofPattern("dd-MM-yyyy hh:mm:ss"));
+		return localDateTime.format(DateTimeFormatter.ofPattern("dd-MM-yyyy HH:mm:ss"));
 	}
 
 	@AllArgsConstructor(staticName = "of")
 	@Getter
-	private static class Diff {
+	private static final class Diff {
 
 		private long days;
 

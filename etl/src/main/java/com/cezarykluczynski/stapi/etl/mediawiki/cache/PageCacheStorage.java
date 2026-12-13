@@ -32,7 +32,7 @@ public class PageCacheStorage {
 
 	@AllArgsConstructor(staticName = "of")
 	@Data
-	private static class Key {
+	private static final class Key {
 
 		private String title;
 

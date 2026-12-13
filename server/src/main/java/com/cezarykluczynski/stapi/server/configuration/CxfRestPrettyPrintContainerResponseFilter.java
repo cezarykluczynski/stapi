@@ -24,7 +24,7 @@ public class CxfRestPrettyPrintContainerResponseFilter implements ContainerRespo
 		}
 	}
 
-	private static class PrettyPrintObjectWriterModifier extends ObjectWriterModifier {
+	private static final class PrettyPrintObjectWriterModifier extends ObjectWriterModifier {
 
 		@Override
 		public ObjectWriter modify(EndpointConfigBase<?> endpointConfigBase, MultivaluedMap<String, Object> multivaluedMap, Object object,

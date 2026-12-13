@@ -4,7 +4,6 @@ import com.cezarykluczynski.stapi.etl.configuration.job.service.AllStepExecution
 import com.cezarykluczynski.stapi.etl.util.constant.JobName;
 import com.cezarykluczynski.stapi.server.common.dto.DataVersionDTO;
 import com.cezarykluczynski.stapi.util.constant.EnvironmentVariable;
-import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import org.springframework.batch.core.BatchStatus;
 import org.springframework.batch.core.StepExecution;
 import org.springframework.beans.factory.NoSuchBeanDefinitionException;
@@ -14,9 +13,9 @@ import org.springframework.stereotype.Service;
 
 import java.time.format.DateTimeFormatter;
 import java.util.Comparator;
+import java.util.Objects;
 
 @Service
-@SuppressFBWarnings("STCAL_INVOKE_ON_STATIC_DATE_FORMAT_INSTANCE") // false positive
 public class CommonDataVersionProvider {
 
 	private static final DateTimeFormatter DATE_TIME_FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM");
@@ -47,9 +46,10 @@ public class CommonDataVersionProvider {
 
 		return new DataVersionDTO(allStepExecutionsProvider.provide(JobName.JOB_CREATE).stream()
 				.filter(stepExecution -> BatchStatus.COMPLETED.equals(stepExecution.getStatus()))
-				.filter(stepExecution -> stepExecution.getEndTime() != null)
-				.max(Comparator.comparing(StepExecution::getEndTime))
-				.map(stepExecution -> stepExecution.getEndTime().format(DATE_TIME_FORMATTER))
+				.map(StepExecution::getEndTime)
+				.filter(Objects::nonNull)
+				.max(Comparator.naturalOrder())
+				.map(endTime -> endTime.format(DATE_TIME_FORMATTER))
 				.orElse(null));
 	}
 

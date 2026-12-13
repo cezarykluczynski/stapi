@@ -1,7 +1,6 @@
 package com.cezarykluczynski.stapi.etl.template.individual.processor;
 
 import com.cezarykluczynski.stapi.etl.mediawiki.api.WikitextApi;
-import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
@@ -30,7 +29,6 @@ public class IndividualWeightProcessor implements ItemProcessor<String, Integer>
 	private final WikitextApi wikitextApi;
 
 	@Override
-	@SuppressFBWarnings("DM_BOXED_PRIMITIVE_FOR_PARSING")
 	public Integer process(String candidate) throws Exception {
 		if (StringUtils.isBlank(candidate)) {
 			return null;

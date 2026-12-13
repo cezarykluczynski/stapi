@@ -124,7 +124,7 @@ public class EpisodePerformancesToEntityMapper {
 	}
 
 	@Data
-	private static class EpisodePerformanceEntitiesPair {
+	private static final class EpisodePerformanceEntitiesPair {
 
 		private Performer performer;
 
@@ -133,7 +133,7 @@ public class EpisodePerformancesToEntityMapper {
 	}
 
 	@Data
-	private static class EpisodePerformanceForEntity {
+	private static final class EpisodePerformanceForEntity {
 
 		private Performer performer;
 
