@@ -13,7 +13,6 @@ describe('RestApiService', () => {
 	let restClientMock: jasmine.SpyObj<RestClient>;
 	let res: any;
 	let on: any;
-	let get: any;
 
 	beforeEach(() => {
 		restClientFactoryServiceMock = new RestClientFactoryServiceMock();
@@ -21,7 +20,6 @@ describe('RestApiService', () => {
 			return { res };
 		});
 		on = jasmine.createSpy('on');
-		get = jasmine.createSpy('get').and.returnValue(Promise.resolve(true));
 		restClientMock = jasmine.createSpyObj('RestClient', ['on'], ['res', 'common', 'performer']);
 		restClientMock.res = res;
 		restClientMock.on = on;

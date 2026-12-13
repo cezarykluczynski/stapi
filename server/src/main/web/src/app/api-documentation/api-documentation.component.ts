@@ -1,11 +1,13 @@
-import { Component, ViewEncapsulation } from '@angular/core';
+import { Component, ViewEncapsulation, ChangeDetectionStrategy } from '@angular/core';
 import { ApiDocumentationApi } from './api-documentation-api.service';
 
 @Component({
 	selector: 'app-api-documentation',
 	templateUrl: './api-documentation.component.html',
 	styleUrls: ['./api-documentation.component.sass'],
-	encapsulation: ViewEncapsulation.None
+	encapsulation: ViewEncapsulation.None,
+	changeDetection: ChangeDetectionStrategy.Eager,
+	standalone: false
 })
 export class ApiDocumentationComponent {
 

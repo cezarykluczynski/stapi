@@ -79,7 +79,7 @@ describe('ApiBrowserComponent', () => {
 		fixture.detectChanges();
 
 		expect(apiBrowserApiMock.search).toHaveBeenCalled();
-		expect(apiBrowserApiMockSearchSpy.calls.argsFor(0)).toEqual(['AN', '', false]);
+		expect(apiBrowserApiMockSearchSpy.calls.argsFor(0)).toEqual(['AN', '']);
 	});
 
 	it('handles errorous response when searching for entities', () => {

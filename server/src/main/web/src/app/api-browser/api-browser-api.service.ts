@@ -39,7 +39,7 @@ export class ApiBrowserApi {
 		return this.details;
 	}
 
-	search(symbol: string, phrase: string, single: boolean) {
+	search(symbol: string, phrase: string) {
 		const restEndpointDetails = this.findBySymbol(symbol);
 		const searchApi = this.getApi(restEndpointDetails).search;
 		const promise = phrase ? searchApi.post({

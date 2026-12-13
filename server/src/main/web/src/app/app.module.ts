@@ -23,7 +23,7 @@ import { LegalComponent } from './legal/legal.component';
 import { FeatureSwitchApi } from './feature-switch/feature-switch-api.service';
 import { AppRoutingModule } from "./app-routing.module";
 
-import * as $ from 'jquery';
+import $ from 'jquery';
 
 export function initConfiguration(initializerService: InitializerService) {
 	return () => initializerService.init().then(() => {

@@ -2,22 +2,28 @@
 	<div>
 		<hr class="single-column-divider">
 		<h4>Currently serving <strong>{{getTotalCount()}}</strong> entities
-			and <strong>{{getRelationsCount()}}</strong> relations between them,
-			gathered from sources <strong>{{getDataVersion()}}</strong>.</h4>
+		and <strong>{{getRelationsCount()}}</strong> relations between them,
+		gathered from sources <strong>{{getDataVersion()}}</strong>.</h4>
 		<hr>
-		<div>
-			<span *ngFor="let statistic of getStatisticsForFictionalEntities()" class="tag-cloud-tag"
-				[style.font-size]="statistic.fontSize + 'px'">{{statistic.text}}</span>
-		</div>
-		<hr>
-		<div>
-			<span *ngFor="let statistic of getStatisticsForRealWorldEntities()" class="tag-cloud-tag"
-				[style.font-size]="statistic.fontSize + 'px'">{{statistic.text}}</span>
-		</div>
-		<hr>
-		<div>
-			<span *ngFor="let statistic of getStatisticsForTradingCardsEntities()" class="tag-cloud-tag"
-				[style.font-size]="statistic.fontSize + 'px'">{{statistic.text}}</span>
-		</div>
-	</div>
-</div>
+			<div>
+				@for (statistic of getStatisticsForFictionalEntities(); track statistic) {
+					<span class="tag-cloud-tag"
+					[style.font-size]="statistic.fontSize + 'px'">{{statistic.text}}</span>
+				}
+			</div>
+			<hr>
+				<div>
+					@for (statistic of getStatisticsForRealWorldEntities(); track statistic) {
+						<span class="tag-cloud-tag"
+						[style.font-size]="statistic.fontSize + 'px'">{{statistic.text}}</span>
+					}
+				</div>
+				<hr>
+					<div>
+						@for (statistic of getStatisticsForTradingCardsEntities(); track statistic) {
+							<span class="tag-cloud-tag"
+							[style.font-size]="statistic.fontSize + 'px'">{{statistic.text}}</span>
+						}
+					</div>
+				</div>
+			</div>

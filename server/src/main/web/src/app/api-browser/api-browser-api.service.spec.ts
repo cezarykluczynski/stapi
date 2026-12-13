@@ -149,7 +149,7 @@ describe('ApiBrowserApi', () => {
 			apiBrowserApi.loadDetails();
 
 			setTimeout(() => {
-				apiBrowserApi.search('PE', 'Patrick', false).then((response: any) => {
+				apiBrowserApi.search('PE', 'Patrick').then((response: any) => {
 					expect(response.page).toBe(performerPage);
 					expect(response.content).toBe(performerContent);
 				});
@@ -163,7 +163,7 @@ describe('ApiBrowserApi', () => {
 			apiBrowserApi.loadDetails();
 
 			setTimeout(() => {
-				apiBrowserApi.search('BO', 'Star Trek Encyclopedia', false).then((response: any) => {
+				apiBrowserApi.search('BO', 'Star Trek Encyclopedia').then((response: any) => {
 					expect(response.page).toBe(bookPage);
 					expect(response.content).toBe(bookContent);
 				});
@@ -177,7 +177,7 @@ describe('ApiBrowserApi', () => {
 			apiBrowserApi.loadDetails();
 
 			setTimeout(() => {
-				apiBrowserApi.search('PE', '', false).then((response: any) => {
+				apiBrowserApi.search('PE', '').then((response: any) => {
 					expect(response.page).toBe(performerPage);
 					expect(response.content).toBe(performerContent);
 				});
@@ -191,7 +191,7 @@ describe('ApiBrowserApi', () => {
 			apiBrowserApi.loadDetails();
 
 			setTimeout(() => {
-				apiBrowserApi.search('BO', '', false).then((response: any) => {
+				apiBrowserApi.search('BO', '').then((response: any) => {
 					expect(response.page).toBe(bookPage);
 					expect(response.content).toBe(bookContent);
 				});

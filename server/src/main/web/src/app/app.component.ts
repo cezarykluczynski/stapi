@@ -1,11 +1,13 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { FeatureSwitchApi } from './feature-switch/feature-switch-api.service';
 import { ApiDocumentationApi } from './api-documentation/api-documentation-api.service';
 
 @Component({
 	selector: 'app-root',
 	templateUrl: './app.component.html',
-	styleUrls: ['./app.component.sass']
+	styleUrls: ['./app.component.sass'],
+	changeDetection: ChangeDetectionStrategy.Eager,
+	standalone: false
 })
 export class AppComponent implements OnInit {
 

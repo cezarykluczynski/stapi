@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 
 import { StatisticsApi } from './statistics-api.service';
 import { ApiBrowserApi } from '../api-browser/api-browser-api.service';
@@ -7,7 +7,9 @@ import {ApiDocumentationApi} from '../api-documentation/api-documentation-api.se
 @Component({
 	selector: 'app-entity-statistics-cloud',
 	templateUrl: './entity-statistics-cloud.component.html',
-	styleUrls: ['./entity-statistics-cloud.component.sass']
+	styleUrls: ['./entity-statistics-cloud.component.sass'],
+	changeDetection: ChangeDetectionStrategy.Eager,
+	standalone: false
 })
 export class EntityStatisticsCloudComponent implements OnInit {
 
@@ -28,11 +30,11 @@ export class EntityStatisticsCloudComponent implements OnInit {
 		this.statisticsApi = statisticsApi;
 		this.apiBrowserApi = apiBrowserApi;
 		this.apiDocumentationApi = apiDocumentationApi;
-    this.fictionalEntities = [];
-    this.realWorldEntities = [];
-    this.tradingCardsEntities = [];
-    this.totalCount = 0;
-    this.dataVersion = '';
+	this.fictionalEntities = [];
+	this.realWorldEntities = [];
+	this.tradingCardsEntities = [];
+	this.totalCount = 0;
+	this.dataVersion = '';
 	}
 
 	ngOnInit() {

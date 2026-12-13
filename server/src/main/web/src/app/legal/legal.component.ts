@@ -1,12 +1,14 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import {FeatureSwitchApi} from '../feature-switch/feature-switch-api.service';
 import {Router} from '@angular/router';
-import * as $ from 'jquery';
+import $ from 'jquery';
 
 @Component({
 	selector: 'app-legal',
 	templateUrl: './legal.component.html',
-	styleUrls: ['./legal.component.sass']
+	styleUrls: ['./legal.component.sass'],
+	changeDetection: ChangeDetectionStrategy.Eager,
+	standalone: false
 })
 export class LegalComponent implements OnInit {
 

@@ -5,11 +5,13 @@
 				API documentation is a single OpenAPI specification, accessible <a href="{{ getOpenApiSpecFullUrl() }}">here</a>.
 				You can open it in <a href="https://editor.swagger.io/?url={{ getOpenApiSpecFullUrlForEditor() }}">Swagger Editor</a> directly.
 			</p>
-			<p *ngIf="isNotStapiOverHttps()">
-				If that doesn't work, because you're running STAPI locally or HTTPS is not available,
-				then just copy <a href="{{ getOpenApiSpecFullUrl() }}">specs content</a>
-				to <a href="https://editor.swagger.io/">editor window</a>.
-			</p>
+			@if (isNotStapiOverHttps()) {
+				<p>
+					If that doesn't work, because you're running STAPI locally or HTTPS is not available,
+					then just copy <a href="{{ getOpenApiSpecFullUrl() }}">specs content</a>
+					to <a href="https://editor.swagger.io/">editor window</a>.
+				</p>
+			}
 			<p>
 				In the editor, clients can be generated for variety of programming languages.
 			</p>
@@ -18,9 +20,9 @@
 				<a href="https://github.com/cezarykluczynski/stapi/issues/new">report an issue</a>.
 			</p>
 			<p>If you plan on maintaing STAPI client in language other than Java, please <a
-				href="https://github.com/cezarykluczynski/stapi/issues">open an issue</a> and let others now.
-				<a routerLink="/clients">Clients</a> are listed on STAPI website.
-			</p>
-		</div>
+			href="https://github.com/cezarykluczynski/stapi/issues">open an issue</a> and let others now.
+			<a routerLink="/clients">Clients</a> are listed on STAPI website.
+		</p>
 	</div>
+</div>
 </div>

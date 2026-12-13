@@ -1,4 +1,4 @@
-import { Component, OnInit, ViewEncapsulation } from '@angular/core';
+import { Component, OnInit, ViewEncapsulation, ChangeDetectionStrategy } from '@angular/core';
 
 import { RestApiService } from '../rest-api/rest-api.service';
 import { ApiBrowserApi } from './api-browser-api.service';
@@ -7,7 +7,9 @@ import { ApiBrowserApi } from './api-browser-api.service';
 	selector: 'app-api-browser',
 	templateUrl: './api-browser.component.html',
 	styleUrls: ['./api-browser.component.sass'],
-	encapsulation: ViewEncapsulation.None
+	encapsulation: ViewEncapsulation.None,
+	changeDetection: ChangeDetectionStrategy.Eager,
+	standalone: false
 })
 export class ApiBrowserComponent implements OnInit {
 
@@ -25,7 +27,7 @@ export class ApiBrowserComponent implements OnInit {
 	constructor(apiBrowserApi: ApiBrowserApi, restApiService: RestApiService) {
 		this.apiBrowserApi = apiBrowserApi;
 		this.restApiService = restApiService;
-    this.options = [];
+	this.options = [];
 	}
 
 	ngOnInit() {
@@ -38,7 +40,7 @@ export class ApiBrowserComponent implements OnInit {
 	submit($event: any) {
 		$event.preventDefault();
 		this.latestLookupPhrase = this.phrase;
-		this.handleRequest(this.apiBrowserApi.search(this.symbol, this.phrase, false));
+		this.handleRequest(this.apiBrowserApi.search(this.symbol, this.phrase));
 	}
 
 	handleRequest(promise: any) {

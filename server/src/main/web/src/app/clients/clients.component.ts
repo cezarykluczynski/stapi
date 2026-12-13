@@ -1,9 +1,11 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 
 @Component({
   selector: 'app-licensing',
   templateUrl: './clients.component.html',
-  styleUrls: ['./clients.component.sass']
+  styleUrls: ['./clients.component.sass'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false
 })
 export class ClientsComponent {
 
