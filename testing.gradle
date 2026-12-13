@@ -11,7 +11,7 @@ task codeCoverageReport(type: JacocoReport) {
 		sourceSets it.sourceSets.main
 	}
 
-	// generated code: OpenAPI client, MapStruct mappers, Hibernate metamodel
+	// generated code: OpenAPI client, MapStruct mappers, Hibernate metamodel (JPA Entity_ and Jakarta Data _Entity)
 	afterEvaluate {
 		classDirectories.setFrom(files(classDirectories.files.collect {
 			fileTree(dir: it, excludes: [
@@ -19,7 +19,8 @@ task codeCoverageReport(type: JacocoReport) {
 					'com/cezarykluczynski/stapi/client/rest/invoker/**',
 					'com/cezarykluczynski/stapi/client/rest/model/**',
 					'com/cezarykluczynski/stapi/server/**/mapper/*Impl.class',
-					'**/*_.class'
+					'**/*_.class',
+					'com/cezarykluczynski/stapi/model/**/_*.class'
 			])
 		}))
 	}
