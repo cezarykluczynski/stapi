@@ -5,7 +5,6 @@ import com.cezarykluczynski.stapi.model.page.entity.Page;
 import com.cezarykluczynski.stapi.model.page.entity.PageAware;
 import com.cezarykluczynski.stapi.model.page.entity.enums.MediaWikiSource;
 import com.cezarykluczynski.stapi.model.reference.entity.enums.ReferenceType;
-import com.cezarykluczynski.stapi.model.trading_card_set.entity.TradingCardSet;
 import com.cezarykluczynski.stapi.util.exception.StapiRuntimeException;
 import com.google.common.base.Preconditions;
 import com.google.common.collect.Maps;
@@ -135,29 +134,12 @@ public class UidGenerator {
 		return "LANG00000000" + StringUtils.upperCase(iso639_1Code);
 	}
 
-	public String generateForTradingCardSet(Long item) {
-		return item == null ? null : "TCS" + StringUtils.leftPad(String.valueOf(item), 11, ZERO);
-	}
-
-	public String generateForTradingCardDeck(TradingCardSet tradingCardSet, int index) {
-		String uid = tradingCardSet.getUid();
-		return "TCD" + uid.substring(5) + StringUtils.leftPad(String.valueOf(index), 2, ZERO);
-	}
-
 	public String generateForCountry(String iso3166_1Alpha_2Code) {
 		if (StringUtils.isEmpty(iso3166_1Alpha_2Code) || iso3166_1Alpha_2Code.length() != 2) {
 			return null;
 		}
 
 		return "CU0000000000" + StringUtils.upperCase(iso3166_1Alpha_2Code);
-	}
-
-	public String generateForTradingCard(Integer itemNumber) {
-		if (itemNumber == null) {
-			return null;
-		}
-
-		return "TC" + StringUtils.leftPad(String.valueOf(itemNumber), 12, ZERO);
 	}
 
 	public String generateForGenre(String genreName) {

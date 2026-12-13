@@ -9,7 +9,6 @@ import com.cezarykluczynski.stapi.model.page.entity.enums.MediaWikiSource
 import com.cezarykluczynski.stapi.model.reference.entity.enums.ReferenceType
 import com.cezarykluczynski.stapi.model.series.entity.Series
 import com.cezarykluczynski.stapi.model.title.entity.Title
-import com.cezarykluczynski.stapi.model.trading_card_set.entity.TradingCardSet
 import com.cezarykluczynski.stapi.util.exception.StapiRuntimeException
 import com.google.common.collect.Maps
 import org.apache.commons.lang3.tuple.Pair
@@ -197,30 +196,6 @@ class UidGeneratorTest extends Specification {
 		'PL'         | 'LANG00000000PL'
 	}
 
-	@Unroll('when #id is passed, #uid is returned for TradingCardSet')
-	void "when id is passed, it is converted to uid for TradingCardSet"() {
-		expect:
-		uidGenerator.generateForTradingCardSet(id) == uid
-
-		where:
-		id     | uid
-		null   | null
-		1      | 'TCS00000000001'
-		123456 | 'TCS00000123456'
-	}
-
-	@Unroll('when #tradingCardSet and #id is passed, #uid is returned')
-	void "when trading card deck UID is passed, trading card deck uid is returned"() {
-		expect:
-		uidGenerator.generateForTradingCardDeck(tradingCardSet, id) == uid
-
-		where:
-		tradingCardSet                            | id | uid
-		new TradingCardSet(uid: 'TCS00000000001') | 0  | 'TCD00000000100'
-		new TradingCardSet(uid: 'TCS00000123456') | 1  | 'TCD00012345601'
-		new TradingCardSet(uid: 'TCS00000123456') | 86 | 'TCD00012345686'
-	}
-
 	@Unroll('when #iso3166_1Alpha_2Code is passed, #uid is returned')
 	void "when ISO 3166-1 alpha-2 code is passed, it is converted to uid"() {
 		expect:
@@ -236,18 +211,6 @@ class UidGeneratorTest extends Specification {
 		'GB'                 | 'CU0000000000GB'
 		'pl'                 | 'CU0000000000PL'
 		'PL'                 | 'CU0000000000PL'
-	}
-
-	@Unroll('when #id is passed, #uid is returned for TradingCard')
-	void "when id is passed, it is converted to uid for TradingCard"() {
-		expect:
-		uidGenerator.generateForTradingCard(id) == uid
-
-		where:
-		id     | uid
-		null   | null
-		1      | 'TC000000000001'
-		123456 | 'TC000000123456'
 	}
 
 	@Unroll('when #genreName is passed, #uid is returned for Genre')

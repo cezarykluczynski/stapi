@@ -1,54 +1,52 @@
 package com.cezarykluczynski.stapi.etl.trading_card.creation.configuration
 
-import com.cezarykluczynski.stapi.etl.common.configuration.AbstractCreationConfigurationTest
 import com.cezarykluczynski.stapi.etl.configuration.job.service.StepCompletenessDecider
+import com.cezarykluczynski.stapi.etl.trading_card.creation.dto.TradingCardSetSnapshot
 import com.cezarykluczynski.stapi.etl.trading_card.creation.processor.TradingCardSetReader
+import com.cezarykluczynski.stapi.etl.trading_card.creation.service.TradingCardSnapshotProvider
 import com.cezarykluczynski.stapi.etl.util.constant.JobName
 import com.cezarykluczynski.stapi.etl.util.constant.StepName
-import com.cezarykluczynski.stapi.etl.util.constant.WordPressPageId
-import com.cezarykluczynski.stapi.etl.wordpress.api.WordPressApi
-import com.cezarykluczynski.stapi.etl.wordpress.api.enums.WordPressSource
+import spock.lang.Specification
 
-class TradingCardCreationConfigurationTest extends AbstractCreationConfigurationTest {
+class TradingCardCreationConfigurationTest extends Specification {
 
-	private static final String TITLE_TRADING_CARD_SET = 'TITLE_TRADING_CARD_SET'
+	private TradingCardSnapshotProvider tradingCardSnapshotProviderMock
 
-	private WordPressApi wordPressApiMock
-
-	private StepCompletenessDecider jobCompletenessDeciderMock
+	private StepCompletenessDecider stepCompletenessDeciderMock
 
 	private TradingCardCreationConfiguration tradingCardCreationConfiguration
 
 	void setup() {
-		wordPressApiMock = Mock()
-		jobCompletenessDeciderMock = Mock()
+		tradingCardSnapshotProviderMock = Mock()
+		stepCompletenessDeciderMock = Mock()
 		tradingCardCreationConfiguration = new TradingCardCreationConfiguration(
-				wordPressApi: wordPressApiMock,
-				stepCompletenessDecider: jobCompletenessDeciderMock)
+				tradingCardSnapshotProvider: tradingCardSnapshotProviderMock,
+				stepCompletenessDecider: stepCompletenessDeciderMock)
 	}
 
-	void "TradingCardSetReader is created with all pages when step is not completed"() {
+	void "TradingCardSetReader is created with all trading card sets from snapshot when step is not completed"() {
+		given:
+		TradingCardSetSnapshot tradingCardSetSnapshot = new TradingCardSetSnapshot()
+
 		when:
 		TradingCardSetReader tradingCardSetReader = tradingCardCreationConfiguration.tradingCardReader()
-		List<String> pageTitleList = pageReaderToList(tradingCardSetReader)
 
 		then:
-		1 * jobCompletenessDeciderMock.isStepComplete(JobName.JOB_CREATE, StepName.CREATE_TRADING_CARDS) >> false
-		1 * wordPressApiMock.getAllPagesUnderPage(WordPressPageId.MAIN_CARD_INDEX, WordPressSource.STAR_TREK_CARDS) >>
-				createListWithPageRenderedTitle(TITLE_TRADING_CARD_SET)
+		1 * stepCompletenessDeciderMock.isStepComplete(JobName.JOB_CREATE, StepName.CREATE_TRADING_CARDS) >> false
+		1 * tradingCardSnapshotProviderMock.tradingCardSets >> [tradingCardSetSnapshot]
 		0 * _
-		pageTitleList.contains TITLE_TRADING_CARD_SET
+		tradingCardSetReader.read() == tradingCardSetSnapshot
+		tradingCardSetReader.read() == null
 	}
 
-	void "TradingCardSetReader is created with no pages when step is completed"() {
+	void "TradingCardSetReader is created with no trading card sets when step is completed"() {
 		when:
 		TradingCardSetReader tradingCardSetReader = tradingCardCreationConfiguration.tradingCardReader()
-		List<String> pageTitleList = pageReaderToList(tradingCardSetReader)
 
 		then:
-		1 * jobCompletenessDeciderMock.isStepComplete(JobName.JOB_CREATE, StepName.CREATE_TRADING_CARDS) >> true
+		1 * stepCompletenessDeciderMock.isStepComplete(JobName.JOB_CREATE, StepName.CREATE_TRADING_CARDS) >> true
 		0 * _
-		pageTitleList.empty
+		tradingCardSetReader.read() == null
 	}
 
 }

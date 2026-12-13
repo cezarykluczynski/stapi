@@ -10,4 +10,6 @@ public interface CompanyRepository extends JpaRepository<Company, Long>, PageAwa
 
 	Optional<Company> findByName(String name);
 
+	Optional<Company> findByUid(String uid);
+
 }

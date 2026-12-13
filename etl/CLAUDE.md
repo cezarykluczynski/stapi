@@ -1,7 +1,12 @@
 # etl module
 
-Spring Batch ETL that builds the STAPI database from Memory Alpha (MA), Memory Beta (MB), genderize.io and the
-startrekcards.com WordPress API. It runs inside the server application when `spring.batch.job.enabled=true`.
+Spring Batch ETL that builds the STAPI database from Memory Alpha (MA), Memory Beta (MB) and genderize.io. It runs
+inside the server application when `spring.batch.job.enabled=true`.
+
+Trading card data is frozen: its source, startrekcards.com, went offline in 2026, so step `createTradingCards` loads a
+snapshot of the 2023-05 release from `src/main/resources/trading_card/*.json` (`TradingCardSnapshotProvider`) instead
+of scraping. Manufacturers are linked by company UID and skipped with a warning if missing. Don't edit the snapshot
+by hand.
 
 ## How a run works
 

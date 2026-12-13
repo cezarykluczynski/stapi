@@ -118,9 +118,10 @@ import com.cezarykluczynski.stapi.etl.title.creation.processor.TitleProcessor;
 import com.cezarykluczynski.stapi.etl.title.creation.processor.TitleReader;
 import com.cezarykluczynski.stapi.etl.title.creation.processor.TitleWriter;
 import com.cezarykluczynski.stapi.etl.title.creation.service.TitleListStepExecutionListener;
+import com.cezarykluczynski.stapi.etl.trading_card.creation.dto.TradingCardSetSnapshot;
+import com.cezarykluczynski.stapi.etl.trading_card.creation.processor.TradingCardSetProcessor;
 import com.cezarykluczynski.stapi.etl.trading_card.creation.processor.TradingCardSetReader;
 import com.cezarykluczynski.stapi.etl.trading_card.creation.processor.TradingCardSetWriter;
-import com.cezarykluczynski.stapi.etl.trading_card.creation.processor.set.TradingCardSetProcessor;
 import com.cezarykluczynski.stapi.etl.util.constant.StepName;
 import com.cezarykluczynski.stapi.etl.video_game.creation.processor.VideoGameProcessor;
 import com.cezarykluczynski.stapi.etl.video_game.creation.processor.VideoGameReader;
@@ -131,7 +132,6 @@ import com.cezarykluczynski.stapi.etl.video_release.creation.processor.VideoRele
 import com.cezarykluczynski.stapi.etl.weapon.creation.processor.WeaponProcessor;
 import com.cezarykluczynski.stapi.etl.weapon.creation.processor.WeaponReader;
 import com.cezarykluczynski.stapi.etl.weapon.creation.processor.WeaponWriter;
-import com.cezarykluczynski.stapi.etl.wordpress.dto.Page;
 import com.cezarykluczynski.stapi.model.animal.entity.Animal;
 import com.cezarykluczynski.stapi.model.astronomical_object.entity.AstronomicalObject;
 import com.cezarykluczynski.stapi.model.book.entity.Book;
@@ -487,7 +487,8 @@ public class EtlJobConfiguration {
 	@Bean(name = StepName.CREATE_TRADING_CARDS)
 	public Step stepCreateTradingCards() {
 		return addCommonStepProperties(stepBuilderFactory.get(StepName.CREATE_TRADING_CARDS)
-				.<Page, TradingCardSet>chunk(stepsProperties.getCreateTradingCards().getCommitInterval(), platformTransactionManager)
+				.<TradingCardSetSnapshot, TradingCardSet>chunk(stepsProperties.getCreateTradingCards().getCommitInterval(),
+						platformTransactionManager)
 				.reader(applicationContext.getBean(TradingCardSetReader.class))
 				.processor(applicationContext.getBean(TradingCardSetProcessor.class))
 				.writer(applicationContext.getBean(TradingCardSetWriter.class)));

@@ -118,9 +118,9 @@ import com.cezarykluczynski.stapi.etl.title.creation.processor.TitleProcessor
 import com.cezarykluczynski.stapi.etl.title.creation.processor.TitleReader
 import com.cezarykluczynski.stapi.etl.title.creation.processor.TitleWriter
 import com.cezarykluczynski.stapi.etl.title.creation.service.TitleListStepExecutionListener
+import com.cezarykluczynski.stapi.etl.trading_card.creation.processor.TradingCardSetProcessor
 import com.cezarykluczynski.stapi.etl.trading_card.creation.processor.TradingCardSetReader
 import com.cezarykluczynski.stapi.etl.trading_card.creation.processor.TradingCardSetWriter
-import com.cezarykluczynski.stapi.etl.trading_card.creation.processor.set.TradingCardSetProcessor
 import com.cezarykluczynski.stapi.etl.util.constant.StepName
 import com.cezarykluczynski.stapi.etl.video_game.creation.processor.VideoGameProcessor
 import com.cezarykluczynski.stapi.etl.video_game.creation.processor.VideoGameReader
