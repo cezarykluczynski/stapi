@@ -184,12 +184,11 @@ public class BlikiConnector {
 			final Document document = Jsoup.parse(categorytree.getString(sortKey));
 			final Elements categoryTreeSection = document.getElementsByClass("CategoryTreeSection");
 			for (Element element : categoryTreeSection) {
-				final Elements a = element.select("div a");
-				if (a.size() == 0) {
+				final Element first = element.selectFirst("div a");
+				if (first == null) {
 					log.warn("For category tree {} found no links.", element);
 					continue;
 				}
-				final Element first = a.first();
 				final String title = first.attr("title");
 				if (title.startsWith("Category:")) {
 					final String categoryTitle = title.substring(9);

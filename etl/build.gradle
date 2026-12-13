@@ -14,10 +14,14 @@ dependencies {
 	implementation libs.jakarta.persistence.api
 	implementation libs.java.string.similarity
 	implementation libs.bliki.core
+	constraints {
+		implementation libs.httpclient
+		implementation libs.httpcore
+		implementation libs.commons.compress
+		implementation libs.commons.codec
+	}
 	implementation libs.jsoup
 	implementation libs.hklib
-	implementation libs.okhttp.legacy
-	implementation libs.okhttp.legacy.logging.interceptor
 
 	testImplementation rootProject.project(':util').sourceSets.test.output
 }

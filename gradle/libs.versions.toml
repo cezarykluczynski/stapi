@@ -13,10 +13,9 @@ ztZip = "1.18.3"
 commonsLang = "3.22.0"
 byteBuddy = "1.18.17"
 jakartaPersistenceApi = "3.2.0"
-jsoup = "1.16.1"
+jsoup = "1.24.1"
 javaxJsonApi = "1.1.4"
 okHttp = "4.12.1"
-okHttpLegacy = "2.7.5"
 groovy = "5.0.8"
 spock = "2.5-groovy-5.0"
 logback = "1.6.8"
@@ -41,7 +40,7 @@ jacoco-agent = { module = "org.jacoco:org.jacoco.agent", version.ref = "jacoco" 
 
 # Common (all projects)
 jakartaee-web-api = { module = "jakarta.platform:jakarta.jakartaee-web-api", version = "11.0.0" }
-json = { module = "org.json:json", version = "20230227" }
+json = { module = "org.json:json", version = "20261213" }
 guava = { module = "com.google.guava:guava", version = "33.8.0-jre" }
 commons-lang3 = { module = "org.apache.commons:commons-lang3", version.ref = "commonsLang" }
 commons-validator = { module = "commons-validator:commons-validator", version = "1.11.0" }
@@ -105,9 +104,12 @@ gson = { module = "com.google.code.gson:gson", version.ref = "gson" }
 java-string-similarity = { module = "info.debatty:java-string-similarity", version = "2.0.0" }
 bliki-core = { module = "info.bliki.wiki:bliki-core", version = "3.1.0" }
 jsoup = { module = "org.jsoup:jsoup", version.ref = "jsoup" }
-hklib = { module = "com.thekayani:hklib", version = "1.3.1" }
-okhttp-legacy = { module = "com.squareup.okhttp:okhttp", version.ref = "okHttpLegacy" }
-okhttp-legacy-logging-interceptor = { module = "com.squareup.okhttp:logging-interceptor", version.ref = "okHttpLegacy" }
+hklib = { module = "com.thekayani:hklib", version = "1.3.3" }
+# bliki-core 3.1.0 (last release, 2015) pulls these in at 2014 versions with known CVEs; pinned to current compatible ones
+httpclient = { module = "org.apache.httpcomponents:httpclient", version = "4.5.14" }
+httpcore = { module = "org.apache.httpcomponents:httpcore", version = "4.4.16" }
+commons-compress = { module = "org.apache.commons:commons-compress", version = "1.28.0" }
+commons-codec = { module = "commons-codec:commons-codec", version = "1.23.0" }
 
 # Client
 okhttp = { module = "com.squareup.okhttp3:okhttp", version.ref = "okHttp" }
