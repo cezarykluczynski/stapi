@@ -153,7 +153,7 @@ public class EpisodePerformancesExtractingProcessor implements ItemProcessor<Pag
 						previousPart = previousPart.substring(previousPart.length() - 20);
 					}
 					if (PerformanceType.STUNT.equals(performanceType)
-							&& (StringUtils.containsIgnoreCase(previousPart, "stand"))) {
+							&& StringUtils.containsIgnoreCase(previousPart, "stand")) {
 						performanceTypeFromText = Optional.of(PerformanceType.STAND_IN);
 					} else if (PerformanceType.STAND_IN.equals(performanceType) && StringUtils.containsIgnoreCase(previousPart, "stunt")) {
 						performanceTypeFromText = Optional.of(PerformanceType.STUNT);

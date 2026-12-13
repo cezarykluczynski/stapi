@@ -34,6 +34,13 @@ allprojects {
 	apply plugin: 'codenarc'
 	apply plugin: 'com.github.spotbugs'
 
+	java {
+		toolchain {
+			languageVersion = JavaLanguageVersion.of(21)
+			vendor = JvmVendorSpec.AMAZON
+		}
+	}
+
 	compileJava.options.encoding = 'UTF-8'
 
 	tasks.withType(JavaCompile) {
@@ -170,5 +177,3 @@ apply from: 'testing.gradle'
 group 'com.cezarykluczynski.stapi'
 version "$stapiVersion"
 
-sourceCompatibility = 17
-targetCompatibility = 17

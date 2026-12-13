@@ -6,24 +6,27 @@ plugins {
 	alias(libs.plugins.openapi.generator)
 }
 
-sourceCompatibility = 1.8
-targetCompatibility = 1.8
-
-// The published client stays on Java 8; its tests run with Groovy 5, which needs Java 11+.
+// The published client stays on Java 8; its tests run on the project's Java 21 toolchain.
+java {
+	sourceCompatibility = JavaVersion.VERSION_1_8
+	targetCompatibility = JavaVersion.VERSION_1_8
+}
+tasks.named('compileJava') {
+	options.release = 8
+}
 ['testCompileClasspath', 'testRuntimeClasspath'].each { name ->
 	configurations.named(name) {
 		attributes {
-			attribute(TargetJvmVersion.TARGET_JVM_VERSION_ATTRIBUTE, 17)
+			attribute(TargetJvmVersion.TARGET_JVM_VERSION_ATTRIBUTE, 21)
 		}
 	}
 }
-tasks.named('compileTestGroovy') {
-	sourceCompatibility = '17'
-	targetCompatibility = '17'
-}
 tasks.named('compileTestJava') {
-	sourceCompatibility = '17'
-	targetCompatibility = '17'
+	options.release = 21
+}
+tasks.named('compileTestGroovy') {
+	sourceCompatibility = '21'
+	targetCompatibility = '21'
 }
 
 dependencies {

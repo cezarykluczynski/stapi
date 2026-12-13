@@ -1,3 +1,8 @@
+plugins {
+	// downloads the Java toolchain declared in build.gradle when it's not installed locally
+	id 'org.gradle.toolchains.foojay-resolver-convention' version '1.0.0'
+}
+
 rootProject.name = 'stapi'
 include 'client'
 include 'etl'
