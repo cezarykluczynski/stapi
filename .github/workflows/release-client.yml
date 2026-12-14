@@ -1,0 +1,129 @@
+name: Release client
+
+# Pushing a tag vX.Y.Z (matching stapiVersion in gradle.properties) builds the client without any secrets. After
+# approval in the stapi-maven-central environment, a second job that runs no project code signs the files with gpg and
+# uploads them with curl to the Sonatype Central Portal as USER_MANAGED: the deployment then waits there until it is
+# published (or dropped) by hand at https://central.sonatype.com/publishing.
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-client
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build and test client
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - name: Check that the tag matches stapiVersion
+        run: |
+          version=$(sed -n 's/^stapiVersion=//p' gradle.properties | tr -d '\r')
+          if [ "v$version" != "$GITHUB_REF_NAME" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match stapiVersion=$version"
+            exit 1
+          fi
+          case "$version" in
+            *-SNAPSHOT) echo "::error::SNAPSHOT versions are not released"; exit 1 ;;
+          esac
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6
+        with:
+          distribution: corretto
+          java-version: '25'
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6
+        with:
+          cache-read-only: true
+      - name: Static checks, tests and unsigned bundle
+        run: >-
+          ./gradlew :client:checkstyleMain :client:spotbugsMain :client:codenarcTest :client:test
+          :client:publishMavenJavaPublicationToReleaseBundleRepository
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: release-bundle
+          path: client/build/release-bundle/
+          if-no-files-found: error
+          retention-days: 1
+
+  publish:
+    name: Sign and upload to Maven Central
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    # The secrets exist only in this environment: it accepts v* tags only and waits for the maintainer's approval.
+    # This job deliberately runs no code from the repository (no checkout, no Gradle): only gpg, zip, curl and jq.
+    environment: stapi-maven-central
+    env:
+      SIGNING_KEY_FINGERPRINT: 9B37AEE9420EC91C200D19BB0928CBF1C93EEAD6
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release-bundle
+          path: bundle
+      - name: Sign
+        env:
+          SIGNING_KEY: ${{ secrets.SIGNING_KEY }}
+          SIGNING_PASSWORD: ${{ secrets.SIGNING_PASSWORD }}
+        run: |
+          set -euo pipefail
+          version="${GITHUB_REF_NAME#v}"
+          test -f "bundle/com/cezarykluczynski/stapi/stapi-client/$version/stapi-client-$version.pom"
+          find bundle -type f -name 'maven-metadata.xml*' -delete
+          export GNUPGHOME="$RUNNER_TEMP/gnupg"
+          mkdir -m 700 "$GNUPGHOME"
+          trap 'gpgconf --kill gpg-agent; rm -rf "$GNUPGHOME"' EXIT
+          printf '%s\n' "$SIGNING_KEY" | gpg --batch --quiet --import
+          fingerprint=$(gpg --batch --with-colons --list-secret-keys | awk -F: '/^fpr/ { print $10; exit }')
+          if [ "$fingerprint" != "$SIGNING_KEY_FINGERPRINT" ]; then
+            echo "::error::SIGNING_KEY is not the key from stapi-release-public.asc"
+            exit 1
+          fi
+          find bundle -type f ! -name '*.md5' ! -name '*.sha1' ! -name '*.sha256' ! -name '*.sha512' -print0 |
+            while IFS= read -r -d '' file; do
+              printf '%s' "$SIGNING_PASSWORD" | gpg --batch --yes --quiet --pinentry-mode loopback --passphrase-fd 0 \
+                --local-user "$SIGNING_KEY_FINGERPRINT" --armor --detach-sign "$file"
+              gpg --batch --quiet --trust-model always --verify "$file.asc" "$file"
+            done
+          (cd bundle && zip -qr "$RUNNER_TEMP/bundle.zip" .)
+          unzip -l "$RUNNER_TEMP/bundle.zip"
+      - name: Upload as USER_MANAGED and wait for validation
+        env:
+          MAVEN_CENTRAL_USERNAME: ${{ secrets.MAVEN_CENTRAL_USERNAME }}
+          MAVEN_CENTRAL_PASSWORD: ${{ secrets.MAVEN_CENTRAL_PASSWORD }}
+        run: |
+          set -euo pipefail
+          version="${GITHUB_REF_NAME#v}"
+          token=$(printf '%s:%s' "$MAVEN_CENTRAL_USERNAME" "$MAVEN_CENTRAL_PASSWORD" | base64 -w0)
+          echo "::add-mask::$token"
+          api=https://central.sonatype.com/api/v1/publisher
+          id=$(curl --fail-with-body -sS -X POST -H "Authorization: Bearer $token" \
+            --form "bundle=@$RUNNER_TEMP/bundle.zip;type=application/octet-stream" \
+            "$api/upload?name=stapi-client-$version&publishingType=USER_MANAGED")
+          if ! [[ "$id" =~ ^[0-9a-f-]{36}$ ]]; then
+            echo "::error::Unexpected upload response: $id"
+            exit 1
+          fi
+          echo "Deployment $id"
+          for _ in $(seq 1 90); do
+            sleep 10
+            status=$(curl --fail-with-body -sS -X POST -H "Authorization: Bearer $token" "$api/status?id=$id")
+            state=$(jq -r .deploymentState <<< "$status")
+            echo "State: $state"
+            case "$state" in
+              VALIDATED)
+                echo "::notice::stapi-client $version is validated; publish or drop it at https://central.sonatype.com/publishing"
+                exit 0 ;;
+              FAILED)
+                jq . <<< "$status"
+                exit 1 ;;
+            esac
+          done
+          echo "::error::Deployment $id was not validated in 15 minutes; check https://central.sonatype.com/publishing"
+          exit 1

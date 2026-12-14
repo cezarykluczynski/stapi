@@ -19,7 +19,6 @@ buildscript {
 plugins {
 	id 'java'
 	alias(libs.plugins.freefair.lombok) apply false
-	alias(libs.plugins.nexus.publish)
 	alias(libs.plugins.ben.manes.versions)
 	alias(libs.plugins.spring.dependency.management)
 }
@@ -165,16 +164,6 @@ tasks.named("dependencyUpdates").configure {
 }
 
 dependencyUpdates.gradleReleaseChannel = "current"
-
-nexusPublishing {
-	repositories {
-		sonatype {
-			stagingProfileId = "6bc753ca200e26"
-			username = project.findProperty("ossrhUsername") as String
-			password = project.findProperty("ossrhPassword") as String
-		}
-	}
-}
 
 apply from: 'testing.gradle'
 

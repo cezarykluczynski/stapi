@@ -10,4 +10,9 @@
 - Targets Java 8 (`sourceCompatibility = 1.8`) because it is a public library; do not use newer language features here.
 - Public API compatibility matters: existing operations and model fields are not removed or renamed in a released
   API version.
-- Publishing to Maven Central is done by the maintainer only.
+- Publishing to Maven Central is done by the maintainer only: pushing a `v<stapiVersion>` tag starts
+  `.github/workflows/release-client.yml`. Gradle only writes an unsigned bundle
+  (`publishMavenJavaPublicationToReleaseBundleRepository`); the job holding the secrets (environment
+  `stapi-maven-central`, needs maintainer approval) runs no project code: it signs with `gpg`, uploads with `curl` as
+  `USER_MANAGED`, and the maintainer clicks Publish in the Portal. Signatures verify against
+  `stapi-release-public.asc` in the repository root.

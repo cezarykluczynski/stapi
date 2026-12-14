@@ -2,7 +2,6 @@ plugins {
 	id 'io.freefair.lombok'
 	id 'java-library'
 	id 'maven-publish'
-	id 'signing'
 	alias(libs.plugins.openapi.generator)
 }
 
@@ -37,6 +36,8 @@ dependencies {
 	implementation libs.jsr311.api
 	implementation libs.javax.ws.rs.api
 	implementation libs.javax.annotation.api
+	// generated code is annotated with @javax.annotation.Nullable/@Nonnull
+	api libs.jsr305
 	testImplementation rootProject.project(':util').sourceSets.test.output
 }
 
@@ -159,7 +160,7 @@ publishing {
 							String subChildName = (String) subChild.name()
 							if (subChildName.endsWith('artifactId')) {
 								String value = (String) subChild.value()
-								if (value.contains('okhttp') && !value.contains('logging-interceptor') || value.contains('gson') || value.contains('javax')) {
+								if (value.contains('okhttp') && !value.contains('logging-interceptor') || value.contains('gson') || value.contains('javax') || value.contains('jsr305')) {
 									doDelete = false
 								}
 							}
@@ -174,20 +175,12 @@ publishing {
 		}
 	}
 	repositories {
+		// unsigned Maven layout; .github/workflows/release-client.yml signs it and uploads it to the Central Portal
 		maven {
-			url = version.endsWith('SNAPSHOT')
-					? "https://oss.sonatype.org/content/repositories/snapshots/"
-					: "https://oss.sonatype.org/service/local/staging/deploy/maven2/"
-			credentials {
-				username = project.findProperty("ossrhUsername") as String
-				password = project.findProperty("ossrhPassword") as String
-			}
+			name = 'releaseBundle'
+			url = layout.buildDirectory.dir('release-bundle')
 		}
 	}
-}
-
-signing {
-	sign publishing.publications.mavenJava
 }
 
 javadoc {
