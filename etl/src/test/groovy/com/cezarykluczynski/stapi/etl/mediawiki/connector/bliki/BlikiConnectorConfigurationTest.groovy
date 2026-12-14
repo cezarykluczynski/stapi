@@ -3,6 +3,8 @@ package com.cezarykluczynski.stapi.etl.mediawiki.connector.bliki
 import com.cezarykluczynski.stapi.etl.mediawiki.configuration.MediaWikiSourceProperties
 import com.cezarykluczynski.stapi.etl.mediawiki.configuration.MediaWikiSourcesProperties
 import com.cezarykluczynski.stapi.etl.mediawiki.util.constant.ConnectionConstant
+import com.cezarykluczynski.stapi.etl.mediawiki.util.constant.UserAgent
+import com.sun.net.httpserver.HttpServer
 import org.springframework.http.client.SimpleClientHttpRequestFactory
 import org.springframework.web.client.RestTemplate
 import spock.lang.Specification
@@ -63,6 +65,28 @@ class BlikiConnectorConfigurationTest extends Specification {
 		restTemplate.requestFactory instanceof SimpleClientHttpRequestFactory
 		((SimpleClientHttpRequestFactory) restTemplate.requestFactory).connectTimeout == ConnectionConstant.CONNECTION_TIMEOUT
 		((SimpleClientHttpRequestFactory) restTemplate.requestFactory).readTimeout == ConnectionConstant.SOCKET_TIMEOUT
+	}
+
+	void "RestTemplate sends STAPI user agent"() {
+		given:
+		List<String> userAgents = []
+		HttpServer httpServer = HttpServer.create(new InetSocketAddress(InetAddress.loopbackAddress, 0), 0)
+		httpServer.createContext('/') { exchange ->
+			userAgents.add(exchange.requestHeaders.getFirst('User-Agent'))
+			exchange.sendResponseHeaders(204, -1)
+			exchange.close()
+		}
+		httpServer.start()
+		RestTemplate restTemplate = blikiConnectorConfiguration.restTemplate()
+
+		when:
+		restTemplate.getForEntity("http://localhost:${httpServer.address.port}/", String)
+
+		then:
+		userAgents == [UserAgent.VALUE]
+
+		cleanup:
+		httpServer.stop(0)
 	}
 
 }

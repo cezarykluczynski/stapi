@@ -25,3 +25,10 @@ dependencies {
 
 	testImplementation rootProject.project(':util').sourceSets.test.output
 }
+
+jar {
+	manifest {
+		// read at runtime for the User-Agent sent to external sources (UserAgent)
+		attributes('Implementation-Version': stapiVersion)
+	}
+}

@@ -2,10 +2,12 @@ package com.cezarykluczynski.stapi.etl.mediawiki.connector.bliki;
 
 import com.cezarykluczynski.stapi.etl.mediawiki.configuration.MediaWikiSourcesProperties;
 import com.cezarykluczynski.stapi.etl.mediawiki.util.constant.ConnectionConstant;
+import com.cezarykluczynski.stapi.etl.mediawiki.util.constant.UserAgent;
 import jakarta.inject.Inject;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.web.client.RestTemplate;
 
@@ -48,6 +50,7 @@ public class BlikiConnectorConfiguration {
 		simpleClientHttpRequestFactory.setConnectTimeout(ConnectionConstant.CONNECTION_TIMEOUT);
 		simpleClientHttpRequestFactory.setReadTimeout(ConnectionConstant.SOCKET_TIMEOUT);
 		restTemplate.setRequestFactory(simpleClientHttpRequestFactory);
+		restTemplate.getClientHttpRequestInitializers().add(request -> request.getHeaders().set(HttpHeaders.USER_AGENT, UserAgent.VALUE));
 		return restTemplate;
 	}
 
