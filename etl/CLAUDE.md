@@ -19,6 +19,11 @@ by hand.
 - A full run takes ~5 days, mostly because the wikis are rate-limited (`source.mediawiki.*.minimalInterval`).
   **Never start the ETL from an agent session.**
 - Optional `pg_dump` after each step: `common/backup` (`etl.backup-after-step.*`).
+- Headless mode (`etl.headless.enabled=true`, `configuration/job/headless`): instead of chaining jobs asynchronously
+  inside a long-running server, `HeadlessEtlRunner` runs the remaining steps one by one (run, back up, validate), then
+  the application exits with 0 (all steps done), 2 (a step failed), 3 (a step failed validation) or 4
+  (`etl.headless.max-steps` reached, steps remain). An exception at startup exits with 1. Completed steps are skipped, so starting again resumes at the first unfinished step. The HTTP
+  API still starts, because validation reads the current names from it (`StepDiffProvider`).
 
 ## Package layout
 

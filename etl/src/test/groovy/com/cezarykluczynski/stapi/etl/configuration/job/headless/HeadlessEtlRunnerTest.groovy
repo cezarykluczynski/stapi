@@ -1,0 +1,208 @@
+package com.cezarykluczynski.stapi.etl.configuration.job.headless
+
+import com.cezarykluczynski.stapi.etl.common.backup.BackupAfterStepExecutor
+import com.cezarykluczynski.stapi.etl.configuration.job.JobBuilder
+import com.cezarykluczynski.stapi.etl.configuration.job.success.PreviousStepSuccessValidator
+import org.springframework.batch.core.BatchStatus
+import org.springframework.batch.core.job.Job
+import org.springframework.batch.core.job.JobExecution
+import org.springframework.batch.core.job.parameters.JobParameters
+import org.springframework.batch.core.launch.JobOperator
+import org.springframework.batch.core.step.StepExecution
+import org.springframework.boot.ApplicationArguments
+import spock.lang.Specification
+
+class HeadlessEtlRunnerTest extends Specification {
+
+	static final String STEP_NAME_1 = 'STEP_NAME_1'
+	static final String STEP_NAME_2 = 'STEP_NAME_2'
+	static final String RUN_ID = 'run.id'
+
+	JobBuilder jobBuilderMock
+	JobOperator jobOperatorMock
+	BackupAfterStepExecutor backupAfterStepExecutorMock
+	PreviousStepSuccessValidator previousStepSuccessValidatorMock
+	ApplicationArguments applicationArgumentsMock
+	HeadlessEtlProperties headlessEtlProperties
+
+	HeadlessEtlRunner headlessEtlRunner
+
+	void setup() {
+		jobBuilderMock = Mock()
+		jobOperatorMock = Mock()
+		backupAfterStepExecutorMock = Mock()
+		previousStepSuccessValidatorMock = Mock()
+		applicationArgumentsMock = Mock()
+		headlessEtlProperties = new HeadlessEtlProperties()
+		headlessEtlRunner = new HeadlessEtlRunner(jobBuilderMock, jobOperatorMock, backupAfterStepExecutorMock, previousStepSuccessValidatorMock,
+				headlessEtlProperties)
+	}
+
+	void "runs steps one by one until none is left, backing up and validating each, then exits with 0"() {
+		given:
+		Job job1 = Mock()
+		Job job2 = Mock()
+		JobExecution jobExecution1 = completedJobExecution(1L, STEP_NAME_1)
+		JobExecution jobExecution2 = completedJobExecution(2L, STEP_NAME_2)
+		StepExecution stepExecution1 = jobExecution1.stepExecutions.first()
+		StepExecution stepExecution2 = jobExecution2.stepExecutions.first()
+		List<JobParameters> jobParametersList = []
+
+		when:
+		headlessEtlRunner.run(applicationArgumentsMock)
+
+		then:
+		1 * jobBuilderMock.buildNext() >> job1
+
+		then:
+		1 * jobOperatorMock.start(job1, _ as JobParameters) >> { Job job, JobParameters jobParameters ->
+			jobParametersList.add(jobParameters)
+			jobExecution1
+		}
+
+		then:
+		1 * backupAfterStepExecutorMock.execute(stepExecution1)
+
+		then:
+		1 * previousStepSuccessValidatorMock.wasSuccessful(stepExecution1) >> true
+
+		then:
+		1 * jobBuilderMock.buildNext() >> job2
+
+		then:
+		1 * jobOperatorMock.start(job2, _ as JobParameters) >> { Job job, JobParameters jobParameters ->
+			jobParametersList.add(jobParameters)
+			jobExecution2
+		}
+
+		then:
+		1 * backupAfterStepExecutorMock.execute(stepExecution2)
+
+		then:
+		1 * previousStepSuccessValidatorMock.wasSuccessful(stepExecution2) >> true
+
+		then:
+		1 * jobBuilderMock.buildNext() >> null
+		0 * _
+		headlessEtlRunner.exitCode == HeadlessEtlRunner.EXIT_CODE_COMPLETED
+		jobParametersList.size() == 2
+		jobParametersList[0].getString(RUN_ID) != jobParametersList[1].getString(RUN_ID)
+	}
+
+	void "exits with 0 when there is nothing to run"() {
+		when:
+		headlessEtlRunner.run(applicationArgumentsMock)
+
+		then:
+		1 * jobBuilderMock.buildNext() >> null
+		0 * _
+		headlessEtlRunner.exitCode == HeadlessEtlRunner.EXIT_CODE_COMPLETED
+	}
+
+	void "stops without backup or validation when job did not complete"() {
+		given:
+		Job job = Mock()
+		JobExecution jobExecution = completedJobExecution(1L, STEP_NAME_1)
+		jobExecution.status = BatchStatus.FAILED
+
+		when:
+		headlessEtlRunner.run(applicationArgumentsMock)
+
+		then:
+		1 * jobBuilderMock.buildNext() >> job
+		1 * jobOperatorMock.start(job, _ as JobParameters) >> jobExecution
+		0 * _
+		headlessEtlRunner.exitCode == HeadlessEtlRunner.EXIT_CODE_STEP_FAILED
+	}
+
+	void "stops when job has no step executions"() {
+		given:
+		Job job = Mock()
+		JobExecution jobExecution = new JobExecution(1L, null, new JobParameters())
+		jobExecution.status = BatchStatus.COMPLETED
+
+		when:
+		headlessEtlRunner.run(applicationArgumentsMock)
+
+		then:
+		1 * jobBuilderMock.buildNext() >> job
+		1 * jobOperatorMock.start(job, _ as JobParameters) >> jobExecution
+		0 * _
+		headlessEtlRunner.exitCode == HeadlessEtlRunner.EXIT_CODE_STEP_FAILED
+	}
+
+	void "stops after backup when step did not pass validation"() {
+		given:
+		Job job = Mock()
+		JobExecution jobExecution = completedJobExecution(1L, STEP_NAME_1)
+		StepExecution stepExecution = jobExecution.stepExecutions.first()
+
+		when:
+		headlessEtlRunner.run(applicationArgumentsMock)
+
+		then:
+		1 * jobBuilderMock.buildNext() >> job
+		1 * jobOperatorMock.start(job, _ as JobParameters) >> jobExecution
+
+		then:
+		1 * backupAfterStepExecutorMock.execute(stepExecution)
+
+		then:
+		1 * previousStepSuccessValidatorMock.wasSuccessful(stepExecution) >> false
+		0 * _
+		headlessEtlRunner.exitCode == HeadlessEtlRunner.EXIT_CODE_VALIDATION_FAILED
+	}
+
+	void "stops after max steps when steps remain"() {
+		given:
+		headlessEtlProperties.maxSteps = 1
+		Job job1 = Mock()
+		Job job2 = Mock()
+		JobExecution jobExecution = completedJobExecution(1L, STEP_NAME_1)
+		StepExecution stepExecution = jobExecution.stepExecutions.first()
+
+		when:
+		headlessEtlRunner.run(applicationArgumentsMock)
+
+		then:
+		1 * jobBuilderMock.buildNext() >> job1
+		1 * jobOperatorMock.start(job1, _ as JobParameters) >> jobExecution
+		1 * backupAfterStepExecutorMock.execute(stepExecution)
+		1 * previousStepSuccessValidatorMock.wasSuccessful(stepExecution) >> true
+
+		then:
+		1 * jobBuilderMock.buildNext() >> job2
+		0 * _
+		headlessEtlRunner.exitCode == HeadlessEtlRunner.EXIT_CODE_STEPS_REMAINING
+	}
+
+	void "exits with 0 when max steps are reached and no steps remain"() {
+		given:
+		headlessEtlProperties.maxSteps = 1
+		Job job = Mock()
+		JobExecution jobExecution = completedJobExecution(1L, STEP_NAME_1)
+		StepExecution stepExecution = jobExecution.stepExecutions.first()
+
+		when:
+		headlessEtlRunner.run(applicationArgumentsMock)
+
+		then:
+		1 * jobBuilderMock.buildNext() >> job
+		1 * jobOperatorMock.start(job, _ as JobParameters) >> jobExecution
+		1 * backupAfterStepExecutorMock.execute(stepExecution)
+		1 * previousStepSuccessValidatorMock.wasSuccessful(stepExecution) >> true
+
+		then:
+		1 * jobBuilderMock.buildNext() >> null
+		0 * _
+		headlessEtlRunner.exitCode == HeadlessEtlRunner.EXIT_CODE_COMPLETED
+	}
+
+	private static JobExecution completedJobExecution(Long id, String stepName) {
+		JobExecution jobExecution = new JobExecution(id, null, new JobParameters())
+		jobExecution.status = BatchStatus.COMPLETED
+		jobExecution.addStepExecutions([new StepExecution(id, stepName, jobExecution)])
+		jobExecution
+	}
+
+}

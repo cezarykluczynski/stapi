@@ -1,6 +1,7 @@
 package com.cezarykluczynski.stapi.etl.common.backup;
 
 import com.cezarykluczynski.stapi.etl.configuration.job.AsyncAfterJobExecutor;
+import com.cezarykluczynski.stapi.etl.configuration.job.headless.HeadlessEtlProperties;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.batch.core.Entity;
@@ -21,7 +22,13 @@ public class AfterLatestStepJobExecutionListener implements JobExecutionListener
 
 	private final AsyncAfterJobExecutor asyncAfterJobExecutor;
 
+	private final HeadlessEtlProperties headlessEtlProperties;
+
 	public void afterJob(JobExecution jobExecution) {
+		if (headlessEtlProperties.isEnabled()) {
+			// HeadlessEtlRunner backs up, validates and launches the next step itself
+			return;
+		}
 		final Collection<StepExecution> stepExecutions = jobExecution.getStepExecutions();
 		List<StepExecution> stepExecutionsSorted = stepExecutions.stream()
 				.filter(stepExecution -> ExitStatus.COMPLETED.equals(stepExecution.getExitStatus()))

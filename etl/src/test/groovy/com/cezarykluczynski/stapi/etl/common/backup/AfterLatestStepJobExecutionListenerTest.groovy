@@ -1,6 +1,7 @@
 package com.cezarykluczynski.stapi.etl.common.backup
 
 import com.cezarykluczynski.stapi.etl.configuration.job.AsyncAfterJobExecutor
+import com.cezarykluczynski.stapi.etl.configuration.job.headless.HeadlessEtlProperties
 import org.springframework.batch.core.ExitStatus
 import org.springframework.batch.core.job.JobExecution
 import org.springframework.batch.core.job.parameters.JobParameters
@@ -17,11 +18,14 @@ class AfterLatestStepJobExecutionListenerTest extends Specification {
 
 	AsyncAfterJobExecutor asyncAfterJobExecutorMock
 
+	HeadlessEtlProperties headlessEtlProperties
+
 	AfterLatestStepJobExecutionListener afterLatestStepJobExecutionListener
 
 	void setup() {
 		asyncAfterJobExecutorMock = Mock()
-		afterLatestStepJobExecutionListener = new AfterLatestStepJobExecutionListener(asyncAfterJobExecutorMock)
+		headlessEtlProperties = new HeadlessEtlProperties()
+		afterLatestStepJobExecutionListener = new AfterLatestStepJobExecutionListener(asyncAfterJobExecutorMock, headlessEtlProperties)
 	}
 
 	void "executes step for latest step"() {
@@ -44,6 +48,21 @@ class AfterLatestStepJobExecutionListenerTest extends Specification {
 	void "does nothing for an empty execution"() {
 		given:
 		JobExecution jobExecution = new JobExecution(JOB_ID, null, new JobParameters())
+
+		when:
+		afterLatestStepJobExecutionListener.afterJob(jobExecution)
+
+		then:
+		0 * _
+	}
+
+	void "does nothing in headless mode, where HeadlessEtlRunner continues the job"() {
+		given:
+		headlessEtlProperties.enabled = true
+		JobExecution jobExecution = new JobExecution(JOB_ID, null, new JobParameters())
+		StepExecution stepExecution = new StepExecution(STEP_ID_1, STEP_NAME_1, jobExecution)
+		stepExecution.setExitStatus(ExitStatus.COMPLETED)
+		jobExecution.addStepExecutions([stepExecution])
 
 		when:
 		afterLatestStepJobExecutionListener.afterJob(jobExecution)

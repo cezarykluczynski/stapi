@@ -207,6 +207,7 @@ public class EtlJobConfiguration {
 	private StepsProperties stepsProperties;
 
 	@Bean
+	@ConditionalOnProperty(value = "etl.headless.enabled", havingValue = "false", matchIfMissing = true)
 	public FactoryBean<Job> jobCreate() {
 		return new JobFactoryBean(jobBuilder.buildNext());
 	}
