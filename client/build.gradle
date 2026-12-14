@@ -33,8 +33,6 @@ dependencies {
 	implementation libs.okhttp.logging.interceptor
 	implementation libs.gson
 	implementation libs.gson.fire
-	implementation libs.jsr311.api
-	implementation libs.javax.ws.rs.api
 	implementation libs.javax.annotation.api
 	// generated code is annotated with @javax.annotation.Nullable/@Nonnull
 	api libs.jsr305
@@ -146,30 +144,6 @@ publishing {
 					connection = 'https://github.com/cezarykluczynski/stapi.git'
 					developerConnection = 'git@github.com:cezarykluczynski/stapi.git'
 					url = 'https://github.com/cezarykluczynski/stapi'
-				}
-				withXml {
-					Node pomNode = asNode()
-					Node dependencies = ((NodeList) pomNode.get("dependencies")).first()
-					List<Node> children = dependencies.children()
-					for (int i = children.size() - 1; i >= 0; i--) {
-						Node childNode = (Node) children.get(i)
-						List<Node> dependencyList = childNode.children()
-						boolean doDelete = true
-						for (int j = 0; j < dependencyList.size(); j++) {
-							Node subChild = (Node) dependencyList.get(j)
-							String subChildName = (String) subChild.name()
-							if (subChildName.endsWith('artifactId')) {
-								String value = (String) subChild.value()
-								if (value.contains('okhttp') && !value.contains('logging-interceptor') || value.contains('gson') || value.contains('javax') || value.contains('jsr305')) {
-									doDelete = false
-								}
-							}
-						}
-
-						if (doDelete) {
-							dependencies.remove(childNode)
-						}
-					}
 				}
 			}
 		}

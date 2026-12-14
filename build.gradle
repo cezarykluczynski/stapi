@@ -84,17 +84,20 @@ allprojects {
 	}
 
 	dependencies {
-		implementation catalog.jakartaee.web.api
+		// The published client declares only what it uses (client/build.gradle); the shared libraries are still
+		// available to its tests, which use the util test fixtures.
+		def sharedConfiguration = project.name == 'client' ? 'testImplementation' : 'implementation'
+		add(sharedConfiguration, catalog.jakartaee.web.api)
 
 		// Utils
-		implementation catalog.json
-		implementation catalog.guava
-		implementation catalog.commons.lang3
-		implementation catalog.commons.validator
-		implementation catalog.commons.logging
-		implementation catalog.commons.text
-		implementation catalog.reflections
-		implementation catalog.spotbugs.annotations
+		add(sharedConfiguration, catalog.json)
+		add(sharedConfiguration, catalog.guava)
+		add(sharedConfiguration, catalog.commons.lang3)
+		add(sharedConfiguration, catalog.commons.validator)
+		add(sharedConfiguration, catalog.commons.logging)
+		add(sharedConfiguration, catalog.commons.text)
+		add(sharedConfiguration, catalog.reflections)
+		add(sharedConfiguration, catalog.spotbugs.annotations)
 
 		// Testing
 		testImplementation catalog.commons.io
