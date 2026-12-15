@@ -55,6 +55,7 @@
 
 	<logger name="org.springframework" additivity="FALSE" level="${logging.level.springframework}">
 		<appender-ref ref="CONSOLE"/>
+		<appender-ref ref="FULL"/>
 	</logger>
 
 	<logger name="org.springframework.boot.web.servlet.FilterRegistrationBean" level="${logging.level.springframeworkServlet}">
@@ -72,6 +73,7 @@
 
 	<logger name="liquibase" additivity="FALSE" level="${logging.level.liquibase}">
 		<appender-ref ref="CONSOLE"/>
+		<appender-ref ref="FULL"/>
 	</logger>
 
 	<logger name="org.hibernate.SQL" additivity="FALSE" level="${logging.level.hibernateSql}">
