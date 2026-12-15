@@ -5,7 +5,6 @@ import com.cezarykluczynski.stapi.etl.mediawiki.configuration.IntervalCalculatio
 import com.cezarykluczynski.stapi.etl.mediawiki.configuration.MediaWikiMinimalIntervalProvider;
 import com.cezarykluczynski.stapi.etl.mediawiki.configuration.MediaWikiSourcesProperties;
 import com.cezarykluczynski.stapi.etl.mediawiki.dto.CategoryHeader;
-import com.cezarykluczynski.stapi.etl.mediawiki.service.fandom.FandomWikisDetector;
 import com.cezarykluczynski.stapi.etl.mediawiki.util.constant.ApiParams;
 import com.cezarykluczynski.stapi.util.exception.StapiRuntimeException;
 import com.google.common.collect.Lists;
@@ -58,8 +57,6 @@ public class BlikiConnector {
 
 	private final BlikiUserDecoratorFactory blikiUserDecoratorFactory;
 
-	private final FandomWikisDetector fandomWikisDetector;
-
 	private final MediaWikiMinimalIntervalProvider mediaWikiMinimalIntervalProvider;
 
 	private final MediaWikiSourcesProperties mediaWikiSourcesProperties;
@@ -67,11 +64,9 @@ public class BlikiConnector {
 	private final RestTemplate restTemplate;
 
 	@SuppressFBWarnings("EI_EXPOSE_REP2")
-	public BlikiConnector(BlikiUserDecoratorFactory blikiUserDecoratorFactory, FandomWikisDetector fandomWikisDetector,
-			MediaWikiMinimalIntervalProvider mediaWikiMinimalIntervalProvider, MediaWikiSourcesProperties mediaWikiSourcesProperties,
-			RestTemplate restTemplate) {
+	public BlikiConnector(BlikiUserDecoratorFactory blikiUserDecoratorFactory, MediaWikiMinimalIntervalProvider mediaWikiMinimalIntervalProvider,
+			MediaWikiSourcesProperties mediaWikiSourcesProperties, RestTemplate restTemplate) {
 		this.blikiUserDecoratorFactory = blikiUserDecoratorFactory;
-		this.fandomWikisDetector = fandomWikisDetector;
 		this.mediaWikiMinimalIntervalProvider = mediaWikiMinimalIntervalProvider;
 		this.mediaWikiSourcesProperties = mediaWikiSourcesProperties;
 		this.restTemplate = restTemplate;
@@ -97,7 +92,7 @@ public class BlikiConnector {
 		Map<String, String> params = Maps.newHashMap();
 		params.put(ApiParams.KEY_ACTION, ApiParams.KEY_ACTION_VALUE_PARSE);
 		params.put(ApiParams.KEY_PAGE, title);
-		params.put(ApiParams.KEY_PROP, resolveProperties(mediaWikiSource));
+		params.put(ApiParams.KEY_PROP, ApiParams.KEY_PROP_VALUE);
 		return readXML(params, mediaWikiSource);
 	}
 
@@ -298,10 +293,6 @@ public class BlikiConnector {
 		} catch (Exception e) {
 			throw new StapiRuntimeException(e);
 		}
-	}
-
-	private String resolveProperties(MediaWikiSource mediaWikiSource) {
-		return fandomWikisDetector.isFandomWiki(mediaWikiSource) ? ApiParams.KEY_PROP_VALUE : ApiParams.KEY_PROP_VALUE_MW_1_26_UP;
 	}
 
 	private long getNetworkTroublePostpone() {

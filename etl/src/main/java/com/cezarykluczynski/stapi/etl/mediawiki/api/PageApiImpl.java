@@ -9,7 +9,6 @@ import com.cezarykluczynski.stapi.etl.mediawiki.dto.Page;
 import com.cezarykluczynski.stapi.etl.mediawiki.dto.PageHeader;
 import com.cezarykluczynski.stapi.etl.mediawiki.parser.XMLParseParser;
 import com.cezarykluczynski.stapi.etl.mediawiki.parser.XMLQueryParser;
-import com.cezarykluczynski.stapi.etl.mediawiki.service.complement.ParseComplementingService;
 import com.cezarykluczynski.stapi.util.exception.StapiRuntimeException;
 import com.google.common.collect.Lists;
 import info.bliki.api.PageInfo;
@@ -37,8 +36,6 @@ public class PageApiImpl implements PageApi {
 	private final BlikiConnector blikiConnector;
 
 	private final WikitextApi wikitextApi;
-
-	private final ParseComplementingService parseComplementingService;
 
 	private final PageHeaderConverter pageHeaderConverter;
 
@@ -219,7 +216,6 @@ public class PageApiImpl implements PageApi {
 
 			if (page != null) {
 				page.setMediaWikiSource(mediaWikiSource);
-				parseComplementingService.complement(page);
 			}
 			return page;
 		} catch (Exception e) {

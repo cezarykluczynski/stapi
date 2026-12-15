@@ -6,7 +6,6 @@ import com.cezarykluczynski.stapi.etl.mediawiki.connector.bliki.BlikiConnector
 import com.cezarykluczynski.stapi.etl.mediawiki.converter.PageHeaderConverter
 import com.cezarykluczynski.stapi.etl.mediawiki.dto.Page
 import com.cezarykluczynski.stapi.etl.mediawiki.dto.PageHeader
-import com.cezarykluczynski.stapi.etl.mediawiki.service.complement.ParseComplementingService
 import com.cezarykluczynski.stapi.util.exception.StapiRuntimeException
 import com.google.common.collect.Lists
 import info.bliki.api.PageInfo
@@ -55,8 +54,6 @@ class PageApiImplTest extends Specification {
 
 	private WikitextApi wikitextApiMock
 
-	private ParseComplementingService parseComplementingServiceMock
-
 	private PageHeaderConverter pageHeaderConverterMock
 
 	PageCacheStorage pageCacheStorageMock
@@ -66,10 +63,9 @@ class PageApiImplTest extends Specification {
 	void setup() {
 		blikiConnectorMock = Mock()
 		wikitextApiMock = Mock()
-		parseComplementingServiceMock = Mock()
 		pageHeaderConverterMock = Mock()
 		pageCacheStorageMock = Mock()
-		pageApiImpl = new PageApiImpl(blikiConnectorMock, wikitextApiMock, parseComplementingServiceMock, pageHeaderConverterMock,
+		pageApiImpl = new PageApiImpl(blikiConnectorMock, wikitextApiMock, pageHeaderConverterMock,
 				pageCacheStorageMock)
 	}
 
@@ -137,7 +133,6 @@ class PageApiImplTest extends Specification {
 
 		then:
 		1 * blikiConnectorMock.getPage(TITLE_1, MEDIA_WIKI_SOURCE) >> XML_WITHOUT_WIKITEXT
-		1 * parseComplementingServiceMock.complement(_)
 		page.pageId == PAGE_ID_1
 		page.title == TITLE_1
 		page.mediaWikiSource == MEDIA_WIKI_SOURCE
@@ -151,7 +146,6 @@ class PageApiImplTest extends Specification {
 		1 * blikiConnectorMock.getPage(TITLE_1, MEDIA_WIKI_SOURCE) >> XML_REDIRECT_1
 		1 * wikitextApiMock.getPageTitlesFromWikitext(_) >> Lists.newArrayList(TITLE_2)
 		1 * blikiConnectorMock.getPage(TITLE_2, MEDIA_WIKI_SOURCE) >> XML_2
-		2 * parseComplementingServiceMock.complement(_)
 		page.pageId == PAGE_ID_2
 		page.title == TITLE_2
 		page.mediaWikiSource == MEDIA_WIKI_SOURCE
@@ -169,7 +163,6 @@ class PageApiImplTest extends Specification {
 		1 * blikiConnectorMock.getPage(TITLE_1, MEDIA_WIKI_SOURCE) >> XML_REDIRECT_1
 		1 * wikitextApiMock.getPageTitlesFromWikitext(_) >> Lists.newArrayList(TITLE_2)
 		1 * blikiConnectorMock.getPage(TITLE_2, MEDIA_WIKI_SOURCE) >> NOT_FOUND_XML
-		1 * parseComplementingServiceMock.complement(_)
 		page == null
 	}
 
@@ -180,7 +173,6 @@ class PageApiImplTest extends Specification {
 		then:
 		1 * blikiConnectorMock.getPage(TITLE_1, MEDIA_WIKI_SOURCE) >> XML_REDIRECT_1
 		1 * wikitextApiMock.getPageTitlesFromWikitext(_) >> Lists.newArrayList(TITLE_2)
-		3 * parseComplementingServiceMock.complement(_)
 		1 * blikiConnectorMock.getPage(TITLE_2, MEDIA_WIKI_SOURCE) >> XML_REDIRECT_2
 		1 * wikitextApiMock.getPageTitlesFromWikitext(_) >> Lists.newArrayList(TITLE_3)
 		1 * blikiConnectorMock.getPage(TITLE_3, MEDIA_WIKI_SOURCE) >> XML_REDIRECT_3
@@ -203,7 +195,6 @@ class PageApiImplTest extends Specification {
 
 		then:
 		1 * blikiConnectorMock.getPage(TITLE_1, MEDIA_WIKI_SOURCE) >> XML_REDIRECT_1
-		1 * parseComplementingServiceMock.complement(_)
 		1 * wikitextApiMock.getPageTitlesFromWikitext(_) >> Lists.newArrayList()
 		page.pageId == PAGE_ID_1
 		page.title == TITLE_1
@@ -216,7 +207,6 @@ class PageApiImplTest extends Specification {
 
 		then:
 		1 * blikiConnectorMock.getPage(TITLE_NOT_FOUND, MEDIA_WIKI_SOURCE) >> null
-		0 * parseComplementingServiceMock.complement(_)
 		page == null
 	}
 
@@ -226,7 +216,6 @@ class PageApiImplTest extends Specification {
 
 		then:
 		1 * blikiConnectorMock.getPage(TITLE_NOT_FOUND, MEDIA_WIKI_SOURCE) >> INVALID_XML
-		0 * parseComplementingServiceMock.complement(_)
 		thrown(StapiRuntimeException)
 	}
 
@@ -236,7 +225,6 @@ class PageApiImplTest extends Specification {
 
 		then:
 		1 * blikiConnectorMock.getPage(TITLE_1, MEDIA_WIKI_SOURCE) >> XML_1
-		2 * parseComplementingServiceMock.complement(_)
 		1 * blikiConnectorMock.getPage(NOT_FOUND_TITLE, MEDIA_WIKI_SOURCE) >> NOT_FOUND_XML
 		1 * blikiConnectorMock.getPage(TITLE_2, MEDIA_WIKI_SOURCE) >> XML_2
 		pageList.size() == 2

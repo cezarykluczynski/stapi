@@ -5,7 +5,6 @@ import com.cezarykluczynski.stapi.etl.mediawiki.configuration.MediaWikiMinimalIn
 import com.cezarykluczynski.stapi.etl.mediawiki.configuration.MediaWikiSourceProperties
 import com.cezarykluczynski.stapi.etl.mediawiki.configuration.MediaWikiSourcesProperties
 import com.cezarykluczynski.stapi.etl.mediawiki.dto.CategoryHeader
-import com.cezarykluczynski.stapi.etl.mediawiki.service.fandom.FandomWikisDetector
 import com.cezarykluczynski.stapi.util.constant.TemplateTitle
 import com.cezarykluczynski.stapi.util.exception.StapiRuntimeException
 import com.google.common.collect.Maps
@@ -42,8 +41,6 @@ class BlikiConnectorTest extends Specification {
 			'</div>"}}'
 	private BlikiUserDecoratorFactory blikiUserDecoratorFactoryMock
 
-	private FandomWikisDetector fandomWikisDetector
-
 	private MediaWikiMinimalIntervalProvider mediaWikiMinimalIntervalProviderMock
 
 	private MediaWikiSourcesProperties mediaWikiSourcesProperties
@@ -63,7 +60,6 @@ class BlikiConnectorTest extends Specification {
 
 	void setup() {
 		blikiUserDecoratorFactoryMock = Mock()
-		fandomWikisDetector = Mock()
 		mediaWikiMinimalIntervalProviderMock = Mock()
 		mediaWikiSourcesProperties = new MediaWikiSourcesProperties(
 				memoryAlphaEn: new MediaWikiSourceProperties(apiUrl: API_URL),
@@ -97,8 +93,8 @@ class BlikiConnectorTest extends Specification {
 
 		restTemplateMock = Mock()
 
-		blikiConnector = new BlikiConnector(blikiUserDecoratorFactoryMock, fandomWikisDetector, mediaWikiMinimalIntervalProviderMock,
-				mediaWikiSourcesProperties, restTemplateMock)
+		blikiConnector = new BlikiConnector(blikiUserDecoratorFactoryMock, mediaWikiMinimalIntervalProviderMock, mediaWikiSourcesProperties,
+				restTemplateMock)
 	}
 
 	void "reads page from Memory Alpha EN"() {
@@ -111,7 +107,6 @@ class BlikiConnectorTest extends Specification {
 		String xml = blikiConnector.getPage(TITLE, MEDIA_WIKI_SOURCE_MEMORY_ALPHA_EN)
 
 		then: 'page is returned'
-		1 * fandomWikisDetector.isFandomWiki(_) >> false
 		1 * mediaWikiMinimalIntervalProviderMock.memoryAlphaEnInterval >> INTERVAL
 		1 * blikiUserDecoratorFactoryMock.createFor(MEDIA_WIKI_SOURCE_MEMORY_ALPHA_EN) >> userDecorator
 		1 * userDecorator.connector >> connector
@@ -123,7 +118,6 @@ class BlikiConnectorTest extends Specification {
 		long endInMillis = System.currentTimeMillis()
 
 		then: 'another page is returned,  but call is postponed'
-		1 * fandomWikisDetector.isFandomWiki(_) >> false
 		1 * mediaWikiMinimalIntervalProviderMock.memoryAlphaEnInterval >> INTERVAL
 		1 * blikiUserDecoratorFactoryMock.createFor(MEDIA_WIKI_SOURCE_MEMORY_ALPHA_EN) >> userDecorator
 		1 * userDecorator.connector >> connector
@@ -171,7 +165,6 @@ class BlikiConnectorTest extends Specification {
 		String xml = blikiConnector.getPage(TITLE, MEDIA_WIKI_SOURCE_MEMORY_BETA_EN)
 
 		then: 'page is returned'
-		1 * fandomWikisDetector.isFandomWiki(_) >> false
 		1 * mediaWikiMinimalIntervalProviderMock.memoryBetaEnInterval >> INTERVAL
 		1 * blikiUserDecoratorFactoryMock.createFor(MEDIA_WIKI_SOURCE_MEMORY_BETA_EN) >> userDecorator
 		1 * userDecorator.connector >> connector
@@ -183,7 +176,6 @@ class BlikiConnectorTest extends Specification {
 		long endInMillis = System.currentTimeMillis()
 
 		then: 'another page is returned, but call is postponed'
-		1 * fandomWikisDetector.isFandomWiki(_) >> false
 		1 * mediaWikiMinimalIntervalProviderMock.memoryBetaEnInterval >> INTERVAL
 		1 * blikiUserDecoratorFactoryMock.createFor(MEDIA_WIKI_SOURCE_MEMORY_BETA_EN) >> userDecorator
 		1 * userDecorator.connector >> connector
@@ -213,7 +205,6 @@ class BlikiConnectorTest extends Specification {
 		long endInMillis = System.currentTimeMillis()
 
 		then: 'another xml is returned, but call is postponed'
-		1 * fandomWikisDetector.isFandomWiki(_) >> false
 		1 * mediaWikiMinimalIntervalProviderMock.memoryBetaEnInterval >> INTERVAL
 		1 * blikiUserDecoratorFactoryMock.createFor(MEDIA_WIKI_SOURCE_MEMORY_BETA_EN) >> userDecorator
 		1 * userDecorator.connector >> connector
@@ -222,14 +213,14 @@ class BlikiConnectorTest extends Specification {
 		xml2 == XML
 	}
 
-	void "do pass parsetree in props when url is not Fandom's"() {
+	void "requests parse tree with the page"() {
 		given:
 		closeableHttpClient = Mock()
 		httpClientBuilderMock = Mock()
 		httpClientBuilderMock.build() >> closeableHttpClient
 
-		blikiConnector = new BlikiConnector(blikiUserDecoratorFactoryMock, fandomWikisDetector, mediaWikiMinimalIntervalProviderMock,
-				mediaWikiSourcesProperties, restTemplateMock)
+		blikiConnector = new BlikiConnector(blikiUserDecoratorFactoryMock, mediaWikiMinimalIntervalProviderMock, mediaWikiSourcesProperties,
+				restTemplateMock)
 
 		Connector connector = new Connector(httpClientBuilderMock)
 		UserDecorator userDecorator = Mock()
@@ -237,27 +228,12 @@ class BlikiConnectorTest extends Specification {
 		when: 'page is requested'
 		blikiConnector.getPage(TITLE, MEDIA_WIKI_SOURCE_MEMORY_ALPHA_EN)
 
-		then: "page is returned, and URL is not Fandom's wiki"
-		1 * fandomWikisDetector.isFandomWiki(MEDIA_WIKI_SOURCE_MEMORY_ALPHA_EN) >> false
+		then: 'parse tree is requested'
 		1 * mediaWikiMinimalIntervalProviderMock.memoryAlphaEnInterval >> INTERVAL
 		1 * blikiUserDecoratorFactoryMock.createFor(MEDIA_WIKI_SOURCE_MEMORY_ALPHA_EN) >> userDecorator
 		1 * userDecorator.connector >> connector
 		1 * closeableHttpClient.execute(_ as HttpGet) >> { HttpGet httpGet ->
 			assert httpGet.URI.query.contains('parsetree')
-			closeableHttpResponse
-		}
-		2 * userDecorator.actionUrl >> ACTION_URL
-
-		when: 'page is requested'
-		blikiConnector.getPage(TITLE, MEDIA_WIKI_SOURCE_MEMORY_ALPHA_EN)
-
-		then: "page is returned, and URL is Fandom's wiki"
-		1 * fandomWikisDetector.isFandomWiki(MEDIA_WIKI_SOURCE_MEMORY_ALPHA_EN) >> true
-		1 * mediaWikiMinimalIntervalProviderMock.memoryAlphaEnInterval >> INTERVAL
-		1 * blikiUserDecoratorFactoryMock.createFor(MEDIA_WIKI_SOURCE_MEMORY_ALPHA_EN) >> userDecorator
-		1 * userDecorator.connector >> connector
-		1 * closeableHttpClient.execute(_ as HttpGet) >> { HttpGet httpGet ->
-			assert !httpGet.URI.query.contains('parsetree')
 			closeableHttpResponse
 		}
 		2 * userDecorator.actionUrl >> ACTION_URL

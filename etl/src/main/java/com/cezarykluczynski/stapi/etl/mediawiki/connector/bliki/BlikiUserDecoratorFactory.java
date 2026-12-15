@@ -15,7 +15,6 @@ public class BlikiUserDecoratorFactory {
 	public BlikiUserDecoratorFactory(MediaWikiSourcesProperties mediaWikiSourcesProperties) {
 		sourceToUrlMap.put(MediaWikiSource.MEMORY_ALPHA_EN, mediaWikiSourcesProperties.getMemoryAlphaEn().getApiUrl());
 		sourceToUrlMap.put(MediaWikiSource.MEMORY_BETA_EN, mediaWikiSourcesProperties.getMemoryBetaEn().getApiUrl());
-		sourceToUrlMap.put(MediaWikiSource.TECHNICAL_HELPER, mediaWikiSourcesProperties.getTechnicalHelper().getApiUrl());
 	}
 
 	// HttpClient used by Connector has a problem with hanging indefinitely, however it happens after a long time,
