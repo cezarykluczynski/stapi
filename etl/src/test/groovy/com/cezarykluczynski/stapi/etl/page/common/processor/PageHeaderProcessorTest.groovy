@@ -4,6 +4,8 @@ import com.cezarykluczynski.stapi.etl.mediawiki.api.PageApi
 import com.cezarykluczynski.stapi.etl.mediawiki.api.enums.MediaWikiSource
 import com.cezarykluczynski.stapi.etl.mediawiki.dto.Page
 import com.cezarykluczynski.stapi.etl.mediawiki.dto.PageHeader
+import com.cezarykluczynski.stapi.etl.mediawiki.statistics.PageFetchEvent
+import com.cezarykluczynski.stapi.etl.mediawiki.statistics.PageFetchStatistics
 import com.cezarykluczynski.stapi.util.exception.StapiRuntimeException
 import com.google.common.collect.Lists
 import info.bliki.api.PageInfo
@@ -21,11 +23,14 @@ class PageHeaderProcessorTest extends Specification {
 
 	private PageApi pageApiMock
 
+	private PageFetchStatistics pageFetchStatistics
+
 	private PageHeaderProcessor pageHeaderProcessor
 
 	void setup() {
 		pageApiMock = Mock()
-		pageHeaderProcessor = new PageHeaderProcessor(pageApiMock)
+		pageFetchStatistics = new PageFetchStatistics()
+		pageHeaderProcessor = new PageHeaderProcessor(pageApiMock, pageFetchStatistics)
 	}
 
 	void "when Page Api returns null, null is returned"() {
@@ -54,6 +59,7 @@ class PageHeaderProcessorTest extends Specification {
 		1 * pageApiMock.getPage(TITLE, MEDIA_WIKI_SOURCE) >> page
 		0 * _
 		pageOutput == page
+		pageFetchStatistics.get(PageFetchEvent.PRIMARY_PAGE_REQUESTED) == 1
 	}
 
 	void "gets page, and supplement page id from page header when redirect list is empty"() {

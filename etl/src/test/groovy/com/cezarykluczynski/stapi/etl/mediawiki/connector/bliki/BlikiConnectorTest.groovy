@@ -5,6 +5,8 @@ import com.cezarykluczynski.stapi.etl.mediawiki.configuration.MediaWikiMinimalIn
 import com.cezarykluczynski.stapi.etl.mediawiki.configuration.MediaWikiSourceProperties
 import com.cezarykluczynski.stapi.etl.mediawiki.configuration.MediaWikiSourcesProperties
 import com.cezarykluczynski.stapi.etl.mediawiki.dto.CategoryHeader
+import com.cezarykluczynski.stapi.etl.mediawiki.statistics.PageFetchEvent
+import com.cezarykluczynski.stapi.etl.mediawiki.statistics.PageFetchStatistics
 import com.cezarykluczynski.stapi.util.constant.TemplateTitle
 import com.cezarykluczynski.stapi.util.exception.StapiRuntimeException
 import com.google.common.collect.Maps
@@ -43,6 +45,8 @@ class BlikiConnectorTest extends Specification {
 
 	private MediaWikiMinimalIntervalProvider mediaWikiMinimalIntervalProviderMock
 
+	private PageFetchStatistics pageFetchStatistics
+
 	private MediaWikiSourcesProperties mediaWikiSourcesProperties
 
 	private static final MediaWikiSource MEDIA_WIKI_SOURCE_MEMORY_ALPHA_EN = MediaWikiSource.MEMORY_ALPHA_EN
@@ -61,6 +65,7 @@ class BlikiConnectorTest extends Specification {
 	void setup() {
 		blikiUserDecoratorFactoryMock = Mock()
 		mediaWikiMinimalIntervalProviderMock = Mock()
+		pageFetchStatistics = new PageFetchStatistics()
 		mediaWikiSourcesProperties = new MediaWikiSourcesProperties(
 				memoryAlphaEn: new MediaWikiSourceProperties(apiUrl: API_URL),
 				memoryBetaEn: new MediaWikiSourceProperties()
@@ -94,7 +99,7 @@ class BlikiConnectorTest extends Specification {
 		restTemplateMock = Mock()
 
 		blikiConnector = new BlikiConnector(blikiUserDecoratorFactoryMock, mediaWikiMinimalIntervalProviderMock, mediaWikiSourcesProperties,
-				restTemplateMock)
+				restTemplateMock, pageFetchStatistics)
 	}
 
 	void "reads page from Memory Alpha EN"() {
@@ -112,6 +117,9 @@ class BlikiConnectorTest extends Specification {
 		1 * userDecorator.connector >> connector
 		2 * userDecorator.actionUrl >> ACTION_URL
 		xml == XML
+		pageFetchStatistics.get(PageFetchEvent.PARSE_REQUEST) == 1
+		pageFetchStatistics.get(PageFetchEvent.WIKI_REQUEST) == 1
+		pageFetchStatistics.wikiMillis >= 0
 
 		when: 'another page is requested'
 		String xml2 = blikiConnector.getPage(TITLE, MEDIA_WIKI_SOURCE_MEMORY_ALPHA_EN)
@@ -220,7 +228,7 @@ class BlikiConnectorTest extends Specification {
 		httpClientBuilderMock.build() >> closeableHttpClient
 
 		blikiConnector = new BlikiConnector(blikiUserDecoratorFactoryMock, mediaWikiMinimalIntervalProviderMock, mediaWikiSourcesProperties,
-				restTemplateMock)
+				restTemplateMock, pageFetchStatistics)
 
 		Connector connector = new Connector(httpClientBuilderMock)
 		UserDecorator userDecorator = Mock()
@@ -255,6 +263,8 @@ class BlikiConnectorTest extends Specification {
 		1 * userDecorator.connector >> connector
 		2 * userDecorator.actionUrl >> ACTION_URL
 		xml == XML
+		pageFetchStatistics.get(PageFetchEvent.PAGE_INFO_REQUEST) == 1
+		pageFetchStatistics.get(PageFetchEvent.WIKI_REQUEST) == 1
 	}
 
 	void "gets categories from Memory Alpha EN"() {

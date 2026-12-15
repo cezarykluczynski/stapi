@@ -5,6 +5,8 @@ import com.cezarykluczynski.stapi.etl.mediawiki.configuration.IntervalCalculatio
 import com.cezarykluczynski.stapi.etl.mediawiki.configuration.MediaWikiMinimalIntervalProvider;
 import com.cezarykluczynski.stapi.etl.mediawiki.configuration.MediaWikiSourcesProperties;
 import com.cezarykluczynski.stapi.etl.mediawiki.dto.CategoryHeader;
+import com.cezarykluczynski.stapi.etl.mediawiki.statistics.PageFetchEvent;
+import com.cezarykluczynski.stapi.etl.mediawiki.statistics.PageFetchStatistics;
 import com.cezarykluczynski.stapi.etl.mediawiki.util.constant.ApiParams;
 import com.cezarykluczynski.stapi.util.exception.StapiRuntimeException;
 import com.google.common.collect.Lists;
@@ -63,13 +65,16 @@ public class BlikiConnector {
 
 	private final RestTemplate restTemplate;
 
+	private final PageFetchStatistics pageFetchStatistics;
+
 	@SuppressFBWarnings("EI_EXPOSE_REP2")
 	public BlikiConnector(BlikiUserDecoratorFactory blikiUserDecoratorFactory, MediaWikiMinimalIntervalProvider mediaWikiMinimalIntervalProvider,
-			MediaWikiSourcesProperties mediaWikiSourcesProperties, RestTemplate restTemplate) {
+			MediaWikiSourcesProperties mediaWikiSourcesProperties, RestTemplate restTemplate, PageFetchStatistics pageFetchStatistics) {
 		this.blikiUserDecoratorFactory = blikiUserDecoratorFactory;
 		this.mediaWikiMinimalIntervalProvider = mediaWikiMinimalIntervalProvider;
 		this.mediaWikiSourcesProperties = mediaWikiSourcesProperties;
 		this.restTemplate = restTemplate;
+		this.pageFetchStatistics = pageFetchStatistics;
 		configure();
 	}
 
@@ -89,6 +94,7 @@ public class BlikiConnector {
 	@Cacheable(cacheNames = "pagesCache", condition = "@pageCacheService.isCacheable(#title, #mediaWikiSource)",
 			key = "@pageCacheService.resolveKey(#title)", sync = true)
 	public String getPage(String title, MediaWikiSource mediaWikiSource) {
+		pageFetchStatistics.record(PageFetchEvent.PARSE_REQUEST);
 		Map<String, String> params = Maps.newHashMap();
 		params.put(ApiParams.KEY_ACTION, ApiParams.KEY_ACTION_VALUE_PARSE);
 		params.put(ApiParams.KEY_PAGE, title);
@@ -97,6 +103,7 @@ public class BlikiConnector {
 	}
 
 	public String getPageInfo(String title, MediaWikiSource mediaWikiSource) {
+		pageFetchStatistics.record(PageFetchEvent.PAGE_INFO_REQUEST);
 		Map<String, String> params = Maps.newHashMap();
 		params.put(ApiParams.KEY_ACTION, ApiParams.KEY_ACTION_VALUE_QUERY);
 		params.put(ApiParams.KEY_TITLES, title);
@@ -199,13 +206,21 @@ public class BlikiConnector {
 	}
 
 	private synchronized String doQueryMemoryAlpha(Supplier<String> supplier) {
-		return synchronizedDoQuery(MediaWikiSource.MEMORY_ALPHA_EN,
-				mediaWikiMinimalIntervalProvider.getMemoryAlphaEnInterval(), supplier);
+		return timedDoQuery(MediaWikiSource.MEMORY_ALPHA_EN, mediaWikiMinimalIntervalProvider.getMemoryAlphaEnInterval(), supplier);
 	}
 
 	private synchronized String doQueryMemoryBeta(Supplier<String> supplier) {
-		return synchronizedDoQuery(MediaWikiSource.MEMORY_BETA_EN,
-				mediaWikiMinimalIntervalProvider.getMemoryBetaEnInterval(), supplier);
+		return timedDoQuery(MediaWikiSource.MEMORY_BETA_EN, mediaWikiMinimalIntervalProvider.getMemoryBetaEnInterval(), supplier);
+	}
+
+	private String timedDoQuery(MediaWikiSource mediaWikiSource, Long interval, Supplier<String> supplier) {
+		long startTime = System.currentTimeMillis();
+		try {
+			return synchronizedDoQuery(mediaWikiSource, interval, supplier);
+		} finally {
+			pageFetchStatistics.record(PageFetchEvent.WIKI_REQUEST);
+			pageFetchStatistics.addWikiMillis(System.currentTimeMillis() - startTime);
+		}
 	}
 
 	@SuppressWarnings("NPathComplexity")

@@ -24,6 +24,13 @@ by hand.
   the application exits with 0 (all steps done), 2 (a step failed), 3 (a step failed validation) or 4
   (`etl.headless.max-steps` reached, steps remain). An exception at startup exits with 1. Completed steps are skipped, so starting again resumes at the first unfinished step. The HTTP
   API still starts, because validation reads the current names from it (`StepDiffProvider`).
+- Persistent page cache (`etl.persistent-page-cache.enabled`/`.directory`, `mediawiki/cache/persistent`, off by
+  default): keeps `action=parse` responses in a local directory between runs. On first use per wiki, every cached page is
+  checked with batched `prop=info` requests (50 titles each); a page whose `touched` time is after its fetch is dropped and
+  fetched again. Separate from the in-run caches (`pagesCache`, `PageCacheStorage`). Pages are read through
+  `PageBodyProvider`.
+- After each step `StepPageFetchStatisticsLogger` logs how pages were obtained: `getPage` calls (primary from the reader,
+  secondary from processors), redirects, parse requests, cache hits, all wiki requests, and time spent on them.
 
 ## Package layout
 

@@ -17,5 +17,6 @@ public class ApiParams {
 	public static final String KEY_CATEGORY_LIMIT_VALUE = "500";
 	public static final String KEY_LIST_VALUE_CATEGORYMEMBERS = "categorymembers";
 	public static final String KEY_PROP_VALUE = "categories|parsetree|wikitext|sections|text";
+	public static final String KEY_PROP_VALUE_INFO = "info";
 
 }

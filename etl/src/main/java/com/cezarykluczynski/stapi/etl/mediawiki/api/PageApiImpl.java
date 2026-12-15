@@ -3,12 +3,13 @@ package com.cezarykluczynski.stapi.etl.mediawiki.api;
 import com.cezarykluczynski.stapi.etl.mediawiki.api.dto.PageSection;
 import com.cezarykluczynski.stapi.etl.mediawiki.api.enums.MediaWikiSource;
 import com.cezarykluczynski.stapi.etl.mediawiki.cache.PageCacheStorage;
-import com.cezarykluczynski.stapi.etl.mediawiki.connector.bliki.BlikiConnector;
 import com.cezarykluczynski.stapi.etl.mediawiki.converter.PageHeaderConverter;
 import com.cezarykluczynski.stapi.etl.mediawiki.dto.Page;
 import com.cezarykluczynski.stapi.etl.mediawiki.dto.PageHeader;
 import com.cezarykluczynski.stapi.etl.mediawiki.parser.XMLParseParser;
 import com.cezarykluczynski.stapi.etl.mediawiki.parser.XMLQueryParser;
+import com.cezarykluczynski.stapi.etl.mediawiki.statistics.PageFetchEvent;
+import com.cezarykluczynski.stapi.etl.mediawiki.statistics.PageFetchStatistics;
 import com.cezarykluczynski.stapi.util.exception.StapiRuntimeException;
 import com.google.common.collect.Lists;
 import info.bliki.api.PageInfo;
@@ -33,7 +34,7 @@ public class PageApiImpl implements PageApi {
 
 	private static final Pattern SECTION_HEADER = Pattern.compile("(={1,6})(?!=.+?)(={1,6})");
 
-	private final BlikiConnector blikiConnector;
+	private final PageBodyProvider pageBodyProvider;
 
 	private final WikitextApi wikitextApi;
 
@@ -41,10 +42,13 @@ public class PageApiImpl implements PageApi {
 
 	private final PageCacheStorage pageCacheStorage;
 
+	private final PageFetchStatistics pageFetchStatistics;
+
 	private final List<Pair<String, String>> loggedRedirects = Lists.newArrayList();
 
 	@Override
 	public Page getPage(String title, MediaWikiSource mediaWikiSource) {
+		pageFetchStatistics.record(PageFetchEvent.PAGE_REQUESTED);
 		return getPageRedirectAware(title, 0, mediaWikiSource);
 	}
 
@@ -77,7 +81,7 @@ public class PageApiImpl implements PageApi {
 
 	@Override
 	public PageInfo getPageInfo(String title, MediaWikiSource mediaWikiSource) {
-		String pageBody = blikiConnector.getPageInfo(title, mediaWikiSource);
+		String pageBody = pageBodyProvider.getPageInfo(title, mediaWikiSource);
 		return parsePageInfo(pageBody);
 	}
 
@@ -89,7 +93,7 @@ public class PageApiImpl implements PageApi {
 			}
 		}
 
-		String pageBody = blikiConnector.getPage(title, mediaWikiSource);
+		String pageBody = pageBodyProvider.getPage(title, mediaWikiSource);
 
 		Page page = fromPageBody(pageBody, title, mediaWikiSource);
 		supplementSectionsWikitext(page);
@@ -131,6 +135,7 @@ public class PageApiImpl implements PageApi {
 				// log.debug("Following redirect from {} to {}", title, redirectTarget);
 				loggedRedirects.add(pair);
 			}
+			pageFetchStatistics.record(PageFetchEvent.REDIRECT_FOLLOWED);
 			Page redirectPage = getPageRedirectAware(redirectTarget, redirectCount + 1, mediaWikiSource);
 
 			if (redirectPage == null) {
