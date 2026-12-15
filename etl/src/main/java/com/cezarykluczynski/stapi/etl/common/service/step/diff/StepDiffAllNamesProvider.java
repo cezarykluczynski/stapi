@@ -75,6 +75,10 @@ public class StepDiffAllNamesProvider {
 			ReflectionUtil.setFieldValue(criteria, PAGE_NUMBER, pageNumber);
 		}
 
+		if (results.isEmpty()) {
+			return List.of();
+		}
+
 		Field[] restEntityFields = ReflectionUtil.getDeclaredAccessibleFields(results.get(0).getClass());
 		Map<String, Field> restEntityFieldsMap = Arrays.stream(restEntityFields).collect(Collectors.toMap(Field::getName, Function.identity()));
 		AtomicReference<Field> nameField = new AtomicReference<>();

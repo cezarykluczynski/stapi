@@ -36,6 +36,12 @@ allprojects {
 	apply plugin: 'codenarc'
 	apply plugin: 'com.github.spotbugs'
 
+	tasks.withType(JavaCompile).configureEach {
+		// since Spring 6.1, parameter names in SpEL (e.g. #title in @Cacheable conditions) and similar are only known when
+		// compiled with -parameters; the Spring Boot plugin adds it only to the server module
+		options.compilerArgs.add('-parameters')
+	}
+
 	java {
 		toolchain {
 			languageVersion = JavaLanguageVersion.of(25)

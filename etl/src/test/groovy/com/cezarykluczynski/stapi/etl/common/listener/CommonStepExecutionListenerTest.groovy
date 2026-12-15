@@ -66,6 +66,22 @@ class CommonStepExecutionListenerTest extends Specification {
 		0 * _
 	}
 
+	void "keeps calling the other step loggers when one fails"() {
+		when: 'after step callback is called'
+		commonStepExecutionListener.afterStep(stepExecutionMock)
+
+		then: 'first logger fails'
+		1 * stepLogger1.stepEnded(stepExecutionMock) >> { throw new IllegalStateException('logger failed') }
+		1 * stepExecutionMock.stepName >> 'CREATE_COMPANIES'
+
+		then: 'second logger is still interacted with'
+		1 * stepLogger2.stepEnded(stepExecutionMock)
+
+		then: 'no other interactions are expected'
+		0 * _
+		notThrown(Exception)
+	}
+
 	void "logs after chunk"() {
 		when: 'after chunk callback is called'
 		commonStepExecutionListener.afterChunk(chunkContextMock)
