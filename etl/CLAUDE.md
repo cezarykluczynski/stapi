@@ -12,10 +12,10 @@ by hand.
 
 - One job, `CREATE` (`JobName.JOB_CREATE`), consisting of ordered steps (`StepName`, `StepNames.JOB_STEPS`). Order,
   enablement and commit interval per step come from `step.<name>.*` in `server/src/main/resources/application.properties`.
-- Steps run **one job execution per step**: after a step completes, `NextJobRunner` launches the next one only if
-  `PreviousStepSuccessValidator` accepts it. The validator compares entity names produced by the step against the
-  previous version of STAPI (`StepDiffProvider`, default https://stapi.co/) using thresholds from
-  `StepSuccessParametersProvider` (default: nothing removed, at most 1% added).
+- Steps run **one job execution per step**, each in its own job instance (`UniqueRunIdIncrementer`): after a step
+  completes, `NextJobRunner` launches the next one only if `PreviousStepSuccessValidator` accepts it. The validator
+  compares entity names produced by the step against the previous version of STAPI (`StepDiffProvider`, default
+  https://stapi.co/) using thresholds from `StepSuccessParametersProvider` (default: nothing removed, at most 1% added).
 - A full run takes ~5 days, mostly because the wikis are rate-limited (`source.mediawiki.*.minimalInterval`).
   **Never start the ETL from an agent session.**
 - Optional `pg_dump` after each step: `common/backup` (`etl.backup-after-step.*`).

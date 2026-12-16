@@ -10,7 +10,6 @@ import org.springframework.batch.core.Entity;
 import org.springframework.batch.core.job.Job;
 import org.springframework.batch.core.job.JobExecution;
 import org.springframework.batch.core.job.parameters.JobParameters;
-import org.springframework.batch.core.job.parameters.JobParametersBuilder;
 import org.springframework.batch.core.launch.JobOperator;
 import org.springframework.batch.core.step.StepExecution;
 import org.springframework.boot.ApplicationArguments;
@@ -20,7 +19,6 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 
 import java.util.Comparator;
-import java.util.UUID;
 
 /**
  * Runs the remaining ETL steps one after another in the calling thread, and stops at the first step that fails or
@@ -37,8 +35,6 @@ public class HeadlessEtlRunner implements ApplicationRunner, ExitCodeGenerator {
 	public static final int EXIT_CODE_STEP_FAILED = 2;
 	public static final int EXIT_CODE_VALIDATION_FAILED = 3;
 	public static final int EXIT_CODE_STEPS_REMAINING = 4;
-
-	private static final String RUN_ID = "run.id";
 
 	private final JobBuilder jobBuilder;
 	private final JobOperator jobOperator;
@@ -67,7 +63,8 @@ public class HeadlessEtlRunner implements ApplicationRunner, ExitCodeGenerator {
 				log.info("ETL paused after {} step(s), as set by etl.headless.max-steps; steps remain.", stepsRun);
 				return EXIT_CODE_STEPS_REMAINING;
 			}
-			JobExecution jobExecution = jobOperator.start(job, newJobParameters());
+			// the job's incrementer gives every step its own job instance
+			JobExecution jobExecution = jobOperator.start(job, new JobParameters());
 			StepExecution stepExecution = jobExecution.getStepExecutions().stream()
 					.max(Comparator.comparing(Entity::getId))
 					.orElse(null);
@@ -87,13 +84,6 @@ public class HeadlessEtlRunner implements ApplicationRunner, ExitCodeGenerator {
 		}
 		log.info("ETL completed, no steps left to run.");
 		return EXIT_CODE_COMPLETED;
-	}
-
-	private static JobParameters newJobParameters() {
-		// every step runs in its own job instance; a unique parameter keeps Spring Batch from treating it as a restart
-		return new JobParametersBuilder()
-				.addString(RUN_ID, UUID.randomUUID().toString())
-				.toJobParameters();
 	}
 
 }

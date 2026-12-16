@@ -3,8 +3,6 @@ package com.cezarykluczynski.stapi.etl.configuration.job.service;
 import com.google.common.collect.Lists;
 import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import org.springframework.batch.core.job.JobExecution;
-import org.springframework.batch.core.job.JobInstance;
-import org.springframework.batch.core.job.parameters.JobParameters;
 import org.springframework.batch.core.repository.dao.ExecutionContextDao;
 import org.springframework.batch.core.repository.dao.JobExecutionDao;
 import org.springframework.batch.core.repository.dao.JobInstanceDao;
@@ -37,13 +35,11 @@ public class AllStepExecutionsProvider {
 	public List<StepExecution> provide(String jobName) {
 		List<StepExecution> stepExecutionList = Lists.newArrayList();
 
-		JobInstance jobInstance = jobInstanceDao.getJobInstance(jobName, new JobParameters());
-
-		if (jobInstance == null) {
-			return stepExecutionList;
-		}
-
-		List<JobExecution> jobExecutionList = jobExecutionDao.findJobExecutions(jobInstance);
+		// every launch has its own job instance (see UniqueRunIdIncrementer); databases from before Spring Batch 6 have one
+		// instance without parameters that holds every step
+		List<JobExecution> jobExecutionList = jobInstanceDao.getJobInstances(jobName).stream()
+				.flatMap(jobInstance -> jobExecutionDao.findJobExecutions(jobInstance).stream())
+				.toList();
 
 		jobExecutionList.forEach(jobExecution -> {
 			jobExecution.setExecutionContext(executionContextDao.getExecutionContext(jobExecution));

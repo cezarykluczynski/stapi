@@ -7,7 +7,8 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.batch.core.ExitStatus;
 import org.springframework.batch.core.job.Job;
 import org.springframework.batch.core.job.JobExecution;
-import org.springframework.batch.core.launch.JobLauncher;
+import org.springframework.batch.core.job.parameters.JobParameters;
+import org.springframework.batch.core.launch.JobOperator;
 import org.springframework.batch.core.step.StepExecution;
 import org.springframework.stereotype.Service;
 
@@ -17,7 +18,7 @@ import org.springframework.stereotype.Service;
 public class NextJobRunner {
 
 	private final JobBuilder jobBuilder;
-	private final JobLauncher jobLauncher;
+	private final JobOperator jobOperator;
 	private final PreviousStepSuccessValidator previousStepSuccessValidator;
 
 	@SneakyThrows
@@ -45,7 +46,8 @@ public class NextJobRunner {
 			return;
 		}
 		log.info("Launching new job with next step, because previous step {} was successful.", previousStepName);
-		jobLauncher.run(job, previousJobExecution.getJobParameters());
+		// the job's incrementer provides the parameters of the new job instance
+		jobOperator.start(job, new JobParameters());
 	}
 
 }

@@ -6,7 +6,8 @@ import org.springframework.batch.core.job.Job
 import org.springframework.batch.core.job.JobExecution
 import org.springframework.batch.core.job.JobInstance
 import org.springframework.batch.core.job.parameters.JobParameters
-import org.springframework.batch.core.launch.JobLauncher
+import org.springframework.batch.core.job.parameters.JobParametersBuilder
+import org.springframework.batch.core.launch.JobOperator
 import org.springframework.batch.core.step.StepExecution
 import spock.lang.Specification
 
@@ -15,15 +16,15 @@ class NextJobRunnerTest extends Specification {
 	static final String STEP_NAME = 'STEP_NAME'
 
 	private JobBuilder jobBuilderMock
-	private JobLauncher jobLauncherMock
+	private JobOperator jobOperatorMock
 	private PreviousStepSuccessValidator previousStepSuccessValidatorMock
 	private NextJobRunner nextJobRunner
 
 	void setup() {
 		jobBuilderMock = Mock()
-		jobLauncherMock = Mock()
+		jobOperatorMock = Mock()
 		previousStepSuccessValidatorMock = Mock()
-		nextJobRunner = new NextJobRunner(jobBuilderMock, jobLauncherMock, previousStepSuccessValidatorMock)
+		nextJobRunner = new NextJobRunner(jobBuilderMock, jobOperatorMock, previousStepSuccessValidatorMock)
 	}
 
 	void "does not schedule next job when previous step was not completed"() {
@@ -86,7 +87,7 @@ class NextJobRunnerTest extends Specification {
 
 	void "schedules next job when previous step was successful, and next job is available"() {
 		given:
-		JobParameters jobParameters = new JobParameters()
+		JobParameters jobParameters = new JobParametersBuilder().addString('run.id', 'previous').toJobParameters()
 		JobExecution jobExecution = new JobExecution(1L, null, jobParameters)
 		StepExecution stepExecution = new StepExecution(STEP_NAME, jobExecution)
 		stepExecution.setExitStatus(ExitStatus.COMPLETED)
@@ -99,7 +100,7 @@ class NextJobRunnerTest extends Specification {
 		then:
 		1 * previousStepSuccessValidatorMock.wasSuccessful(stepExecution) >> true
 		1 * jobBuilderMock.buildNext() >> job
-		1 * jobLauncherMock.run(job, jobParameters)
+		1 * jobOperatorMock.start(job, new JobParameters())
 		0 * _
 	}
 

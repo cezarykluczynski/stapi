@@ -68,7 +68,7 @@ public class JobBuilder {
 
 		increment.incrementAndGet();
 
-		return new SimpleJobBuilder(jobBuilderFactory.get(JobName.JOB_CREATE))
+		return new SimpleJobBuilder(jobBuilderFactory.get(JobName.JOB_CREATE).incrementer(new UniqueRunIdIncrementer()))
 				.split(applicationContext.getBean(SimpleAsyncTaskExecutor.class))
 				.add(flowBuilder.build())
 				.end()

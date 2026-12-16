@@ -234,6 +234,7 @@ class JobBuilderTest extends Specification {
 		then: 'job is being returned'
 		job.name == JobName.JOB_CREATE
 		job.jobRepository == jobRepository
+		job.jobParametersIncrementer instanceof UniqueRunIdIncrementer
 		((SplitState) ((SimpleFlow) job.flow).startState).flows.size() == 1
 		((SplitState) ((SimpleFlow) job.flow).startState).flows[0].name == 'create1'
 	}

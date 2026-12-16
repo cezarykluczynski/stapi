@@ -16,7 +16,6 @@ class HeadlessEtlRunnerTest extends Specification {
 
 	static final String STEP_NAME_1 = 'STEP_NAME_1'
 	static final String STEP_NAME_2 = 'STEP_NAME_2'
-	static final String RUN_ID = 'run.id'
 
 	JobBuilder jobBuilderMock
 	JobOperator jobOperatorMock
@@ -85,8 +84,7 @@ class HeadlessEtlRunnerTest extends Specification {
 		1 * jobBuilderMock.buildNext() >> null
 		0 * _
 		headlessEtlRunner.exitCode == HeadlessEtlRunner.EXIT_CODE_COMPLETED
-		jobParametersList.size() == 2
-		jobParametersList[0].getString(RUN_ID) != jobParametersList[1].getString(RUN_ID)
+		jobParametersList == [new JobParameters(), new JobParameters()]
 	}
 
 	void "exits with 0 when there is nothing to run"() {

@@ -4,7 +4,6 @@ import com.cezarykluczynski.stapi.etl.util.constant.JobName
 import com.google.common.collect.Lists
 import org.springframework.batch.core.job.JobExecution
 import org.springframework.batch.core.job.JobInstance
-import org.springframework.batch.core.job.parameters.JobParameters
 import org.springframework.batch.core.repository.dao.ExecutionContextDao
 import org.springframework.batch.core.repository.dao.JobExecutionDao
 import org.springframework.batch.core.repository.dao.JobInstanceDao
@@ -39,7 +38,7 @@ class AllStepExecutionsProviderTest extends Specification {
 		List<StepExecution> stepExecutionList = allStepExecutionsProvider.provide(JobName.JOB_CREATE)
 
 		then:
-		1 * jobInstanceDaoMock.getJobInstance(JobName.JOB_CREATE, _ as JobParameters) >> null
+		1 * jobInstanceDaoMock.getJobInstances(JobName.JOB_CREATE) >> []
 		0 * _
 		stepExecutionList.empty
 	}
@@ -52,13 +51,13 @@ class AllStepExecutionsProviderTest extends Specification {
 		List<StepExecution> stepExecutionList = allStepExecutionsProvider.provide(JobName.JOB_CREATE)
 
 		then:
-		1 * jobInstanceDaoMock.getJobInstance(JobName.JOB_CREATE, _ as JobParameters) >> jobInstance
+		1 * jobInstanceDaoMock.getJobInstances(JobName.JOB_CREATE) >> [jobInstance]
 		1 * jobExecutionDaoMock.findJobExecutions(jobInstance) >> Lists.newArrayList()
 		0 * _
 		stepExecutionList.empty
 	}
 
-	void "returns step executions from all job executions"() {
+	void "returns step executions from all job executions of all job instances"() {
 		given:
 		JobExecution jobExecution1 = Mock()
 		JobExecution jobExecution2 = Mock()
@@ -68,14 +67,16 @@ class AllStepExecutionsProviderTest extends Specification {
 		StepExecution job1stepExecution2 = Mock()
 		StepExecution job2stepExecution1 = Mock()
 		StepExecution job2stepExecution2 = Mock()
-		JobInstance jobInstance = Mock()
+		JobInstance jobInstance1 = Mock()
+		JobInstance jobInstance2 = Mock()
 
 		when:
 		List<StepExecution> stepExecutionList = allStepExecutionsProvider.provide(JobName.JOB_CREATE)
 
 		then:
-		1 * jobInstanceDaoMock.getJobInstance(JobName.JOB_CREATE, _ as JobParameters) >> jobInstance
-		1 * jobExecutionDaoMock.findJobExecutions(jobInstance) >> Lists.newArrayList(jobExecution1, jobExecution2)
+		1 * jobInstanceDaoMock.getJobInstances(JobName.JOB_CREATE) >> [jobInstance1, jobInstance2]
+		1 * jobExecutionDaoMock.findJobExecutions(jobInstance1) >> Lists.newArrayList(jobExecution1)
+		1 * jobExecutionDaoMock.findJobExecutions(jobInstance2) >> Lists.newArrayList(jobExecution2)
 		1 * executionContextDaoMock.getExecutionContext(jobExecution1) >> executionContext1
 		1 * jobExecution1.setExecutionContext(executionContext1)
 		1 * stepExecutionDaoMock.getStepExecutions(jobExecution1) >> Lists.newArrayList(job1stepExecution1, job1stepExecution2)
