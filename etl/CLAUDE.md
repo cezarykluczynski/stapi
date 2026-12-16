@@ -22,11 +22,14 @@ by hand.
   **Never start the ETL from an agent session**, except single headless steps in the maintainer's local agent test
   environment (see the root `CLAUDE.md`).
 - Optional `pg_dump` after each step: `common/backup` (`etl.backup-after-step.*`); connection details come from
-  `spring.datasource.*`, the password is passed in `PGPASSWORD`.
+  `spring.datasource.*`, the password is passed in `PGPASSWORD`. With `etl.checkpoint.s3.enabled` (`common/checkpoint`)
+  each dump is uploaded to S3 as `<prefix>/<run-id>/step_NN_<STEP_NAME>.sql`, credentials from the profile in
+  `STAPI_AWS_PROFILE` (local runs) or the AWS default chain (the task role on Fargate); without a `targetDirectory`, dumps go to the temporary directory and are deleted after the upload.
 - Headless mode (`etl.headless.enabled=true`, `configuration/job/headless`): instead of chaining jobs asynchronously
   inside a long-running server, `HeadlessEtlRunner` runs the remaining steps one by one (run, back up, validate), then
-  the application exits with 0 (all steps done), 2 (a step failed), 3 (a step failed validation) or 4
-  (`etl.headless.max-steps` reached, steps remain). An exception at startup exits with 1. Completed steps are skipped, so starting again resumes at the first unfinished step. The HTTP
+  the application exits with 0 (all steps done), 2 (a step failed), 3 (a step failed validation), 4
+  (`etl.headless.max-steps` reached, steps remain) or 5 (backup or upload failed, with
+  `etl.backup-after-step.fail-on-error`). An exception at startup exits with 1. Completed steps are skipped, so starting again resumes at the first unfinished step. The HTTP
   API still starts, because validation reads the current names from it (`StepDiffProvider`).
 - Persistent page cache (`etl.persistent-page-cache.enabled`/`.directory`, `mediawiki/cache/persistent`, off by
   default): keeps `action=parse` responses in a local directory between runs. On first use per wiki, every cached page is

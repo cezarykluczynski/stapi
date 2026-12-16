@@ -29,7 +29,7 @@ class PostgresCommandProvider {
 				"--host", connection.host(), "--port", String.valueOf(connection.port()));
 		addIfNotBlank(arguments, "--username", connection.username());
 		addIfNotBlank(arguments, "--role", backupAfterStepProperties.getRole());
-		arguments.addAll(List.of("--no-password", "--verbose", "--format=t", "--blobs", "--section=pre-data", "--section=data",
+		arguments.addAll(List.of("--no-password", "--verbose", "--format=p", "--blobs", "--section=pre-data", "--section=data",
 				"--section=post-data", "--encoding", "UTF8", "--schema", connection.schema(), connection.database()));
 		return arguments;
 	}

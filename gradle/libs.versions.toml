@@ -26,6 +26,7 @@ jacoco = "0.8.16"
 gson = "2.15.0"
 lombok = "1.18.48"
 javaxServletApi = "4.0.1"
+awsSdk = "2.61.1"
 
 [libraries]
 # Build script classpath
@@ -77,6 +78,12 @@ spring-boot-starter-webservices = { module = "org.springframework.boot:spring-bo
 spring-boot-validation = { module = "org.springframework.boot:spring-boot-validation", version.ref = "springBoot" }
 spring-data-commons = { module = "org.springframework.data:spring-data-commons", version.ref = "springData" }
 spring-data-jpa = { module = "org.springframework.data:spring-data-jpa", version.ref = "springData" }
+
+# AWS SDK (ETL checkpoints in S3)
+aws-sdk-s3 = { module = "software.amazon.awssdk:s3", version.ref = "awsSdk" }
+aws-sdk-url-connection-client = { module = "software.amazon.awssdk:url-connection-client", version.ref = "awsSdk" }
+aws-sdk-sso = { module = "software.amazon.awssdk:sso", version.ref = "awsSdk" }
+aws-sdk-ssooidc = { module = "software.amazon.awssdk:ssooidc", version.ref = "awsSdk" }
 
 # Persistence
 hibernate-core = { module = "org.hibernate.orm:hibernate-core", version.ref = "hibernate" }

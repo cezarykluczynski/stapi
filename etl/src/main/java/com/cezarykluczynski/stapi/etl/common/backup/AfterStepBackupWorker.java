@@ -7,6 +7,9 @@ public interface AfterStepBackupWorker {
 
 	boolean supports(String driveClassName);
 
-	void backupStep(StepExecution stepExecution, StepProperties stepProperties);
+	/**
+	 * @return whether the backup was made (and uploaded, when checkpoints in S3 are enabled)
+	 */
+	boolean backupStep(StepExecution stepExecution, StepProperties stepProperties);
 
 }

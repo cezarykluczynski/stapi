@@ -1,5 +1,6 @@
 package com.cezarykluczynski.stapi.etl.common.backup;
 
+import com.cezarykluczynski.stapi.etl.common.checkpoint.CheckpointS3Properties;
 import com.cezarykluczynski.stapi.etl.configuration.job.properties.StepProperties;
 import lombok.RequiredArgsConstructor;
 import lombok.SneakyThrows;
@@ -10,6 +11,8 @@ import org.springframework.stereotype.Service;
 
 import java.io.File;
 import java.io.FileNotFoundException;
+import java.io.IOException;
+import java.nio.file.Files;
 import java.time.Instant;
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
@@ -22,16 +25,39 @@ import java.util.Optional;
 @RequiredArgsConstructor
 class BackupFileUtils {
 
-	private static final String STEP_FILE_NAME_TEMPLATE = "step_%s_stapi.backup";
-	private static final String STEP_OLDER_VERSION_FILE_NAME_TEMPLATE = "step_%s_stapi_%s.backup";
+	private static final String STEP_FILE_NAME_TEMPLATE = "step_%s_stapi.sql";
+	private static final String STEP_OLDER_VERSION_FILE_NAME_TEMPLATE = "step_%s_stapi_%s.sql";
 	private static final DateTimeFormatter STEP_OLDER_VERSION_DATE_TIME_FORMATTER = DateTimeFormatter.ofPattern("uuuu_MM_dd_HH_mm");
 	private static final String PAD_CHAR = "0";
 	private static final int PAD_LENGTH = 2;
+	private static final String JAVA_IO_TMPDIR = "java.io.tmpdir";
 
 	private final BackupAfterStepProperties backupAfterStepProperties;
+	private final CheckpointS3Properties checkpointS3Properties;
+
+	/**
+	 * Backup files are kept only in a configured target directory. When checkpoints go to S3 and no target directory is set,
+	 * they are written to the temporary directory and deleted after the upload.
+	 */
+	boolean keepsBackupFiles() {
+		return StringUtils.isNotBlank(backupAfterStepProperties.getTargetDirectory());
+	}
+
+	void delete(File backupFile) {
+		try {
+			Files.deleteIfExists(backupFile.toPath());
+		} catch (IOException e) {
+			log.warn("Could not delete uploaded backup file {}.", backupFile, e);
+		}
+	}
 
 	boolean validateSourceDirectoryExistence() {
-		final String targetDirectory = backupAfterStepProperties.getTargetDirectory();
+		final String targetDirectory = getTargetDirectory();
+		if (StringUtils.isBlank(targetDirectory)) {
+			// checked explicitly, because since Java 24 an empty path is the working directory
+			log.error("No target directory set in etl.backup-after-step.targetDirectory. Skipping PostgreSQL step backup.");
+			return false;
+		}
 		File directory = new File(targetDirectory);
 		if (!directory.exists()) {
 			log.error("Target directory {} should exists. Skipping PostgreSQL step backup.", targetDirectory);
@@ -46,7 +72,7 @@ class BackupFileUtils {
 	}
 
 	Optional<File> createBackupFile(StepExecution stepExecution, StepProperties stepProperties) {
-		final String targetDirectory = backupAfterStepProperties.getTargetDirectory();
+		final String targetDirectory = getTargetDirectory();
 		File directory = new File(targetDirectory);
 		String stepName = stepExecution.getStepName();
 		String backupStepFileName = getFileName(stepProperties);
@@ -66,7 +92,7 @@ class BackupFileUtils {
 
 	@SneakyThrows
 	File createTempFile(String fileName) {
-		File directory = new File(System.getProperty("java.io.tmpdir"));
+		File directory = new File(System.getProperty(JAVA_IO_TMPDIR));
 		File file = new File(directory, fileName);
 		if (!file.exists()) {
 			if (!file.createNewFile()) {
@@ -81,6 +107,14 @@ class BackupFileUtils {
 		processBuilder.redirectOutput(ProcessBuilder.Redirect.to(output));
 		processBuilder.redirectError(ProcessBuilder.Redirect.to(error));
 		return processBuilder;
+	}
+
+	private String getTargetDirectory() {
+		String targetDirectory = backupAfterStepProperties.getTargetDirectory();
+		if (StringUtils.isBlank(targetDirectory) && checkpointS3Properties.isEnabled()) {
+			return System.getProperty(JAVA_IO_TMPDIR);
+		}
+		return StringUtils.defaultString(targetDirectory);
 	}
 
 	private String getFileName(StepProperties stepProperties) {

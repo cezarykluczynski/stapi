@@ -22,8 +22,18 @@ dependencies {
 	}
 	implementation libs.jsoup
 	implementation libs.hklib
+	implementation libs.aws.sdk.s3
+	implementation libs.aws.sdk.url.connection.client
+	// lets the default credential chain read AWS SSO profiles (local runs with AWS_PROFILE)
+	runtimeOnly libs.aws.sdk.sso, libs.aws.sdk.ssooidc
 
 	testImplementation rootProject.project(':util').sourceSets.test.output
+}
+
+configurations.configureEach {
+	// AWS SDK: HTTP goes through url-connection-client, the Netty and Apache clients are not needed
+	exclude group: 'software.amazon.awssdk', module: 'netty-nio-client'
+	exclude group: 'software.amazon.awssdk', module: 'apache-client'
 }
 
 jar {

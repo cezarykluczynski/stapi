@@ -48,7 +48,7 @@ class PostgresCommandProviderTest extends Specification {
 		1 * backupAfterStepPropertiesMock.role >> ROLE
 		0 * _
 		command.arguments() == [PG_DUMP_PATH, '--file', ABSOLUTE_PATH, '--host', 'db.internal', '--port', '5435', '--username', USERNAME,
-				'--role', ROLE, '--no-password', '--verbose', '--format=t', '--blobs', '--section=pre-data', '--section=data',
+				'--role', ROLE, '--no-password', '--verbose', '--format=p', '--blobs', '--section=pre-data', '--section=data',
 				'--section=post-data', '--encoding', 'UTF8', '--schema', 'stapi_schema', 'stapi_db']
 		command.environment() == [PGPASSWORD: PASSWORD]
 		!command.toString().contains(PASSWORD)

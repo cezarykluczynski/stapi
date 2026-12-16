@@ -32,20 +32,21 @@ class BackupAfterStepExecutorTest extends Specification {
 
 	void "when backup after step is disabled, nothing happens"() {
 		when:
-		backupAfterStepExecutor.execute(null)
+		boolean result = backupAfterStepExecutor.execute(null)
 
 		then:
 		1 * backupAfterStepPropertiesMock.enabled >> false
 		0 * _
+		result
 	}
 
-	void "when backup after step is enabled, it is delegated"() {
+	void "when backup after step is enabled, it is delegated, and its result is returned"() {
 		given:
 		StepExecution stepExecution = new StepExecution(STEP_NAME, null)
 		StepProperties stepProperties = new StepProperties()
 
 		when:
-		backupAfterStepExecutor.execute(stepExecution)
+		boolean result = backupAfterStepExecutor.execute(stepExecution)
 
 		then:
 		1 * backupAfterStepPropertiesMock.enabled >> true
@@ -58,8 +59,31 @@ class BackupAfterStepExecutorTest extends Specification {
 
 		then:
 		1 * afterStepBackupWorkerToUseMock.supports(DRIVER_CLASS_NAME) >> true
-		1 * afterStepBackupWorkerToUseMock.backupStep(stepExecution, stepProperties)
+		1 * afterStepBackupWorkerToUseMock.backupStep(stepExecution, stepProperties) >> backupResult
 		0 * _
+		result == backupResult
+
+		where:
+		backupResult << [true, false]
+	}
+
+	void "when no backup worker supports the driver, false is returned"() {
+		given:
+		StepExecution stepExecution = new StepExecution(STEP_NAME, null)
+		StepProperties stepProperties = new StepProperties()
+
+		when:
+		boolean result = backupAfterStepExecutor.execute(stepExecution)
+
+		then:
+		1 * backupAfterStepPropertiesMock.enabled >> true
+		1 * backupAfterStepConsistencyGuaranteeMock.ensureState()
+		1 * stepToStepPropertiesProviderMock.provide() >> Map.of(STEP_NAME, stepProperties)
+		1 * hikariDataSourceMock.driverClassName >> DRIVER_CLASS_NAME
+		1 * afterStepBackupWorkerToIgnoreMock.supports(DRIVER_CLASS_NAME) >> false
+		1 * afterStepBackupWorkerToUseMock.supports(DRIVER_CLASS_NAME) >> false
+		0 * _
+		!result
 	}
 
 }

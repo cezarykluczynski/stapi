@@ -18,4 +18,10 @@ public class BackupAfterStepProperties {
 	 */
 	private String role;
 
+	/**
+	 * In headless mode, stops the ETL (exit code 5) when the backup or its upload fails; a run without checkpoints
+	 * cannot be resumed.
+	 */
+	private boolean failOnError;
+
 }
