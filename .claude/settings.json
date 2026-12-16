@@ -17,6 +17,7 @@
       "Bash(./gradlew :*:dependencies*)",
       "Bash(./gradlew dependencyUpdates*)",
       "Bash(./gradlew -q -m *)",
+      "Bash(./gradlew :server:bootRun --args='--spring.profiles.active=default,agent'*)",
       "Bash(npm run lint*)",
       "Bash(npm run test-once*)",
       "Bash(npm outdated*)"
@@ -25,7 +26,6 @@
       "Bash(./gradlew *publish*)",
       "Bash(./gradlew *Publish*)",
       "Bash(./gradlew *dockerize*)",
-      "Bash(./gradlew *bootRun*)",
       "Bash(docker push*)",
       "Read(./server/src/main/resources/application-stapi-custom.properties)",
       "Read(./server/src/integrationTest/resources/application-test.properties)"

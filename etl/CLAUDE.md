@@ -19,7 +19,8 @@ by hand.
   With `etl.diff-logger-after-step.stopOnValidationFailure=false` (the default for now, as stapi.co still serves 2023-05
   data) a failed validation is logged, but the next step runs anyway.
 - A full run takes ~5 days, mostly because the wikis are rate-limited (`source.mediawiki.*.minimalInterval`).
-  **Never start the ETL from an agent session.**
+  **Never start the ETL from an agent session**, except single headless steps in the maintainer's local agent test
+  environment (see the root `CLAUDE.md`).
 - Optional `pg_dump` after each step: `common/backup` (`etl.backup-after-step.*`); connection details come from
   `spring.datasource.*`, the password is passed in `PGPASSWORD`.
 - Headless mode (`etl.headless.enabled=true`, `configuration/job/headless`): instead of chaining jobs asynchronously
