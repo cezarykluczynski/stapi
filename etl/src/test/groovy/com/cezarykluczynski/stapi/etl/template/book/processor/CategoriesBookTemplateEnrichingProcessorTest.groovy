@@ -38,7 +38,7 @@ class CategoriesBookTemplateEnrichingProcessorTest extends Specification {
 		where:
 		categoryHeaderList                                  | flagName                  | flag  | trueBooleans
 		Lists.newArrayList()                                | 'novel'                   | false | 0
-		createList(CategoryTitle.NOVELS)                    | 'novel'                   | true  | 1
+		createList(CategoryTitle.STAR_TREK_NOVELS)          | 'novel'                   | true  | 1
 		createList(CategoryTitle.REFERENCE_BOOKS)           | 'referenceBook'           | true  | 1
 		createList(CategoryTitle.PRODUCTION_USE_DOCUMENTS)  | 'referenceBook'           | true  | 1
 		createList(CategoryTitle.BIOGRAPHY_BOOKS)           | 'biographyBook'           | true  | 1

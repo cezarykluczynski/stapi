@@ -183,7 +183,7 @@ public class CategoryTitles {
 	);
 
 	public static final List<String> BOOKS = ImmutableList.of(
-			CategoryTitle.NOVELS,
+			CategoryTitle.STAR_TREK_NOVELS,
 			CategoryTitle.E_BOOKS,
 			CategoryTitle.AUDIOBOOKS,
 			CategoryTitle.NOVELIZATIONS,

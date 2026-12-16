@@ -26,7 +26,7 @@ public class CategoriesBookTemplateEnrichingProcessor implements ItemEnrichingPr
 
 		List<String> categoryTitleList = categoryTitlesExtractingProcessor.process(categoryHeaderList);
 
-		bookTemplate.setNovel(categoryTitleList.contains(CategoryTitle.NOVELS));
+		bookTemplate.setNovel(categoryTitleList.contains(CategoryTitle.STAR_TREK_NOVELS));
 		bookTemplate.setReferenceBook(categoryTitleList.contains(CategoryTitle.REFERENCE_BOOKS)
 				|| categoryTitleList.contains(CategoryTitle.PRODUCTION_USE_DOCUMENTS));
 		bookTemplate.setBiographyBook(categoryTitleList.contains(CategoryTitle.BIOGRAPHY_BOOKS));

@@ -286,7 +286,7 @@ public class CategoryTitle {
 	public static final String JUICES = "Juices";
 	public static final String TEA = "Tea";
 
-	public static final String NOVELS = "Novels";
+	public static final String STAR_TREK_NOVELS = "Star_Trek_novels";
 	public static final String E_BOOKS = "EBooks";
 	public static final String AUDIOBOOKS = "Audiobooks";
 	public static final String NOVELIZATIONS = "Novelizations";
