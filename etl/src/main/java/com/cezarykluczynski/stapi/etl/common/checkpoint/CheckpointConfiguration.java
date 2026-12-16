@@ -18,7 +18,7 @@ import java.time.YearMonth;
 
 @Slf4j
 @Configuration
-@EnableConfigurationProperties({CheckpointProperties.class, CheckpointS3Properties.class})
+@EnableConfigurationProperties({CheckpointProperties.class, CheckpointS3Properties.class, CheckpointRestoreProperties.class})
 public class CheckpointConfiguration {
 
 	/**

@@ -2,10 +2,17 @@ package com.cezarykluczynski.stapi.etl.common.checkpoint
 
 import software.amazon.awssdk.core.exception.SdkClientException
 import software.amazon.awssdk.core.sync.RequestBody
+import software.amazon.awssdk.core.sync.ResponseTransformer
 import software.amazon.awssdk.services.s3.S3Client
+import software.amazon.awssdk.services.s3.model.GetObjectRequest
+import software.amazon.awssdk.services.s3.model.ListObjectsV2Request
+import software.amazon.awssdk.services.s3.model.ListObjectsV2Response
 import software.amazon.awssdk.services.s3.model.PutObjectRequest
 import software.amazon.awssdk.services.s3.model.PutObjectResponse
+import software.amazon.awssdk.services.s3.model.S3Object
 import spock.lang.Specification
+
+import java.nio.file.Path
 
 class S3CheckpointStoreTest extends Specification {
 
@@ -65,6 +72,73 @@ class S3CheckpointStoreTest extends Specification {
 		}
 		0 * _
 		!result
+	}
+
+	void "finds the checkpoint with the highest step number of the run, across pages, ignoring other files"() {
+		given:
+		checkpointS3Properties.prefix = 'checkpoints'
+		String runPrefix = 'checkpoints/2026-12/'
+
+		List<ListObjectsV2Request> requests = []
+		ListObjectsV2Response firstPage = ListObjectsV2Response.builder()
+				.contents(s3Object(runPrefix + 'step_02_CREATE_SERIES.sql'), s3Object(runPrefix + 'step_10_CREATE_TITLES.sql'))
+				.isTruncated(true)
+				.nextContinuationToken('TOKEN')
+				.build()
+		ListObjectsV2Response secondPage = ListObjectsV2Response.builder()
+				.contents(s3Object(runPrefix + 'step_09_CREATE_ORGANIZATIONS.sql'), s3Object(runPrefix + 'step_99_CREATE_X.backup'),
+						s3Object(runPrefix + 'notes.txt'), s3Object(runPrefix + 'older/step_50_CREATE_Y.sql'))
+				.isTruncated(false)
+				.build()
+
+		when:
+		Optional<String> latestKey = s3CheckpointStore.findLatestKey()
+
+		then:
+		2 * s3ClientMock.listObjectsV2(_ as ListObjectsV2Request) >> { ListObjectsV2Request request ->
+			requests << request
+			requests.size() == 1 ? firstPage : secondPage
+		}
+		0 * _
+		latestKey.get() == runPrefix + 'step_10_CREATE_TITLES.sql'
+		requests*.bucket() == [BUCKET, BUCKET]
+		requests*.prefix() == [runPrefix, runPrefix]
+		requests*.continuationToken() == [null, 'TOKEN']
+	}
+
+	void "finds no checkpoint when the run has none"() {
+		when:
+		Optional<String> latestKey = s3CheckpointStore.findLatestKey()
+
+		then:
+		1 * s3ClientMock.listObjectsV2(_ as ListObjectsV2Request) >> { ListObjectsV2Request request ->
+			assert request.prefix() == '2026-12/'
+			ListObjectsV2Response.builder()
+					.isTruncated(false)
+					.build()
+		}
+		0 * _
+		latestKey.empty
+	}
+
+	void "downloads checkpoint to file"() {
+		given:
+		Path targetFile = Path.of('target.sql')
+
+		when:
+		s3CheckpointStore.download('2026-12/step_03_CREATE_SEASONS.sql', targetFile)
+
+		then:
+		1 * s3ClientMock.getObject(_ as GetObjectRequest, _ as ResponseTransformer) >> { GetObjectRequest request, ResponseTransformer transformer ->
+			assert request.bucket() == BUCKET
+			assert request.key() == '2026-12/step_03_CREATE_SEASONS.sql'
+			null
+		}
+		0 * _
+	}
+
+	private static S3Object s3Object(String key) {
+		S3Object.builder().key(key).build()
 	}
 
 }

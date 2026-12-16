@@ -40,7 +40,7 @@ class HeadlessEtlRunnerTest extends Specification {
 				previousStepSuccessValidatorMock, headlessEtlProperties)
 	}
 
-	void "runs steps one by one until none is left, backing up and validating each, then exits with 0"() {
+	void "runs steps one by one until none is left, validating and backing up each, then exits with 0"() {
 		given:
 		Job job1 = Mock()
 		Job job2 = Mock()
@@ -63,10 +63,10 @@ class HeadlessEtlRunnerTest extends Specification {
 		}
 
 		then:
-		1 * backupAfterStepExecutorMock.execute(stepExecution1) >> true
+		1 * previousStepSuccessValidatorMock.wasSuccessful(stepExecution1) >> true
 
 		then:
-		1 * previousStepSuccessValidatorMock.wasSuccessful(stepExecution1) >> true
+		1 * backupAfterStepExecutorMock.execute(stepExecution1) >> true
 
 		then:
 		1 * jobBuilderMock.buildNext() >> job2
@@ -78,10 +78,10 @@ class HeadlessEtlRunnerTest extends Specification {
 		}
 
 		then:
-		1 * backupAfterStepExecutorMock.execute(stepExecution2) >> true
+		1 * previousStepSuccessValidatorMock.wasSuccessful(stepExecution2) >> true
 
 		then:
-		1 * previousStepSuccessValidatorMock.wasSuccessful(stepExecution2) >> true
+		1 * backupAfterStepExecutorMock.execute(stepExecution2) >> true
 
 		then:
 		1 * jobBuilderMock.buildNext() >> null
@@ -132,7 +132,7 @@ class HeadlessEtlRunnerTest extends Specification {
 		headlessEtlRunner.exitCode == HeadlessEtlRunner.EXIT_CODE_STEP_FAILED
 	}
 
-	void "stops after backup when step did not pass validation"() {
+	void "stops without backup when step did not pass validation, so that it leaves no checkpoint"() {
 		given:
 		Job job = Mock()
 		JobExecution jobExecution = completedJobExecution(1L, STEP_NAME_1)
@@ -144,9 +144,6 @@ class HeadlessEtlRunnerTest extends Specification {
 		then:
 		1 * jobBuilderMock.buildNext() >> job
 		1 * jobOperatorMock.start(job, _ as JobParameters) >> jobExecution
-
-		then:
-		1 * backupAfterStepExecutorMock.execute(stepExecution) >> true
 
 		then:
 		1 * previousStepSuccessValidatorMock.wasSuccessful(stepExecution) >> false
@@ -221,6 +218,9 @@ class HeadlessEtlRunnerTest extends Specification {
 		1 * jobOperatorMock.start(job, _ as JobParameters) >> jobExecution
 
 		then:
+		1 * previousStepSuccessValidatorMock.wasSuccessful(stepExecution) >> true
+
+		then:
 		1 * backupAfterStepExecutorMock.execute(stepExecution) >> false
 		0 * _
 		headlessEtlRunner.exitCode == HeadlessEtlRunner.EXIT_CODE_BACKUP_FAILED
@@ -240,10 +240,10 @@ class HeadlessEtlRunnerTest extends Specification {
 		1 * jobOperatorMock.start(job, _ as JobParameters) >> jobExecution
 
 		then:
-		1 * backupAfterStepExecutorMock.execute(stepExecution) >> false
+		1 * previousStepSuccessValidatorMock.wasSuccessful(stepExecution) >> true
 
 		then:
-		1 * previousStepSuccessValidatorMock.wasSuccessful(stepExecution) >> true
+		1 * backupAfterStepExecutorMock.execute(stepExecution) >> false
 
 		then:
 		1 * jobBuilderMock.buildNext() >> null

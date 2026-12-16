@@ -25,8 +25,12 @@ by hand.
   `spring.datasource.*`, the password is passed in `PGPASSWORD`. With `etl.checkpoint.s3.enabled` (`common/checkpoint`)
   each dump is uploaded to S3 as `<prefix>/<run-id>/step_NN_<STEP_NAME>.sql`, credentials from the profile in
   `STAPI_AWS_PROFILE` (local runs) or the AWS default chain (the task role on Fargate); without a `targetDirectory`, dumps go to the temporary directory and are deleted after the upload.
+  With `etl.checkpoint.restore.enabled` (`PostgresCheckpointRestorer`), startup first restores the run's checkpoint with
+  the highest step number using `psql`, before Liquibase and the Spring Batch schema initializer
+  (`RestoreBeforeSchemaInitializationPostProcessor`), so changesets merged since are applied on top. It refuses a schema
+  that already has tables, and never drops one that is not empty.
 - Headless mode (`etl.headless.enabled=true`, `configuration/job/headless`): instead of chaining jobs asynchronously
-  inside a long-running server, `HeadlessEtlRunner` runs the remaining steps one by one (run, back up, validate), then
+  inside a long-running server, `HeadlessEtlRunner` runs the remaining steps one by one (run, validate, back up; a step that fails validation leaves no checkpoint), then
   the application exits with 0 (all steps done), 2 (a step failed), 3 (a step failed validation), 4
   (`etl.headless.max-steps` reached, steps remain) or 5 (backup or upload failed, with
   `etl.backup-after-step.fail-on-error`). An exception at startup exits with 1. Completed steps are skipped, so starting again resumes at the first unfinished step. The HTTP

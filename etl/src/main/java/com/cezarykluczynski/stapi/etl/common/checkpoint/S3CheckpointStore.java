@@ -9,11 +9,20 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 import software.amazon.awssdk.core.exception.SdkException;
 import software.amazon.awssdk.core.sync.RequestBody;
+import software.amazon.awssdk.core.sync.ResponseTransformer;
 import software.amazon.awssdk.services.s3.S3Client;
+import software.amazon.awssdk.services.s3.model.GetObjectRequest;
+import software.amazon.awssdk.services.s3.model.ListObjectsV2Request;
+import software.amazon.awssdk.services.s3.model.ListObjectsV2Response;
 import software.amazon.awssdk.services.s3.model.PutObjectRequest;
+import software.amazon.awssdk.services.s3.model.S3Object;
 
 import java.io.File;
+import java.nio.file.Path;
+import java.util.Optional;
 import java.util.concurrent.TimeUnit;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -27,6 +36,7 @@ public class S3CheckpointStore {
 	private static final String SEPARATOR = "/";
 	private static final String PAD_CHAR = "0";
 	private static final int PAD_LENGTH = 2;
+	private static final Pattern FILE_NAME_PATTERN = Pattern.compile("step_(\\d+)_[A-Z0-9_]+\\.sql");
 
 	private final S3Client s3Client;
 	private final CheckpointProperties checkpointProperties;
@@ -49,12 +59,54 @@ public class S3CheckpointStore {
 		return true;
 	}
 
+	/**
+	 * @return key of the checkpoint of the run with the highest step number, if the run has any
+	 */
+	public Optional<String> findLatestKey() {
+		String runPrefix = createRunPrefix();
+		ListObjectsV2Request.Builder listObjectsV2RequestBuilder = ListObjectsV2Request.builder()
+				.bucket(checkpointS3Properties.getBucket())
+				.prefix(runPrefix);
+		String latestKey = null;
+		int latestStepOrder = -1;
+		ListObjectsV2Response listObjectsV2Response;
+		do {
+			listObjectsV2Response = s3Client.listObjectsV2(listObjectsV2RequestBuilder.build());
+			for (S3Object s3Object : listObjectsV2Response.contents()) {
+				Matcher matcher = FILE_NAME_PATTERN.matcher(Strings.CS.removeStart(s3Object.key(), runPrefix));
+				if (matcher.matches() && Integer.parseInt(matcher.group(1)) > latestStepOrder) {
+					latestStepOrder = Integer.parseInt(matcher.group(1));
+					latestKey = s3Object.key();
+				}
+			}
+			listObjectsV2RequestBuilder.continuationToken(listObjectsV2Response.nextContinuationToken());
+		} while (Boolean.TRUE.equals(listObjectsV2Response.isTruncated()));
+		return Optional.ofNullable(latestKey);
+	}
+
+	/**
+	 * Downloads the checkpoint to the given file, which must not exist yet.
+	 */
+	public void download(String key, Path targetFile) {
+		Stopwatch stopwatch = Stopwatch.createStarted();
+		GetObjectRequest getObjectRequest = GetObjectRequest.builder()
+				.bucket(checkpointS3Properties.getBucket())
+				.key(key)
+				.build();
+		s3Client.getObject(getObjectRequest, ResponseTransformer.toFile(targetFile));
+		log.info("Checkpoint {} downloaded from S3 in {} seconds.", key, stopwatch.elapsed(TimeUnit.SECONDS));
+	}
+
 	private String createKey(Integer stepOrder, String stepName) {
 		String fileName = String.format(FILE_NAME_TEMPLATE, StringUtils.leftPad(String.valueOf(stepOrder), PAD_LENGTH, PAD_CHAR), stepName);
-		return Stream.of(checkpointS3Properties.getPrefix(), checkpointProperties.getRunId(), fileName)
+		return createRunPrefix() + fileName;
+	}
+
+	private String createRunPrefix() {
+		return Stream.of(checkpointS3Properties.getPrefix(), checkpointProperties.getRunId())
 				.filter(StringUtils::isNotBlank)
 				.map(part -> Strings.CS.removeEnd(Strings.CS.removeStart(part, SEPARATOR), SEPARATOR))
-				.collect(Collectors.joining(SEPARATOR));
+				.collect(Collectors.joining(SEPARATOR)) + SEPARATOR;
 	}
 
 }

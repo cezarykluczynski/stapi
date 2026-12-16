@@ -76,13 +76,15 @@ public class HeadlessEtlRunner implements ApplicationRunner, ExitCodeGenerator {
 				return EXIT_CODE_STEP_FAILED;
 			}
 			String stepName = stepExecution.getStepName();
-			if (!backupAfterStepExecutor.execute(stepExecution) && backupAfterStepProperties.isFailOnError()) {
-				log.error("ETL stopped, because the backup after step {} failed, and etl.backup-after-step.fail-on-error is set.", stepName);
-				return EXIT_CODE_BACKUP_FAILED;
-			}
+			// validated before the backup, so that a step that failed validation leaves no checkpoint, and a resumed run restores
+			// the previous step and runs this one again
 			if (!previousStepSuccessValidator.wasSuccessful(stepExecution)) {
 				log.error("ETL stopped, because step {} was not considered successful by validation.", stepName);
 				return EXIT_CODE_VALIDATION_FAILED;
+			}
+			if (!backupAfterStepExecutor.execute(stepExecution) && backupAfterStepProperties.isFailOnError()) {
+				log.error("ETL stopped, because the backup after step {} failed, and etl.backup-after-step.fail-on-error is set.", stepName);
+				return EXIT_CODE_BACKUP_FAILED;
 			}
 			log.info("Step {} completed and validated.", stepName);
 			stepsRun++;
