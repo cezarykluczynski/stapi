@@ -37,7 +37,8 @@ public class SeasonCreationConfiguration {
 		List<PageHeader> pageHeaderList = Lists.newArrayList();
 
 		if (!stepCompletenessDecider.isStepComplete(JobName.JOB_CREATE, StepName.CREATE_SEASONS)) {
-			pageHeaderList.addAll(categoryApi.getPages(CategoryTitle.STAR_TREK_SEASONS, MediaWikiSource.MEMORY_ALPHA_EN));
+			pageHeaderList.addAll(categoryApi.getPages(CategoryTitle.STAR_TREK_MAIN_SERIES_SEASONS, MediaWikiSource.MEMORY_ALPHA_EN));
+			pageHeaderList.addAll(categoryApi.getPages(CategoryTitle.STAR_TREK_SHORT_SERIES_SEASONS, MediaWikiSource.MEMORY_ALPHA_EN));
 			pageHeaderList.addAll(categoryApi.getPages(CategoryTitle.STAR_TREK_COMPANION_SEASONS, MediaWikiSource.MEMORY_ALPHA_EN));
 			pageHeaderList.addAll(pageApi.getPageHeaders(PageTitle.ST_SEASONS_LIST, MediaWikiSource.MEMORY_ALPHA_EN));
 		}

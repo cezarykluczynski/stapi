@@ -16,12 +16,10 @@ import java.util.Optional;
 public class SeasonSeriesProcessor implements ItemProcessor<String, Series> {
 
 	private final SeriesRepository seriesRepository;
-	private final SeasonSeriesAbbreviationFixer seasonSeriesAbbreviationFixer;
 
 	@Override
 	public Series process(String item) throws Exception {
 		String abbreviation = StringUtils.substringBefore(item, " ");
-		abbreviation = seasonSeriesAbbreviationFixer.fix(abbreviation);
 		Optional<Series> seriesOptional = seriesRepository.findByAbbreviation(abbreviation);
 
 		if (seriesOptional.isPresent()) {

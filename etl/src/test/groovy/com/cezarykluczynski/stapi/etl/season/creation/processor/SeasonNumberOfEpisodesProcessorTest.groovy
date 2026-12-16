@@ -23,11 +23,8 @@ class SeasonNumberOfEpisodesProcessorTest extends Specification {
     }
 
     void "returns null when template is not found"() {
-        given:
-        Page page = new Page(title: TITLE)
-
 		when:
-		Integer numberOfEpisodes = seasonNumberOfEpisodesProcessor.process(page)
+		Integer numberOfEpisodes = seasonNumberOfEpisodesProcessor.process(TITLE)
 
 		then:
 		1 * pageApiMock.getTemplate(TITLE, MediaWikiSource.MEMORY_ALPHA_EN) >> null
@@ -37,11 +34,10 @@ class SeasonNumberOfEpisodesProcessorTest extends Specification {
 
 	void "returns null when there are no episodes related templates"() {
 		given:
-		Page page = new Page(title: TITLE)
 		Page templatePage = new Page()
 
 		when:
-		Integer numberOfEpisodes = seasonNumberOfEpisodesProcessor.process(page)
+		Integer numberOfEpisodes = seasonNumberOfEpisodesProcessor.process(TITLE)
 
 		then:
 		1 * pageApiMock.getTemplate(TITLE, MediaWikiSource.MEMORY_ALPHA_EN) >> templatePage
@@ -52,13 +48,12 @@ class SeasonNumberOfEpisodesProcessorTest extends Specification {
 
 	void "returns number of episodes when episodes related templates are found"() {
 		given:
-		Page page = new Page(title: TITLE)
 		Template rowTemplate1 = new Template(title: TemplateTitle.ROW)
 		Template rowTemplate2 = new Template(title: TemplateTitle.ROW)
 		Page templatePage = new Page()
 
 		when:
-		Integer numberOfEpisodes = seasonNumberOfEpisodesProcessor.process(page)
+		Integer numberOfEpisodes = seasonNumberOfEpisodesProcessor.process(TITLE)
 
 		then:
 		1 * pageApiMock.getTemplate(TITLE, MediaWikiSource.MEMORY_ALPHA_EN) >> templatePage

@@ -16,14 +16,13 @@ import java.util.List;
 @Slf4j
 @Service
 @RequiredArgsConstructor
-public class SeasonNumberOfEpisodesProcessor implements ItemProcessor<Page, Integer> {
+public class SeasonNumberOfEpisodesProcessor implements ItemProcessor<String, Integer> {
 
 	private final PageApi pageApi;
 	private final TemplateFinder templateFinder;
 
 	@Override
-	public Integer process(Page item) throws Exception {
-		final String pageTitle = item.getTitle();
+	public Integer process(String pageTitle) throws Exception {
 		final Page templatePage = pageApi.getTemplate(pageTitle, MediaWikiSource.MEMORY_ALPHA_EN);
 		if (templatePage == null) {
 			log.info("Could not get template {}, returning null number of episodes.", pageTitle);

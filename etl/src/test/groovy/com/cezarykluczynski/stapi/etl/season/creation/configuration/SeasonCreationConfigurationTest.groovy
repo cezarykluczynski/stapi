@@ -18,6 +18,7 @@ class SeasonCreationConfigurationTest extends AbstractCreationConfigurationTest 
 	private static final String TITLE = 'TITLE'
 	private static final String TITLE_2 = 'TITLE_2'
 	private static final String TITLE_3 = 'TITLE_3'
+	private static final String TITLE_4 = 'TITLE_4'
 
 	private CategoryApi categoryApiMock
 
@@ -42,19 +43,22 @@ class SeasonCreationConfigurationTest extends AbstractCreationConfigurationTest 
 		List<PageHeader> pageHeaderList1 = Lists.newArrayList(new PageHeader(title: TITLE))
 		List<PageHeader> pageHeaderList2 = Lists.newArrayList(new PageHeader(title: TITLE_2))
 		List<PageHeader> pageHeaderList3 = Lists.newArrayList(new PageHeader(title: TITLE_3))
+		List<PageHeader> pageHeaderList4 = Lists.newArrayList(new PageHeader(title: TITLE_4))
 
 		when:
 		SeasonReader seasonReader = seasonCreationConfiguration.seasonReader()
 
 		then:
 		1 * jobCompletenessDeciderMock.isStepComplete(JobName.JOB_CREATE, StepName.CREATE_SEASONS) >> false
-		1 * categoryApiMock.getPages(CategoryTitle.STAR_TREK_SEASONS, MediaWikiSource.MEMORY_ALPHA_EN) >> pageHeaderList1
-		1 * categoryApiMock.getPages(CategoryTitle.STAR_TREK_COMPANION_SEASONS, MediaWikiSource.MEMORY_ALPHA_EN) >> pageHeaderList2
-		1 * pageApiMock.getPageHeaders(PageTitle.ST_SEASONS_LIST, MediaWikiSource.MEMORY_ALPHA_EN) >> pageHeaderList3
+		1 * categoryApiMock.getPages(CategoryTitle.STAR_TREK_MAIN_SERIES_SEASONS, MediaWikiSource.MEMORY_ALPHA_EN) >> pageHeaderList1
+		1 * categoryApiMock.getPages(CategoryTitle.STAR_TREK_SHORT_SERIES_SEASONS, MediaWikiSource.MEMORY_ALPHA_EN) >> pageHeaderList2
+		1 * categoryApiMock.getPages(CategoryTitle.STAR_TREK_COMPANION_SEASONS, MediaWikiSource.MEMORY_ALPHA_EN) >> pageHeaderList3
+		1 * pageApiMock.getPageHeaders(PageTitle.ST_SEASONS_LIST, MediaWikiSource.MEMORY_ALPHA_EN) >> pageHeaderList4
 		0 * _
 		seasonReader.read().title == TITLE
 		seasonReader.read().title == TITLE_2
 		seasonReader.read().title == TITLE_3
+		seasonReader.read().title == TITLE_4
 		seasonReader.read() == null
 	}
 

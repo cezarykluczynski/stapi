@@ -14,6 +14,7 @@ public class SeasonNumberOfEpisodesFixedValueProvider implements FixedValueProvi
 
 	private static final Map<String, Integer> SEASON_NUMBER_OF_EPISODES_MAP = ImmutableMap.<String, Integer>builder()
 			.put("AT Season 1", 14)
+			.put("FF Season 1", 1)
 			.put("ST Season 1", 4)
 			.put("ST Season 2", 6)
 			.put("TRR Season 1", 13)

@@ -40,17 +40,15 @@ public class SeasonPageProcessor implements ItemProcessor<Page, Season> {
 		}
 		String pageTitle = item.getTitle();
 		Season season = new Season();
-		if (PageTitle.ST_SEASONS.equals(pageTitle)) {
-			PageHeader pageHeader;
-			List<PageHeader> redirectPath = item.getRedirectPath();
-			if (redirectPath != null && redirectPath.size() == 1) {
-				pageHeader = item.getRedirectPath().get(0);
-				pageTitle = pageHeader.getTitle();
-			} else {
-				log.error("Cannot get redirect path for page {}, redirect path is: {}", pageTitle, item.getRedirectPath());
-				return null;
-			}
+		List<PageHeader> redirectPath = item.getRedirectPath();
+		if (redirectPath != null && redirectPath.size() == 1) {
+			// season without a page of its own, like "SCO Season 1", which redirects to the series page
+			PageHeader pageHeader = redirectPath.get(0);
+			pageTitle = pageHeader.getTitle();
 			season.setPage(pageBindingService.fromPageHeaderToPageEntity(pageHeader));
+		} else if (PageTitle.ST_SEASONS.equals(pageTitle)) {
+			log.info("Skipping page {}, its seasons are read through redirects {}.", pageTitle, PageTitle.ST_SEASONS_LIST);
+			return null;
 		} else {
 			season.setPage(pageBindingService.fromPageToPageEntity(item));
 		}
@@ -62,7 +60,7 @@ public class SeasonPageProcessor implements ItemProcessor<Page, Season> {
 		if (seasonNumberOfEpisodesFixedValue.isFound()) {
 			season.setNumberOfEpisodes(seasonNumberOfEpisodesFixedValue.getValue());
 		} else {
-			season.setNumberOfEpisodes(seasonNumberOfEpisodesProcessor.process(item));
+			season.setNumberOfEpisodes(seasonNumberOfEpisodesProcessor.process(pageTitle));
 		}
 
 		season.setCompanionSeriesSeason(season.getSeries().getCompanionSeries());
