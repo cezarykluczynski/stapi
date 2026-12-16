@@ -2,7 +2,8 @@ package com.cezarykluczynski.stapi.etl.util.constant;
 
 public class CategoryTitle {
 
-	public static final String STAR_TREK_SERIES = "Star_Trek_series";
+	public static final String STAR_TREK_MAIN_SERIES = "Star_Trek_main_series";
+	public static final String STAR_TREK_SHORT_SERIES = "Star_Trek_short_series";
 	public static final String STAR_TREK_COMPANION_SERIES = "Star_Trek_companion_series";
 	public static final String STAR_TREK_SEASONS = "Star_Trek_seasons";
 	public static final String STAR_TREK_COMPANION_SEASONS = "Star_Trek_companion_seasons";

@@ -32,7 +32,9 @@ public class SeriesCreationConfiguration {
 		List<PageHeader> pageHeaderList = Lists.newArrayList();
 
 		if (!stepCompletenessDecider.isStepComplete(JobName.JOB_CREATE, StepName.CREATE_SERIES)) {
-			pageHeaderList.addAll(categoryApi.getPages(CategoryTitle.STAR_TREK_SERIES, MediaWikiSource.MEMORY_ALPHA_EN));
+			// Category:Star Trek series only holds subcategories now; seasons, podcasts and undeveloped projects are not wanted
+			pageHeaderList.addAll(categoryApi.getPages(CategoryTitle.STAR_TREK_MAIN_SERIES, MediaWikiSource.MEMORY_ALPHA_EN));
+			pageHeaderList.addAll(categoryApi.getPages(CategoryTitle.STAR_TREK_SHORT_SERIES, MediaWikiSource.MEMORY_ALPHA_EN));
 			pageHeaderList.addAll(categoryApi.getPages(CategoryTitle.STAR_TREK_COMPANION_SERIES, MediaWikiSource.MEMORY_ALPHA_EN));
 		}
 
