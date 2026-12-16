@@ -16,12 +16,8 @@
 			<column name="title" type="varchar(64)">
 				<constraints nullable="false" unique="true"/>
 			</column>
-			<column name="production_company_id" type="bigint">
-				<constraints nullable="false"/>
-			</column>
-			<column name="original_broadcaster_id" type="bigint">
-				<constraints nullable="false"/>
-			</column>
+			<column name="production_company_id" type="bigint"/>
+			<column name="original_broadcaster_id" type="bigint"/>
 			<column name="abbreviation" type="varchar(8)"/>
 			<column name="production_start_year" type="int"/>
 			<column name="production_end_year" type="int"/>
