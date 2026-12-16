@@ -27,7 +27,6 @@
       "Bash(./gradlew *Publish*)",
       "Bash(./gradlew *dockerize*)",
       "Bash(docker push*)",
-      "Read(./server/src/main/resources/application-stapi-custom.properties)",
       "Read(./server/src/integrationTest/resources/application-test.properties)"
     ]
   }
