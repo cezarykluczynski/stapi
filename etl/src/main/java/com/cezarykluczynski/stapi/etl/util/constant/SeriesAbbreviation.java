@@ -21,6 +21,7 @@ public class SeriesAbbreviation {
 	public static final String AT = "AT";
 	public static final String TRR = "TRR";
 	public static final String ST = "ST";
+	public static final String VST = "VST";
 
 	public static final Map<String, String> SERIES_VARIANTS_TO_CANONICAL_ABBREVIATIONS = Maps.newLinkedHashMap();
 
@@ -41,6 +42,7 @@ public class SeriesAbbreviation {
 		SERIES_VARIANTS_TO_CANONICAL_ABBREVIATIONS.put(AT, AT);
 		SERIES_VARIANTS_TO_CANONICAL_ABBREVIATIONS.put(TRR, TRR);
 		SERIES_VARIANTS_TO_CANONICAL_ABBREVIATIONS.put(ST, ST);
+		SERIES_VARIANTS_TO_CANONICAL_ABBREVIATIONS.put(VST, VST);
 	}
 
 }
