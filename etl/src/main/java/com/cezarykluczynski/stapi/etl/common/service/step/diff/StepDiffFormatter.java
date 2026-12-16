@@ -26,7 +26,7 @@ public class StepDiffFormatter {
 		uniquePreviousNames.add(0, "Previous version unique values:");
 		uniqueCurrentNames.add(0, "Current version unique values:");
 		int maxLeftSideLength = uniquePreviousNames.stream().mapToInt(s -> s.length()).max().getAsInt();
-		int maxHeight = Ints.max(uniqueCurrentNames.size(), uniqueCurrentNames.size());
+		int maxHeight = Ints.max(uniquePreviousNames.size(), uniqueCurrentNames.size());
 		List<String> lines = Lists.newArrayList(String.format("Differences for step %s", stepName));
 		for (int i = 0; i < maxHeight; i++) {
 			String leftSizeNotPadded = uniquePreviousNames.size() > i ? uniquePreviousNames.get(i) : EMPTY_STRING;

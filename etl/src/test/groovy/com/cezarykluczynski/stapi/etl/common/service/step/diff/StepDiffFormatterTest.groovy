@@ -67,4 +67,19 @@ Samanthan Rutherford            | Daystrom Android M-5-10
                                 | Sylvo Toussant"""
 	}
 
+	void "formats diff with more removed than added names"() {
+		given:
+		StepDiff stepDiff = new StepDiff(STEP_NAME, List.of('Star Trek: Voyager', 'Star Trek: Picard'), List.of(), 2, 0)
+
+		when:
+		String result = stepDiffFormatter.format(stepDiff)
+
+		then:
+		result == ['',
+				"Differences for step $STEP_NAME",
+				'Previous version unique values: | Current version unique values:',
+				'Star Trek: Voyager              | ',
+				'Star Trek: Picard               | '].join('\n')
+	}
+
 }
