@@ -19,8 +19,6 @@ import java.util.List;
 @RequiredArgsConstructor
 public class SeasonPageProcessor implements ItemProcessor<Page, Season> {
 
-	private final SeasonPageFilter seasonPageFilter;
-
 	private final UidGenerator uidGenerator;
 
 	private final PageBindingService pageBindingService;
@@ -35,9 +33,6 @@ public class SeasonPageProcessor implements ItemProcessor<Page, Season> {
 
 	@Override
 	public Season process(Page item) throws Exception {
-		if (seasonPageFilter.shouldBeFilteredOut(item)) {
-			return null;
-		}
 		String pageTitle = item.getTitle();
 		Season season = new Season();
 		List<PageHeader> redirectPath = item.getRedirectPath();

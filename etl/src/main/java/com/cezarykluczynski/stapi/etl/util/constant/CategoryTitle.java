@@ -229,7 +229,7 @@ public class CategoryTitle {
 	public static final String EARTH_MILITARY_ORGANIZATIONS = "Earth_military_organizations";
 	public static final String ESTABLISHMENTS = "Establishments";
 	public static final String ESTABLISHMENTS_RETCONNED = "Establishments_(retconned)";
-	public static final String DS9_ESTABLISHMENTS = "DS9_establishments";
+	public static final String DS9_ESTABLISHMENTS = "Deep_Space_9_establishments";
 	public static final String SCHOOLS = "Schools";
 	public static final String STARFLEET_SCHOOLS = "Starfleet_schools";
 	public static final String EARTH_SCHOOLS = "Earth_schools";
@@ -239,6 +239,7 @@ public class CategoryTitle {
 	public static final String MILITARY_ORGANIZATIONS = "Military_organizations";
 	public static final String MILITARY_UNITS = "Military_units";
 	public static final String MYTHOLOGICAL_LOCATIONS = "Mythological_locations";
+	public static final String MYTHOLOGICAL_FIGURES = "Mythological_figures";
 	public static final String RESEARCH_ORGANIZATIONS = "Research_organizations";
 	public static final String SPORTS_ORGANIZATIONS = "Sports_organizations";
 	public static final String LOCATIONS = "Locations";
@@ -427,7 +428,6 @@ public class CategoryTitle {
 	public static final String AVIANS = "Avians";
 	public static final String CANINES = "Canines";
 	public static final String FELINES = "Felines";
-	public static final String INDIVIDUAL_ANIMALS = "Individual_animals";
 
 	public static final String ELEMENTS = "Elements";
 

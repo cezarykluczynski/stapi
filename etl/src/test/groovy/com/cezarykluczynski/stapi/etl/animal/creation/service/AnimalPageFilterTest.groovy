@@ -51,7 +51,7 @@ class AnimalPageFilterTest extends Specification {
 		shouldBeFilteredOut
 	}
 
-	void "returns true when 'Individual_animals' category is found"() {
+	void "returns true when an individual animal's category is found"() {
 		given:
 		CategoryHeader categoryHeader = Mock()
 		List<CategoryHeader> categoryHeaderList = Lists.newArrayList(categoryHeader)
@@ -61,9 +61,12 @@ class AnimalPageFilterTest extends Specification {
 		boolean shouldBeFilteredOut = animalPageFilter.shouldBeFilteredOut(page)
 
 		then:
-		1 * categoryTitlesExtractingProcessorMock.process(categoryHeaderList) >> Lists.newArrayList(CategoryTitle.INDIVIDUAL_ANIMALS)
+		1 * categoryTitlesExtractingProcessorMock.process(categoryHeaderList) >> Lists.newArrayList(categoryTitle)
 		0 * _
 		shouldBeFilteredOut
+
+		where:
+		categoryTitle << [CategoryTitle.FICTIONAL_CHARACTERS, CategoryTitle.MYTHOLOGICAL_FIGURES]
 	}
 
 	void "should return true when page title starts with 'Unnamed'"() {
