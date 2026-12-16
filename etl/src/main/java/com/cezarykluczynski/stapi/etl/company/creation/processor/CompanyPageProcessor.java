@@ -4,6 +4,7 @@ import com.cezarykluczynski.stapi.etl.common.dto.FixedValueHolder;
 import com.cezarykluczynski.stapi.etl.common.processor.CategoryTitlesExtractingProcessor;
 import com.cezarykluczynski.stapi.etl.common.service.PageBindingService;
 import com.cezarykluczynski.stapi.etl.company.creation.provider.CompanyNameFixedValueProvider;
+import com.cezarykluczynski.stapi.etl.company.creation.provider.UncategorizedStreamingServices;
 import com.cezarykluczynski.stapi.etl.mediawiki.dto.Page;
 import com.cezarykluczynski.stapi.etl.util.constant.CategoryTitle;
 import com.cezarykluczynski.stapi.model.common.service.UidGenerator;
@@ -13,9 +14,13 @@ import org.springframework.batch.infrastructure.item.ItemProcessor;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.Set;
 
 @Service
 public class CompanyPageProcessor implements ItemProcessor<Page, Company> {
+
+	// "Streaming service" is the article about streaming services in general, listed in Category:Streaming services
+	private static final Set<String> INVALID_TITLES = Set.of(PageTitle.STAR_TREK_STARSHIP_MINIATURES, "Streaming service");
 
 	private final PageBindingService pageBindingService;
 
@@ -49,7 +54,8 @@ public class CompanyPageProcessor implements ItemProcessor<Page, Company> {
 
 		List<String> categoryTitleList = categoryTitlesExtractingProcessor.process(item.getCategories());
 
-		company.setStreamingService(categoryTitleList.contains(CategoryTitle.STREAMING_SERVICES));
+		company.setStreamingService(categoryTitleList.contains(CategoryTitle.STREAMING_SERVICES)
+				|| UncategorizedStreamingServices.contains(item.getTitle()));
 		company.setBroadcaster(company.getStreamingService() || categoryTitleList.contains(CategoryTitle.BROADCASTERS));
 		company.setCollectibleCompany(categoryTitleList.contains(CategoryTitle.COLLECTIBLE_COMPANIES));
 		company.setConglomerate(categoryTitleList.contains(CategoryTitle.CONGLOMERATES));
@@ -79,7 +85,7 @@ public class CompanyPageProcessor implements ItemProcessor<Page, Company> {
 	}
 
 	private boolean shouldBeFilteredOut(Page item) { // TODO: CompanyPageFilter
-		return PageTitle.STAR_TREK_STARSHIP_MINIATURES.equals(item.getTitle());
+		return item.getTitle() != null && INVALID_TITLES.contains(item.getTitle());
 	}
 
 }

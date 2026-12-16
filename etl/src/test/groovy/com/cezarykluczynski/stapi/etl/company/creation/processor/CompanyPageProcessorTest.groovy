@@ -99,6 +99,8 @@ class CompanyPageProcessorTest extends Specification {
 		new EtlPage(categories: createList(CategoryTitle.VIDEO_GAME_COMPANIES))                  | 'gameCompany'                     | true  | 2
 		new EtlPage(categories: createList(CategoryTitle.PUBLISHERS))                            | 'publisher'                       | true  | 1
 		new EtlPage(categories: createList(CategoryTitle.STAR_TREK_PUBLICATION_ART_STUDIOS))     | 'publicationArtStudio'            | true  | 1
+		new EtlPage(title: 'YouTube', categories: createList('Web_content'))                     | 'streamingService'                | true  | 2
+		new EtlPage(title: 'YouTube', categories: createList('Web_content'))                     | 'broadcaster'                     | true  | 2
 	}
 
 	void "returns null when page is a result of redirect"() {
@@ -116,6 +118,17 @@ class CompanyPageProcessorTest extends Specification {
 	void "returns null when it is starship miniatures list"() {
 		given:
 		EtlPage etlPage = new EtlPage(title: PageTitle.STAR_TREK_STARSHIP_MINIATURES)
+
+		when:
+		Company company = companyPageProcessor.process(etlPage)
+
+		then:
+		company == null
+	}
+
+	void "returns null when it is the article about streaming services in general"() {
+		given:
+		EtlPage etlPage = new EtlPage(title: 'Streaming service')
 
 		when:
 		Company company = companyPageProcessor.process(etlPage)

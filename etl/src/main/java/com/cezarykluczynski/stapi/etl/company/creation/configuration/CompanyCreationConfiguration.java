@@ -1,6 +1,7 @@
 package com.cezarykluczynski.stapi.etl.company.creation.configuration;
 
 import com.cezarykluczynski.stapi.etl.company.creation.processor.CompanyReader;
+import com.cezarykluczynski.stapi.etl.company.creation.provider.UncategorizedStreamingServices;
 import com.cezarykluczynski.stapi.etl.configuration.job.service.StepCompletenessDecider;
 import com.cezarykluczynski.stapi.etl.mediawiki.api.CategoryApi;
 import com.cezarykluczynski.stapi.etl.mediawiki.api.enums.MediaWikiSource;
@@ -16,6 +17,8 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.DependsOn;
 
 import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 @Configuration
 public class CompanyCreationConfiguration {
@@ -33,9 +36,20 @@ public class CompanyCreationConfiguration {
 
 		if (!stepCompletenessDecider.isStepComplete(JobName.JOB_CREATE, StepName.CREATE_COMPANIES)) {
 			companies.addAll(categoryApi.getPagesIncludingSubcategories(CategoryTitles.COMPANIES, MediaWikiSource.MEMORY_ALPHA_EN));
+			Set<String> titles = companies.stream().map(PageHeader::getTitle).collect(Collectors.toSet());
+			UncategorizedStreamingServices.TITLES.stream()
+					.filter(title -> !titles.contains(title))
+					.forEach(title -> companies.add(pageHeader(title)));
 		}
 
 		return new CompanyReader(SortingUtil.sortedUnique(companies));
+	}
+
+	private static PageHeader pageHeader(String title) {
+		PageHeader pageHeader = new PageHeader();
+		pageHeader.setTitle(title);
+		pageHeader.setMediaWikiSource(MediaWikiSource.MEMORY_ALPHA_EN);
+		return pageHeader;
 	}
 
 }
