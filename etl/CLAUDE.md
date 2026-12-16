@@ -18,7 +18,8 @@ by hand.
   https://stapi.co/) using thresholds from `StepSuccessParametersProvider` (default: nothing removed, at most 1% added).
 - A full run takes ~5 days, mostly because the wikis are rate-limited (`source.mediawiki.*.minimalInterval`).
   **Never start the ETL from an agent session.**
-- Optional `pg_dump` after each step: `common/backup` (`etl.backup-after-step.*`).
+- Optional `pg_dump` after each step: `common/backup` (`etl.backup-after-step.*`); connection details come from
+  `spring.datasource.*`, the password is passed in `PGPASSWORD`.
 - Headless mode (`etl.headless.enabled=true`, `configuration/job/headless`): instead of chaining jobs asynchronously
   inside a long-running server, `HeadlessEtlRunner` runs the remaining steps one by one (run, back up, validate), then
   the application exits with 0 (all steps done), 2 (a step failed), 3 (a step failed validation) or 4

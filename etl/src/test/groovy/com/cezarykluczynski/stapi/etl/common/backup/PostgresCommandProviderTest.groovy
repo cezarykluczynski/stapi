@@ -1,58 +1,76 @@
 package com.cezarykluczynski.stapi.etl.common.backup
 
-import com.cezarykluczynski.stapi.model.util.DbUtils
-import com.zaxxer.hikari.HikariDataSource
 import spock.lang.Specification
 
 class PostgresCommandProviderTest extends Specification {
 
-	static final String STEP_NAME = 'STEP_NAME'
-	static final String JDBC_URL = 'JDBC_URL'
-	static final String PG_DUMP_PATH = 'PG_DUMP_PATH'
+	static final String PG_DUMP_PATH = 'C:\\Program Files\\PostgreSQL\\bin\\pg_dump.exe'
 	static final String ABSOLUTE_PATH = 'ABSOLUTE_PATH'
+	static final String PASSWORD = 'PASSWORD'
+	static final String USERNAME = 'USERNAME'
+	static final String ROLE = 'ROLE'
 
 	BackupAfterStepProperties backupAfterStepPropertiesMock
-	HikariDataSource hikariDataSourceMock
-	DbUtils dbUtilsMock
+	PostgresConnectionProvider postgresConnectionProviderMock
 	PostgresCommandProvider postgresCommandProvider
 
 	void setup() {
 		backupAfterStepPropertiesMock = Mock()
-		hikariDataSourceMock = Mock()
-		dbUtilsMock = Mock()
-		postgresCommandProvider = new PostgresCommandProvider(backupAfterStepPropertiesMock, hikariDataSourceMock, dbUtilsMock)
+		postgresConnectionProviderMock = Mock()
+		postgresCommandProvider = new PostgresCommandProvider(backupAfterStepPropertiesMock, postgresConnectionProviderMock)
 	}
 
-	void "when port cannot be obtained, empty list is returned"() {
+	void "when connection cannot be obtained, nothing is returned"() {
 		given:
 		File file = Mock()
 
 		when:
-		List<String> command = postgresCommandProvider.provide(file, STEP_NAME)
+		Optional<PostgresCommand> command = postgresCommandProvider.provide(file)
 
 		then:
-		1 * hikariDataSourceMock.jdbcUrl >> JDBC_URL
-		1 * dbUtilsMock.extractPortFromJdbcUrl(JDBC_URL) >> -1
+		1 * postgresConnectionProviderMock.provide() >> Optional.empty()
 		0 * _
 		command.empty
 	}
 
-	void "when port can be obtained, command is returned"() {
+	void "when connection can be obtained, command with password in environment is returned"() {
 		given:
 		File file = Mock()
+		PostgresConnection connection = new PostgresConnection('db.internal', 5435, 'stapi_db', USERNAME, PASSWORD, 'stapi_schema')
 
 		when:
-		List<String> command = postgresCommandProvider.provide(file, STEP_NAME)
+		PostgresCommand command = postgresCommandProvider.provide(file).get()
 
 		then:
-		1 * hikariDataSourceMock.jdbcUrl >> JDBC_URL
-		1 * dbUtilsMock.extractPortFromJdbcUrl(JDBC_URL) >> 5432
-		1 * file.absolutePath >> ABSOLUTE_PATH
+		1 * postgresConnectionProviderMock.provide() >> Optional.of(connection)
 		1 * backupAfterStepPropertiesMock.pgDumpPath >> PG_DUMP_PATH
+		1 * file.absolutePath >> ABSOLUTE_PATH
+		1 * backupAfterStepPropertiesMock.role >> ROLE
 		0 * _
-		command.size() == 22
-		command[0] == '"PG_DUMP_PATH"'
-		command[2] == ABSOLUTE_PATH
+		command.arguments() == [PG_DUMP_PATH, '--file', ABSOLUTE_PATH, '--host', 'db.internal', '--port', '5435', '--username', USERNAME,
+				'--role', ROLE, '--no-password', '--verbose', '--format=t', '--blobs', '--section=pre-data', '--section=data',
+				'--section=post-data', '--encoding', 'UTF8', '--schema', 'stapi_schema', 'stapi_db']
+		command.environment() == [PGPASSWORD: PASSWORD]
+		!command.toString().contains(PASSWORD)
+	}
+
+	void "leaves out username, role and password when they are not set"() {
+		given:
+		File file = Mock()
+		PostgresConnection connection = new PostgresConnection('localhost', 5432, 'stapi', null, '', 'stapi')
+
+		when:
+		PostgresCommand command = postgresCommandProvider.provide(file).get()
+
+		then:
+		1 * postgresConnectionProviderMock.provide() >> Optional.of(connection)
+		1 * backupAfterStepPropertiesMock.pgDumpPath >> PG_DUMP_PATH
+		1 * file.absolutePath >> ABSOLUTE_PATH
+		1 * backupAfterStepPropertiesMock.role >> ''
+		0 * _
+		!command.arguments().contains('--username')
+		!command.arguments().contains('--role')
+		command.environment() == [:]
 	}
 
 }

@@ -52,7 +52,7 @@ class BackupFileUtils {
 		String backupStepFileName = getFileName(stepProperties);
 		File backupFile = new File(directory, backupStepFileName);
 		if (backupFile.exists()) {
-			ZonedDateTime lastModified = Instant.ofEpochMilli(directory.lastModified()).atZone(ZoneId.systemDefault());
+			ZonedDateTime lastModified = Instant.ofEpochMilli(backupFile.lastModified()).atZone(ZoneId.systemDefault());
 			String backupStepOlderVersionFileName = getOlderVersionFileName(stepProperties, lastModified);
 			File dest = new File(directory, backupStepOlderVersionFileName);
 			if (!backupFile.renameTo(dest)) {

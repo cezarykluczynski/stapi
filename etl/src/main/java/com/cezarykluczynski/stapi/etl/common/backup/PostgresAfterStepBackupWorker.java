@@ -9,7 +9,6 @@ import org.springframework.batch.core.step.StepExecution;
 import org.springframework.stereotype.Service;
 
 import java.io.File;
-import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.TimeUnit;
 
@@ -43,14 +42,17 @@ public class PostgresAfterStepBackupWorker implements AfterStepBackupWorker {
 		}
 
 		File backupFile = backupFileOptional.get();
-		List<String> command = postgresCommandProvider.provide(backupFile, stepName);
-		if (command.isEmpty()) {
+		Optional<PostgresCommand> commandOptional = postgresCommandProvider.provide(backupFile);
+		if (commandOptional.isEmpty()) {
+			log.error("Skipping PostgreSQL backup for step {}, because no pg_dump command could be built.", stepName);
 			return;
 		}
-		log.info("Postgres backup command is: {}", String.join(" ", command));
+		PostgresCommand command = commandOptional.get();
+		log.info("Postgres backup command is: {}", command);
 		File postgresOutput = backupFileUtils.createTempFile("stapi_pg_output.txt");
 		File postgresError = backupFileUtils.createTempFile("stapi_pg_error.txt");
-		ProcessBuilder processBuilder = backupFileUtils.createProcessBuilder(command, postgresOutput, postgresError);
+		ProcessBuilder processBuilder = backupFileUtils.createProcessBuilder(command.arguments(), postgresOutput, postgresError);
+		processBuilder.environment().putAll(command.environment());
 		int exitCode;
 		try {
 			Process process = processBuilder.start();

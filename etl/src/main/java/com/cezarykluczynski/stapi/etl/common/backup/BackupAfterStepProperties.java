@@ -13,4 +13,9 @@ public class BackupAfterStepProperties {
 
 	private String pgDumpPath;
 
+	/**
+	 * Role passed to pg_dump as --role; empty means none.
+	 */
+	private String role;
+
 }

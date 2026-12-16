@@ -45,7 +45,7 @@ class PostgresAfterStepBackupWorkerTest extends Specification {
 		0 * _
 	}
 
-	void "does nothing more when command is empty"() {
+	void "does nothing more when command cannot be built"() {
 		given:
 		StepExecution stepExecution = new StepExecution(STEP_NAME, null)
 		StepProperties stepProperties = Mock()
@@ -57,7 +57,7 @@ class PostgresAfterStepBackupWorkerTest extends Specification {
 		then:
 		1 * backupFileUtilsMock.validateSourceDirectoryExistence() >> true
 		1 * backupFileUtilsMock.createBackupFile(stepExecution, stepProperties) >> Optional.of(backupFile)
-		1 * postgresCommandProviderMock.provide(backupFile, STEP_NAME) >> []
+		1 * postgresCommandProviderMock.provide(backupFile) >> Optional.empty()
 		0 * _
 	}
 
@@ -68,7 +68,9 @@ class PostgresAfterStepBackupWorkerTest extends Specification {
 		File backupFile = Mock()
 		File postgresOutput = Mock()
 		File postgresError = Mock()
-		List<String> command = List.of('echo', 'test')
+		List<String> arguments = List.of('echo', 'test')
+		PostgresCommand command = new PostgresCommand(arguments, [PGPASSWORD: 'PASSWORD'])
+		ProcessBuilder processBuilder = new ProcessBuilder(arguments)
 
 		when:
 		postgresAfterStepBackupWorker.backupStep(stepExecution, stepProperties)
@@ -76,11 +78,12 @@ class PostgresAfterStepBackupWorkerTest extends Specification {
 		then:
 		1 * backupFileUtilsMock.validateSourceDirectoryExistence() >> true
 		1 * backupFileUtilsMock.createBackupFile(stepExecution, stepProperties) >> Optional.of(backupFile)
-		1 * postgresCommandProviderMock.provide(backupFile, STEP_NAME) >> command
+		1 * postgresCommandProviderMock.provide(backupFile) >> Optional.of(command)
 		1 * backupFileUtilsMock.createTempFile('stapi_pg_output.txt') >> postgresOutput
 		1 * backupFileUtilsMock.createTempFile('stapi_pg_error.txt') >> postgresError
-		1 * backupFileUtilsMock.createProcessBuilder(command, postgresOutput, postgresError) >> new ProcessBuilder(command)
+		1 * backupFileUtilsMock.createProcessBuilder(arguments, postgresOutput, postgresError) >> processBuilder
 		0 * _
+		processBuilder.environment()['PGPASSWORD'] == 'PASSWORD'
 	}
 
 }
