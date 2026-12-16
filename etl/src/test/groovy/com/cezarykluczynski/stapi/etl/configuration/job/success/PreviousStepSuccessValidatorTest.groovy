@@ -1,6 +1,7 @@
 package com.cezarykluczynski.stapi.etl.configuration.job.success
 
 import com.cezarykluczynski.stapi.etl.common.service.step.diff.StepDiff
+import com.cezarykluczynski.stapi.etl.common.service.step.diff.StepDiffProperties
 import com.cezarykluczynski.stapi.etl.common.service.step.diff.StepDiffProvider
 import com.google.common.collect.Lists
 import org.springframework.batch.core.step.StepExecution
@@ -13,12 +14,14 @@ class PreviousStepSuccessValidatorTest extends Specification {
 
 	private StepSuccessParametersProvider stepSuccessParametersProviderMock
 	private StepDiffProvider stepDiffProviderMock
+	private StepDiffProperties stepDiffProperties
 	private PreviousStepSuccessValidator previousStepSuccessValidator
 
 	void setup() {
 		stepSuccessParametersProviderMock = Mock()
 		stepDiffProviderMock = Mock()
-		previousStepSuccessValidator = new PreviousStepSuccessValidator(stepSuccessParametersProviderMock, stepDiffProviderMock)
+		stepDiffProperties = new StepDiffProperties()
+		previousStepSuccessValidator = new PreviousStepSuccessValidator(stepSuccessParametersProviderMock, stepDiffProviderMock, stepDiffProperties)
 	}
 
 	@Unroll('when step has diff #stepDiff and parameters #stepSuccessParameters, #result is returned')
@@ -66,6 +69,21 @@ class PreviousStepSuccessValidatorTest extends Specification {
 		stepDiffOf(2, 5, 100, 103) | parametersOf(null, 2, null, 5)       | true
 		stepDiffOf(2, 5, 100, 103) | parametersOf(null, 3, null, 6)       | true
 		stepDiffOf(2, 5, 100, 103) | parametersOf(null, null, null, null) | true
+	}
+
+	void "considers step that did not pass validation successful when it should not stop the ETL"() {
+		given:
+		StepExecution stepExecution = new StepExecution(STEP_NAME, null)
+		stepDiffProperties.stopOnValidationFailure = false
+
+		when:
+		boolean result = previousStepSuccessValidator.wasSuccessful(stepExecution)
+
+		then:
+		1 * stepDiffProviderMock.provide(stepExecution) >> stepDiffOf(2, 5, 100, 103)
+		1 * stepSuccessParametersProviderMock.getStepSuccessParameters(STEP_NAME) >> parametersOf(1, null, 4, null)
+		0 * _
+		result
 	}
 
 	private static StepDiff stepDiffOf(int uniquePreviousNamesSize, int uniqueCurrentNamesSize, int previousNamesSize, int currentNamesSize) {

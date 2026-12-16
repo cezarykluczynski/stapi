@@ -16,6 +16,8 @@ by hand.
   completes, `NextJobRunner` launches the next one only if `PreviousStepSuccessValidator` accepts it. The validator
   compares entity names produced by the step against the previous version of STAPI (`StepDiffProvider`, default
   https://stapi.co/) using thresholds from `StepSuccessParametersProvider` (default: nothing removed, at most 1% added).
+  With `etl.diff-logger-after-step.stopOnValidationFailure=false` (the default for now, as stapi.co still serves 2023-05
+  data) a failed validation is logged, but the next step runs anyway.
 - A full run takes ~5 days, mostly because the wikis are rate-limited (`source.mediawiki.*.minimalInterval`).
   **Never start the ETL from an agent session.**
 - Optional `pg_dump` after each step: `common/backup` (`etl.backup-after-step.*`); connection details come from

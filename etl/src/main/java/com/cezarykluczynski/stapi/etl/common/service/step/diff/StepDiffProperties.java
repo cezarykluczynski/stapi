@@ -13,4 +13,10 @@ public class StepDiffProperties {
 
 	private String currentVersionUrl;
 
+	/**
+	 * Whether a step whose diff exceeds the thresholds from StepSuccessParametersProvider stops the ETL. When false, the
+	 * diff and the validation result are still logged, but the next step runs anyway.
+	 */
+	private boolean stopOnValidationFailure = true;
+
 }

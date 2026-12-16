@@ -1,6 +1,7 @@
 package com.cezarykluczynski.stapi.etl.configuration.job.success;
 
 import com.cezarykluczynski.stapi.etl.common.service.step.diff.StepDiff;
+import com.cezarykluczynski.stapi.etl.common.service.step.diff.StepDiffProperties;
 import com.cezarykluczynski.stapi.etl.common.service.step.diff.StepDiffProvider;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -14,8 +15,21 @@ public class PreviousStepSuccessValidator {
 
 	private final StepSuccessParametersProvider stepSuccessParametersProvider;
 	private final StepDiffProvider stepDiffProvider;
+	private final StepDiffProperties stepDiffProperties;
 
 	public boolean wasSuccessful(StepExecution stepExecution) {
+		if (passesValidation(stepExecution)) {
+			return true;
+		}
+		if (!stepDiffProperties.isStopOnValidationFailure()) {
+			log.warn("Step {} did not pass validation, but the ETL continues, as set by etl.diff-logger-after-step.stopOnValidationFailure.",
+					stepExecution.getStepName());
+			return true;
+		}
+		return false;
+	}
+
+	private boolean passesValidation(StepExecution stepExecution) {
 		String stepName = stepExecution.getStepName();
 		final StepDiff stepDiff = stepDiffProvider.provide(stepExecution);
 		final StepSuccessParameters stepSuccessParameters = stepSuccessParametersProvider.getStepSuccessParameters(stepName);
