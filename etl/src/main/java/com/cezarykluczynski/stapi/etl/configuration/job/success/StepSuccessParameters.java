@@ -1,9 +1,9 @@
 package com.cezarykluczynski.stapi.etl.configuration.job.success;
 
 import lombok.Builder;
-import lombok.Data;
+import lombok.Value;
 
-@Data
+@Value
 @Builder
 public class StepSuccessParameters {
 

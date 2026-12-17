@@ -87,7 +87,7 @@ class S3CheckpointStoreTest extends Specification {
 				.build()
 		ListObjectsV2Response secondPage = ListObjectsV2Response.builder()
 				.contents(s3Object(runPrefix + 'step_09_CREATE_ORGANIZATIONS.sql'), s3Object(runPrefix + 'step_99_CREATE_X.backup'),
-						s3Object(runPrefix + 'notes.txt'), s3Object(runPrefix + 'older/step_50_CREATE_Y.sql'))
+						s3Object(runPrefix + 'step_11_CREATE_OCCUPATIONS.json'), s3Object(runPrefix + 'older/step_50_CREATE_Y.sql'))
 				.isTruncated(false)
 				.build()
 
@@ -104,6 +104,31 @@ class S3CheckpointStoreTest extends Specification {
 		requests*.bucket() == [BUCKET, BUCKET]
 		requests*.prefix() == [runPrefix, runPrefix]
 		requests*.continuationToken() == [null, 'TOKEN']
+	}
+
+	void "uploads report next to the checkpoint"() {
+		when:
+		boolean result = s3CheckpointStore.uploadReport('{}'.bytes, 3, 'CREATE_SEASONS')
+
+		then:
+		1 * s3ClientMock.putObject(_ as PutObjectRequest, _ as RequestBody) >> { PutObjectRequest request, RequestBody requestBody ->
+			assert request.bucket() == BUCKET
+			assert request.key() == '2026-12/step_03_CREATE_SEASONS.json'
+			assert request.contentType() == 'application/json'
+			PutObjectResponse.builder().build()
+		}
+		0 * _
+		result
+	}
+
+	void "returns false when report upload fails"() {
+		when:
+		boolean result = s3CheckpointStore.uploadReport('{}'.bytes, 3, 'CREATE_SEASONS')
+
+		then:
+		1 * s3ClientMock.putObject(_ as PutObjectRequest, _ as RequestBody) >> { throw SdkClientException.create('network') }
+		0 * _
+		!result
 	}
 
 	void "finds no checkpoint when the run has none"() {

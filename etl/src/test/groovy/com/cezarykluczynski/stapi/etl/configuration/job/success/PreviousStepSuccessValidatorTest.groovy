@@ -3,6 +3,7 @@ package com.cezarykluczynski.stapi.etl.configuration.job.success
 import com.cezarykluczynski.stapi.etl.common.service.step.diff.StepDiff
 import com.cezarykluczynski.stapi.etl.common.service.step.diff.StepDiffProperties
 import com.cezarykluczynski.stapi.etl.common.service.step.diff.StepDiffProvider
+import com.cezarykluczynski.stapi.etl.common.service.step.diff.StepDiffUnavailableException
 import com.google.common.collect.Lists
 import org.springframework.batch.core.step.StepExecution
 import spock.lang.Specification
@@ -84,6 +85,54 @@ class PreviousStepSuccessValidatorTest extends Specification {
 		1 * stepSuccessParametersProviderMock.getStepSuccessParameters(STEP_NAME) >> parametersOf(1, null, 4, null)
 		0 * _
 		result
+	}
+
+	void "returns validation result with limits"() {
+		given:
+		StepExecution stepExecution = new StepExecution(STEP_NAME, null)
+		StepSuccessParameters limits = parametersOf(2, null, 4, null)
+
+		when:
+		StepValidation stepValidation = previousStepSuccessValidator.validate(stepExecution)
+
+		then:
+		1 * stepDiffProviderMock.provide(stepExecution) >> stepDiffOf(2, 5, 100, 103)
+		1 * stepSuccessParametersProviderMock.getStepSuccessParameters(STEP_NAME) >> limits
+		0 * _
+		stepValidation == new StepValidation(StepValidation.Outcome.FAILED, true, false, limits)
+	}
+
+	void "handles unavailable diff like a failed validation, instead of throwing"() {
+		given:
+		StepExecution stepExecution = new StepExecution(STEP_NAME, null)
+		stepDiffProperties.stopOnValidationFailure = stopOnValidationFailure
+
+		when:
+		boolean result = previousStepSuccessValidator.wasSuccessful(stepExecution)
+
+		then:
+		1 * stepDiffProviderMock.provide(stepExecution) >> { throw new StepDiffUnavailableException() }
+		0 * _
+		result == !stopOnValidationFailure
+
+		where:
+		stopOnValidationFailure << [true, false]
+	}
+
+	void "stops the ETL only when step was not validated successfully and it is configured so"() {
+		given:
+		stepDiffProperties.stopOnValidationFailure = stopOnValidationFailure
+
+		expect:
+		previousStepSuccessValidator.stopsEtl(new StepValidation(outcome, null, null, null)) == result
+
+		where:
+		outcome                            | stopOnValidationFailure | result
+		StepValidation.Outcome.PASSED      | true                    | false
+		StepValidation.Outcome.FAILED      | true                    | true
+		StepValidation.Outcome.FAILED      | false                   | false
+		StepValidation.Outcome.UNAVAILABLE | true                    | true
+		StepValidation.Outcome.UNAVAILABLE | false                   | false
 	}
 
 	private static StepDiff stepDiffOf(int uniquePreviousNamesSize, int uniqueCurrentNamesSize, int previousNamesSize, int currentNamesSize) {

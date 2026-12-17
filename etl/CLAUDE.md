@@ -43,6 +43,11 @@ by hand.
   pages are kept in S3 instead, for tasks without a lasting disk (Fargate); both stores share `PersistentPageCacheLayout`.
   If S3 cannot be accessed at startup, or an existing manifest cannot be read, the ETL stops, as an empty manifest would replace it.
   S3 clients for all features come from `common/aws/S3ClientFactory` (profile from `STAPI_AWS_PROFILE`, else the default chain).
+- Step reports (`etl.step-report.enabled`, `common/service/step/report`, off by default): after each step, also a failed one, a
+  JSON file with what is also logged (diff, validation outcome and limits, page fetches, failures), written to
+  `etl.step-report.directory` and uploaded next to the S3 checkpoint. Field names in `StepReport` are a contract; renaming or
+  removing one needs a new `formatVersion`.
+- A step whose diff is unavailable (stapi.co or the local API cannot be read) is handled like one that failed validation.
 - After each step `StepPageFetchStatisticsLogger` logs how pages were obtained: `getPage` calls (primary from the reader,
   secondary from processors), redirects, parse requests, cache hits, all wiki requests, and time spent on them.
 

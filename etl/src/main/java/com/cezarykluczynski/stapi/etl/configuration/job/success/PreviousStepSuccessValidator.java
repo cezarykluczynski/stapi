@@ -3,6 +3,7 @@ package com.cezarykluczynski.stapi.etl.configuration.job.success;
 import com.cezarykluczynski.stapi.etl.common.service.step.diff.StepDiff;
 import com.cezarykluczynski.stapi.etl.common.service.step.diff.StepDiffProperties;
 import com.cezarykluczynski.stapi.etl.common.service.step.diff.StepDiffProvider;
+import com.cezarykluczynski.stapi.etl.common.service.step.diff.StepDiffUnavailableException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.batch.core.step.StepExecution;
@@ -18,51 +19,57 @@ public class PreviousStepSuccessValidator {
 	private final StepDiffProperties stepDiffProperties;
 
 	public boolean wasSuccessful(StepExecution stepExecution) {
-		if (passesValidation(stepExecution)) {
+		String stepName = stepExecution.getStepName();
+		StepValidation stepValidation = validate(stepExecution);
+		if (stepValidation.outcome() == StepValidation.Outcome.PASSED) {
 			return true;
 		}
-		if (!stepDiffProperties.isStopOnValidationFailure()) {
-			log.warn("Step {} did not pass validation, but the ETL continues, as set by etl.diff-logger-after-step.stopOnValidationFailure.",
-					stepExecution.getStepName());
-			return true;
+		if (stepValidation.outcome() == StepValidation.Outcome.UNAVAILABLE) {
+			log.warn("Step {} could not be validated, because there is no diff for it.", stepName);
 		}
-		return false;
+		if (Boolean.FALSE.equals(stepValidation.addedWithinLimit())) {
+			log.info("Added entries for step {} were not matched with the required parameters: {}.", stepName, stepValidation.limits());
+		}
+		if (Boolean.FALSE.equals(stepValidation.removedWithinLimit())) {
+			log.info("Removed entries for step {} were not matched with the required parameters: {}.", stepName, stepValidation.limits());
+		}
+		if (stopsEtl(stepValidation)) {
+			return false;
+		}
+		log.warn("Step {} did not pass validation, but the ETL continues, as set by etl.diff-logger-after-step.stopOnValidationFailure.", stepName);
+		return true;
 	}
 
-	private boolean passesValidation(StepExecution stepExecution) {
-		String stepName = stepExecution.getStepName();
-		final StepDiff stepDiff = stepDiffProvider.provide(stepExecution);
-		final StepSuccessParameters stepSuccessParameters = stepSuccessParametersProvider.getStepSuccessParameters(stepName);
-		final int uniquePreviousNamesSize = stepDiff.getUniquePreviousNames().size();
-		final int uniqueCurrentNamesSize = stepDiff.getUniqueCurrentNames().size();
-		final double uniquePreviousNamesPercentage = 100 * (double) uniquePreviousNamesSize / (double) stepDiff.getPreviousNamesSize();
-		final double uniqueCurrentNamesPercentage = 100 * (double) uniqueCurrentNamesSize / (double) stepDiff.getCurrentNamesSize();
-		boolean addedOk;
-		if (stepSuccessParameters.getMaxEntriesAdded() != null) {
-			addedOk = stepSuccessParameters.getMaxEntriesAdded() >= uniqueCurrentNamesSize;
-		} else if (stepSuccessParameters.getMaxEntriesAddedPercentage() != null) {
-			addedOk = stepSuccessParameters.getMaxEntriesAddedPercentage() >= uniqueCurrentNamesPercentage;
-		} else {
-			addedOk = true;
+	/**
+	 * Validates the step without logging the result.
+	 */
+	public StepValidation validate(StepExecution stepExecution) {
+		final StepDiff stepDiff;
+		try {
+			stepDiff = stepDiffProvider.provide(stepExecution);
+		} catch (StepDiffUnavailableException e) {
+			return StepValidation.notValidated(StepValidation.Outcome.UNAVAILABLE);
 		}
-		if (!addedOk) {
-			log.info("Added entries for step {} were not matched with the required parameters: {}.", stepName, stepSuccessParameters);
-		}
+		StepSuccessParameters limits = stepSuccessParametersProvider.getStepSuccessParameters(stepExecution.getStepName());
+		boolean removedWithinLimit = isWithinLimit(stepDiff.getUniquePreviousNames().size(), stepDiff.getPreviousNamesSize(),
+				limits.getMaxEntriesRemoved(), limits.getMaxEntriesRemovedPercentage());
+		boolean addedWithinLimit = isWithinLimit(stepDiff.getUniqueCurrentNames().size(), stepDiff.getCurrentNamesSize(),
+				limits.getMaxEntriesAdded(), limits.getMaxEntriesAddedPercentage());
+		return StepValidation.of(removedWithinLimit, addedWithinLimit, limits);
+	}
 
+	/**
+	 * @return whether the next step must not run after this validation result
+	 */
+	public boolean stopsEtl(StepValidation stepValidation) {
+		return stepValidation.outcome() != StepValidation.Outcome.PASSED && stepDiffProperties.isStopOnValidationFailure();
+	}
 
-		boolean removedOk;
-		if (stepSuccessParameters.getMaxEntriesRemoved() != null) {
-			removedOk = stepSuccessParameters.getMaxEntriesRemoved() >= uniquePreviousNamesSize;
-		} else if (stepSuccessParameters.getMaxEntriesRemovedPercentage() != null) {
-			removedOk = stepSuccessParameters.getMaxEntriesRemovedPercentage() >= uniquePreviousNamesPercentage;
-		} else {
-			removedOk = true;
+	private static boolean isWithinLimit(int uniqueNamesSize, int allNamesSize, Integer maxEntries, Double maxEntriesPercentage) {
+		if (maxEntries != null) {
+			return maxEntries >= uniqueNamesSize;
 		}
-		if (!removedOk) {
-			log.info("Removed entries for step {} were not matched with the required parameters: {}.", stepName, stepSuccessParameters);
-		}
-
-		return addedOk && removedOk;
+		return maxEntriesPercentage == null || maxEntriesPercentage >= 100 * (double) uniqueNamesSize / (double) allNamesSize;
 	}
 
 }

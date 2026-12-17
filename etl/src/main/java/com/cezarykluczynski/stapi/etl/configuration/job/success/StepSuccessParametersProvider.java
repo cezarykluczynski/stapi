@@ -2,7 +2,6 @@ package com.cezarykluczynski.stapi.etl.configuration.job.success;
 
 import com.cezarykluczynski.stapi.etl.util.constant.StepName;
 import com.google.common.collect.ImmutableMap;
-import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import org.springframework.stereotype.Service;
 
 import java.util.Map;
@@ -38,7 +37,6 @@ public class StepSuccessParametersProvider {
 					.build())
 			.build();
 
-	@SuppressFBWarnings("EI_EXPOSE_REP")
 	public StepSuccessParameters getStepSuccessParameters(String stepName) {
 		if (PARAMETERS.containsKey(stepName)) {
 			return PARAMETERS.get(stepName);

@@ -32,7 +32,9 @@ import java.util.stream.Stream;
 @ConditionalOnProperty(value = "etl.checkpoint.s3.enabled", havingValue = "true")
 public class S3CheckpointStore {
 
-	private static final String FILE_NAME_TEMPLATE = "step_%s_%s.sql";
+	private static final String FILE_NAME_TEMPLATE = "step_%s_%s.%s";
+	private static final String CHECKPOINT_EXTENSION = "sql";
+	private static final String REPORT_EXTENSION = "json";
 	private static final String SEPARATOR = "/";
 	private static final String PAD_CHAR = "0";
 	private static final int PAD_LENGTH = 2;
@@ -43,7 +45,7 @@ public class S3CheckpointStore {
 	private final CheckpointS3Properties checkpointS3Properties;
 
 	public boolean upload(File backupFile, Integer stepOrder, String stepName) {
-		String key = createKey(stepOrder, stepName);
+		String key = createKey(stepOrder, stepName, CHECKPOINT_EXTENSION);
 		Stopwatch stopwatch = Stopwatch.createStarted();
 		try {
 			PutObjectRequest putObjectRequest = PutObjectRequest.builder()
@@ -56,6 +58,25 @@ public class S3CheckpointStore {
 			return false;
 		}
 		log.info("Checkpoint for step {} uploaded to S3 key {} in {} seconds.", stepName, key, stopwatch.elapsed(TimeUnit.SECONDS));
+		return true;
+	}
+
+	/**
+	 * Uploads the JSON report of the step next to its checkpoint. A failed step has a report, but no checkpoint.
+	 */
+	public boolean uploadReport(byte[] report, Integer stepOrder, String stepName) {
+		String key = createKey(stepOrder, stepName, REPORT_EXTENSION);
+		try {
+			s3Client.putObject(PutObjectRequest.builder()
+					.bucket(checkpointS3Properties.getBucket())
+					.key(key)
+					.contentType("application/json")
+					.build(), RequestBody.fromBytes(report));
+		} catch (SdkException e) {
+			log.error("Failed to upload report for step {} to S3 key {}.", stepName, key, e);
+			return false;
+		}
+		log.info("Report for step {} uploaded to S3 key {}.", stepName, key);
 		return true;
 	}
 
@@ -97,8 +118,9 @@ public class S3CheckpointStore {
 		log.info("Checkpoint {} downloaded from S3 in {} seconds.", key, stopwatch.elapsed(TimeUnit.SECONDS));
 	}
 
-	private String createKey(Integer stepOrder, String stepName) {
-		String fileName = String.format(FILE_NAME_TEMPLATE, StringUtils.leftPad(String.valueOf(stepOrder), PAD_LENGTH, PAD_CHAR), stepName);
+	private String createKey(Integer stepOrder, String stepName, String extension) {
+		String fileName = String.format(FILE_NAME_TEMPLATE, StringUtils.leftPad(String.valueOf(stepOrder), PAD_LENGTH, PAD_CHAR), stepName,
+				extension);
 		return createRunPrefix() + fileName;
 	}
 
