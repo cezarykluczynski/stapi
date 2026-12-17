@@ -37,6 +37,14 @@ class PersistentPageCacheTest extends Specification {
 		thrown(StapiRuntimeException)
 	}
 
+	void "does not require a directory with the S3 store"() {
+		when:
+		createCache(new PersistentPageCacheProperties(enabled: true, store: PersistentPageCacheProperties.STORE_S3))
+
+		then:
+		notThrown(StapiRuntimeException)
+	}
+
 	void "does nothing when disabled"() {
 		given:
 		PersistentPageCache persistentPageCache = createCache(new PersistentPageCacheProperties())
@@ -84,6 +92,26 @@ class PersistentPageCacheTest extends Specification {
 		0 * _
 		pageBodyAgain == PAGE_BODY
 		pageFetchStatistics.get(PageFetchEvent.PERSISTENT_CACHE_HIT) == 2
+	}
+
+	void "does not replace the stored manifest after it could not be loaded"() {
+		given:
+		PersistentPageCache persistentPageCache = createCache(new PersistentPageCacheProperties(enabled: true, directory: 'directory'))
+
+		when:
+		persistentPageCache.get(TITLE, MEDIA_WIKI_SOURCE)
+
+		then:
+		1 * persistentPageCacheStoreMock.loadManifest(MEDIA_WIKI_SOURCE) >> { throw new StapiRuntimeException('manifest') }
+		0 * _
+		thrown(StapiRuntimeException)
+
+		when:
+		persistentPageCache.stepEnded(Mock(StepExecution))
+		persistentPageCache.saveManifests()
+
+		then:
+		0 * _
 	}
 
 	void "skips validation when nothing is cached yet"() {

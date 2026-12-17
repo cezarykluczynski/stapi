@@ -39,7 +39,10 @@ by hand.
   default): keeps `action=parse` responses in a local directory between runs. On first use per wiki, every cached page is
   checked with batched `prop=info` requests (50 titles each); a page whose `touched` time is after its fetch is dropped and
   fetched again. Separate from the in-run caches (`pagesCache`, `PageCacheStorage`). Pages are read through
-  `PageBodyProvider`.
+  `PageBodyProvider`. With `etl.persistent-page-cache.store=s3` (`S3PersistentPageCacheStore`, `etl.persistent-page-cache.s3.*`)
+  pages are kept in S3 instead, for tasks without a lasting disk (Fargate); both stores share `PersistentPageCacheLayout`.
+  If S3 cannot be accessed at startup, or an existing manifest cannot be read, the ETL stops, as an empty manifest would replace it.
+  S3 clients for all features come from `common/aws/S3ClientFactory` (profile from `STAPI_AWS_PROFILE`, else the default chain).
 - After each step `StepPageFetchStatisticsLogger` logs how pages were obtained: `getPage` calls (primary from the reader,
   secondary from processors), redirects, parse requests, cache hits, all wiki requests, and time spent on them.
 

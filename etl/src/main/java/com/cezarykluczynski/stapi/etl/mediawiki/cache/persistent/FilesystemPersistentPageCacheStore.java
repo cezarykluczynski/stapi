@@ -4,46 +4,36 @@ import com.cezarykluczynski.stapi.etl.mediawiki.api.enums.MediaWikiSource;
 import com.cezarykluczynski.stapi.etl.mediawiki.statistics.PageFetchEvent;
 import com.cezarykluczynski.stapi.etl.mediawiki.statistics.PageFetchStatistics;
 import com.google.common.collect.Maps;
-import com.google.common.hash.Hashing;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.lang3.StringUtils;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 
-import java.io.BufferedReader;
 import java.io.IOException;
-import java.io.InputStreamReader;
 import java.io.OutputStream;
-import java.io.OutputStreamWriter;
-import java.io.Writer;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.nio.file.StandardCopyOption;
 import java.time.Instant;
-import java.util.Locale;
 import java.util.Map;
 import java.util.zip.GZIPInputStream;
 import java.util.zip.GZIPOutputStream;
 
 /**
- * Keeps pages in a local directory: {@code <directory>/<source>/pages/<ab>/<sha256 of title>.xml.gz}, and per source a
- * manifest {@code <directory>/<source>/manifest.tsv.gz} with one {@code <fetch start epoch millis><TAB><title>} line per page.
+ * Keeps pages in a local directory, in the layout described in {@link PersistentPageCacheLayout}.
  * Files are written to a temporary file first and then moved, so an interrupted run never leaves a half-written file.
  * Reads, read and write failures are counted in PageFetchStatistics; failures are also logged, and never stop the ETL.
  */
 @Slf4j
 @Service
 @RequiredArgsConstructor
+@ConditionalOnProperty(value = "etl.persistent-page-cache.store", havingValue = PersistentPageCacheProperties.STORE_FILESYSTEM,
+		matchIfMissing = true)
 public class FilesystemPersistentPageCacheStore implements PersistentPageCacheStore {
 
-	private static final String MANIFEST = "manifest.tsv.gz";
-	private static final String PAGES = "pages";
-	private static final String PAGE_EXTENSION = ".xml.gz";
 	private static final String TEMPORARY_EXTENSION = ".tmp";
-	private static final String SEPARATOR = "\t";
-	private static final int HASH_DIRECTORY_LENGTH = 2;
 
 	private final PersistentPageCacheProperties persistentPageCacheProperties;
 
@@ -51,19 +41,12 @@ public class FilesystemPersistentPageCacheStore implements PersistentPageCacheSt
 
 	@Override
 	public Map<String, Instant> loadManifest(MediaWikiSource mediaWikiSource) {
-		Map<String, Instant> fetchTimes = Maps.newHashMap();
-		Path manifest = sourceDirectory(mediaWikiSource).resolve(MANIFEST);
+		Path manifest = manifestPath(mediaWikiSource);
 		if (!Files.exists(manifest)) {
-			return fetchTimes;
+			return Maps.newHashMap();
 		}
-		try (BufferedReader reader = new BufferedReader(new InputStreamReader(new GZIPInputStream(Files.newInputStream(manifest)),
-				StandardCharsets.UTF_8))) {
-			String line;
-			while ((line = reader.readLine()) != null) {
-				fetchTimes.put(StringUtils.substringAfter(line, SEPARATOR),
-						Instant.ofEpochMilli(Long.parseLong(StringUtils.substringBefore(line, SEPARATOR))));
-			}
-			return fetchTimes;
+		try (GZIPInputStream inputStream = new GZIPInputStream(Files.newInputStream(manifest))) {
+			return PersistentPageCacheLayout.readManifest(inputStream);
 		} catch (IOException | RuntimeException e) {
 			pageFetchStatistics.record(PageFetchEvent.PERSISTENT_STORE_READ_FAILURE);
 			log.error("Could not read persistent page cache manifest {}, starting with an empty cache", manifest, e);
@@ -73,15 +56,9 @@ public class FilesystemPersistentPageCacheStore implements PersistentPageCacheSt
 
 	@Override
 	public void saveManifest(MediaWikiSource mediaWikiSource, Map<String, Instant> fetchTimes) {
-		Path manifest = sourceDirectory(mediaWikiSource).resolve(MANIFEST);
+		Path manifest = manifestPath(mediaWikiSource);
 		try {
-			writeAtomically(manifest, outputStream -> {
-				Writer writer = new OutputStreamWriter(outputStream, StandardCharsets.UTF_8);
-				for (Map.Entry<String, Instant> entry : fetchTimes.entrySet()) {
-					writer.write(entry.getValue().toEpochMilli() + SEPARATOR + entry.getKey() + "\n");
-				}
-				writer.flush();
-			});
+			writeAtomically(manifest, outputStream -> PersistentPageCacheLayout.writeManifest(fetchTimes, outputStream));
 		} catch (IOException e) {
 			pageFetchStatistics.record(PageFetchEvent.PERSISTENT_STORE_WRITE_FAILURE);
 			log.error("Could not save persistent page cache manifest {}", manifest, e);
@@ -128,13 +105,12 @@ public class FilesystemPersistentPageCacheStore implements PersistentPageCacheSt
 		}
 	}
 
-	private Path sourceDirectory(MediaWikiSource mediaWikiSource) {
-		return Paths.get(persistentPageCacheProperties.getDirectory()).resolve(mediaWikiSource.name().toLowerCase(Locale.ROOT));
+	private Path manifestPath(MediaWikiSource mediaWikiSource) {
+		return Paths.get(persistentPageCacheProperties.getDirectory()).resolve(PersistentPageCacheLayout.manifestPath(mediaWikiSource));
 	}
 
 	private Path pagePath(MediaWikiSource mediaWikiSource, String title) {
-		String hash = Hashing.sha256().hashString(title, StandardCharsets.UTF_8).toString();
-		return sourceDirectory(mediaWikiSource).resolve(PAGES).resolve(hash.substring(0, HASH_DIRECTORY_LENGTH)).resolve(hash + PAGE_EXTENSION);
+		return Paths.get(persistentPageCacheProperties.getDirectory()).resolve(PersistentPageCacheLayout.pagePath(mediaWikiSource, title));
 	}
 
 	private static void writeAtomically(Path target, GzipContentWriter contentWriter) throws IOException {

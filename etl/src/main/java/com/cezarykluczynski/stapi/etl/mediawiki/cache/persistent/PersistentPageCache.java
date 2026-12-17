@@ -45,8 +45,10 @@ public class PersistentPageCache implements StepLogger {
 	@SuppressFBWarnings("EI_EXPOSE_REP2")
 	public PersistentPageCache(PersistentPageCacheProperties persistentPageCacheProperties, PersistentPageCacheStore persistentPageCacheStore,
 			PersistentPageCacheValidator persistentPageCacheValidator, PageFetchStatistics pageFetchStatistics) {
-		if (persistentPageCacheProperties.isEnabled() && StringUtils.isBlank(persistentPageCacheProperties.getDirectory())) {
-			throw new StapiRuntimeException("Property etl.persistent-page-cache.directory is required when the persistent page cache is enabled");
+		boolean filesystemStore = PersistentPageCacheProperties.STORE_FILESYSTEM.equals(persistentPageCacheProperties.getStore());
+		if (persistentPageCacheProperties.isEnabled() && filesystemStore && StringUtils.isBlank(persistentPageCacheProperties.getDirectory())) {
+			throw new StapiRuntimeException("Property etl.persistent-page-cache.directory is required when the persistent page cache is enabled "
+					+ "with the filesystem store");
 		}
 		this.persistentPageCacheProperties = persistentPageCacheProperties;
 		this.persistentPageCacheStore = persistentPageCacheStore;

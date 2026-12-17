@@ -1,7 +1,6 @@
 package com.cezarykluczynski.stapi.etl.common.checkpoint
 
-import software.amazon.awssdk.auth.credentials.ProfileCredentialsProvider
-import software.amazon.awssdk.regions.Region
+import com.cezarykluczynski.stapi.etl.common.aws.S3ClientFactory
 import software.amazon.awssdk.services.s3.S3Client
 import spock.lang.Specification
 
@@ -9,67 +8,41 @@ import java.time.YearMonth
 
 class CheckpointConfigurationTest extends Specification {
 
+	S3ClientFactory s3ClientFactoryMock
 	CheckpointConfiguration checkpointConfiguration
 
 	void setup() {
+		s3ClientFactoryMock = Mock()
 		checkpointConfiguration = new CheckpointConfiguration()
 	}
 
-	void "creates S3 client in configured region"() {
-		given:
-		CheckpointProperties checkpointProperties = new CheckpointProperties(runId: '2026-12')
-		CheckpointS3Properties checkpointS3Properties = new CheckpointS3Properties(enabled: true, bucket: 'BUCKET', region: 'eu-central-1')
-
-		when:
-		S3Client s3Client = checkpointConfiguration.checkpointS3Client(checkpointProperties, checkpointS3Properties)
-
-		then:
-		s3Client.serviceClientConfiguration().region() == Region.EU_CENTRAL_1
-
-		cleanup:
-		s3Client?.close()
-	}
-
-	void "creates S3 client with credentials from profile"() {
+	void "creates S3 client with configured region and profile"() {
 		given:
 		CheckpointProperties checkpointProperties = new CheckpointProperties(runId: '2026-12')
 		CheckpointS3Properties checkpointS3Properties = new CheckpointS3Properties(enabled: true, bucket: 'BUCKET', region: 'eu-central-1',
-				profile: 'stapi-test-profile')
+				profile: 'stapi-admin')
+		S3Client s3Client = Mock()
 
 		when:
-		S3Client s3Client = checkpointConfiguration.checkpointS3Client(checkpointProperties, checkpointS3Properties)
+		S3Client createdS3Client = checkpointConfiguration.checkpointS3Client(checkpointProperties, checkpointS3Properties, s3ClientFactoryMock)
 
 		then:
-		s3Client.serviceClientConfiguration().credentialsProvider() instanceof ProfileCredentialsProvider
-		s3Client.serviceClientConfiguration().region() == Region.EU_CENTRAL_1
-
-		cleanup:
-		s3Client?.close()
-	}
-
-	void "throws exception naming the profile when region cannot be found"() {
-		given:
-		CheckpointProperties checkpointProperties = new CheckpointProperties(runId: '2026-12')
-		CheckpointS3Properties checkpointS3Properties = new CheckpointS3Properties(enabled: true, bucket: 'BUCKET',
-				profile: 'stapi-profile-that-does-not-exist')
-
-		when:
-		checkpointConfiguration.checkpointS3Client(checkpointProperties, checkpointS3Properties)
-
-		then:
-		IllegalStateException exception = thrown(IllegalStateException)
-		exception.message.contains('stapi-profile-that-does-not-exist')
+		1 * s3ClientFactoryMock.create('checkpoints in S3', 'eu-central-1', 'stapi-admin') >> s3Client
+		0 * _
+		createdS3Client == s3Client
+		checkpointProperties.runId == '2026-12'
 	}
 
 	void "throws exception when bucket is missing"() {
 		given:
 		CheckpointProperties checkpointProperties = new CheckpointProperties(runId: '2026-12')
-		CheckpointS3Properties checkpointS3Properties = new CheckpointS3Properties(enabled: true, bucket: bucket, region: 'eu-central-1')
+		CheckpointS3Properties checkpointS3Properties = new CheckpointS3Properties(enabled: true, bucket: bucket)
 
 		when:
-		checkpointConfiguration.checkpointS3Client(checkpointProperties, checkpointS3Properties)
+		checkpointConfiguration.checkpointS3Client(checkpointProperties, checkpointS3Properties, s3ClientFactoryMock)
 
 		then:
+		0 * _
 		thrown(IllegalStateException)
 
 		where:
@@ -79,17 +52,16 @@ class CheckpointConfigurationTest extends Specification {
 	void "uses current month as run id when none is set"() {
 		given:
 		CheckpointProperties checkpointProperties = new CheckpointProperties(runId: runId)
-		CheckpointS3Properties checkpointS3Properties = new CheckpointS3Properties(enabled: true, bucket: 'BUCKET', region: 'eu-central-1')
+		CheckpointS3Properties checkpointS3Properties = new CheckpointS3Properties(enabled: true, bucket: 'BUCKET')
 		String monthBefore = YearMonth.now()
 
 		when:
-		S3Client s3Client = checkpointConfiguration.checkpointS3Client(checkpointProperties, checkpointS3Properties)
+		checkpointConfiguration.checkpointS3Client(checkpointProperties, checkpointS3Properties, s3ClientFactoryMock)
 
 		then:
+		1 * s3ClientFactoryMock.create(*_)
+		0 * _
 		checkpointProperties.runId in [monthBefore, YearMonth.now().toString()]
-
-		cleanup:
-		s3Client?.close()
 
 		where:
 		runId << [null, '', ' ']

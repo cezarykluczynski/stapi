@@ -10,6 +10,10 @@ import java.util.Map;
  */
 public interface PersistentPageCacheStore {
 
+	/**
+	 * @return manifest, empty when none was saved yet; a store that is likely to fail temporarily throws an exception instead of
+	 * returning an empty manifest, because the manifest saved later would replace the stored one
+	 */
 	Map<String, Instant> loadManifest(MediaWikiSource mediaWikiSource);
 
 	void saveManifest(MediaWikiSource mediaWikiSource, Map<String, Instant> fetchTimes);
