@@ -186,7 +186,8 @@ public class BlikiConnector {
 			final Document document = Jsoup.parse(categorytree.getString(sortKey));
 			final Elements categoryTreeSection = document.getElementsByClass("CategoryTreeSection");
 			for (Element element : categoryTreeSection) {
-				final Element first = element.selectFirst("div a");
+				// categories with subcategories start with a link without title, which expands them
+				final Element first = element.selectFirst("div a[title]");
 				if (first == null) {
 					log.warn("For category tree {} found no links.", element);
 					continue;

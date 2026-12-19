@@ -40,7 +40,9 @@ class BlikiConnectorTest extends Specification {
 			'<div class=\\"CategoryTreeChildren\\" style=\\"display:none\\"></div></div><div class=\\"CategoryTreeSection\\">' +
 			'<div class=\\"CategoryTreeItem\\"><span class=\\"CategoryTreeEmptyBullet\\"></span> ' +
 			'<a href=\\"/wiki/Category:Audiobook_performers\\" title=\\"Category:Audiobook performers\\">Audiobook performers</a></div>' +
-			'</div>"}}'
+			'</div><div class=\\"CategoryTreeSection\\"><div class=\\"CategoryTreeItem\\"><span class=\\"CategoryTreeBullet\\">' +
+			'<a class=\\"CategoryTreeToggle\\" data-ct-title=\\"Voice_performers\\" href=\\"/wiki/Category:Voice_performers\\"></a> </span> ' +
+			'<a href=\\"/wiki/Category:Voice_performers\\" title=\\"Category:Voice performers\\">Voice performers</a></div></div>"}}'
 	private BlikiUserDecoratorFactory blikiUserDecoratorFactoryMock
 
 	private MediaWikiMinimalIntervalProvider mediaWikiMinimalIntervalProviderMock
@@ -279,7 +281,8 @@ class BlikiConnectorTest extends Specification {
 		1 * mediaWikiMinimalIntervalProviderMock.memoryAlphaEnInterval >> INTERVAL
 		1 * restTemplateMock.getForEntity(url, String, "{\"depth\":$depth}") >> ResponseEntity.ok(CATEGORY_JSON)
 		0 * _
-		categoryHeaders == [new CategoryHeader(title: 'Animal_performers'), new CategoryHeader(title: 'Audiobook_performers')]
+		categoryHeaders == [new CategoryHeader(title: 'Animal_performers'), new CategoryHeader(title: 'Audiobook_performers'),
+				new CategoryHeader(title: 'Voice_performers')]
 	}
 
 	void "gets raw template transclusions from Memory Alpha EN"() {
