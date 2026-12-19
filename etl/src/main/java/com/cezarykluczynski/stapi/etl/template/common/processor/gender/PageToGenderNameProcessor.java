@@ -43,7 +43,7 @@ public class PageToGenderNameProcessor implements ItemProcessor<Page, Gender> {
 		NameGenderDTO nameGenderDTO = genderizeClient.getNameGender(name);
 
 		if (nameGenderDTO == null) {
-			log.info("Could not determine gender of \"{}\" using external API because response was invalid", item.getTitle());
+			log.info("Could not determine gender of \"{}\" using external API, as it gave no gender for the name", item.getTitle());
 			return null;
 		}
 

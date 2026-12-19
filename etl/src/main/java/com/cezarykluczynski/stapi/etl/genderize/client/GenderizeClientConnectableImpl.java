@@ -6,24 +6,41 @@ import com.google.common.base.Preconditions;
 import com.google.common.collect.Maps;
 import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.math.NumberUtils;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Profile;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
+import org.springframework.web.client.HttpClientErrorException;
+import org.springframework.web.client.RestClientResponseException;
 import org.springframework.web.client.RestTemplate;
 
+import java.time.Duration;
+import java.time.Instant;
 import java.util.Map;
 
+/**
+ * Gets genders of first names from genderize.io. The quota counts names: it is small without an API key, and monthly with one
+ * (source.genderize.apiKey, by default from the environment variable STAPI_GENDERIZE_API_KEY). Once it is used up, no calls are
+ * made until it resets. Errors are logged, and never stop the ETL.
+ */
 @Service
 @Slf4j
 @Profile(SpringProfile.GENDERIZE)
 public class GenderizeClientConnectableImpl implements GenderizeClient {
 
 	private static final long MINIMAL_INTERVAL = 1000L;
+	private static final String LIMIT_HEADER = "X-Rate-Limit-Limit";
+	private static final String RESET_HEADER = "X-Rate-Limit-Reset";
+	private static final Duration DEFAULT_RESET = Duration.ofHours(1);
 
 	private final Map<String, NameGenderDTO> nameGenderCache = Maps.newHashMap();
 
 	private final String apiUrl;
+
+	private final String apiKey;
 
 	private final RestTemplate restTemplate;
 
@@ -31,46 +48,61 @@ public class GenderizeClientConnectableImpl implements GenderizeClient {
 
 	private long lastCallTime;
 
+	private Instant limitedUntil = Instant.MIN;
+
 	@SuppressFBWarnings("EI_EXPOSE_REP2")
-	public GenderizeClientConnectableImpl(@Value("${source.genderize.apiUrl}") String apiUrl, RestTemplate restTemplate) {
+	public GenderizeClientConnectableImpl(@Value("${source.genderize.apiUrl}") String apiUrl, @Value("${source.genderize.apiKey:}") String apiKey,
+			RestTemplate restTemplate) {
 		Preconditions.checkNotNull(apiUrl);
 		this.apiUrl = apiUrl;
+		this.apiKey = apiKey;
 		this.restTemplate = restTemplate;
 	}
 
-	@SuppressFBWarnings("NP_NULL_ON_SOME_PATH_FROM_RETURN_VALUE")
 	public synchronized NameGenderDTO getNameGender(String name) {
-		if (nameGenderCache.containsKey(name)) {
-			final NameGenderDTO nameGenderDTO = nameGenderCache.get(name);
-			if (nameGenderDTO.getGender() == null || nameGenderDTO.getProbability() == null) {
+		if (!nameGenderCache.containsKey(name)) {
+			if (Instant.now().isBefore(limitedUntil)) {
 				return null;
 			}
-			return nameGenderDTO;
+			NameGenderDTO nameGenderDTO = callApi(name);
+			if (nameGenderDTO == null) {
+				return null;
+			}
+			nameGenderCache.put(name, nameGenderDTO);
 		}
 
-		ensureInterval();
+		NameGenderDTO nameGenderDTO = nameGenderCache.get(name);
+		return nameGenderDTO.getGender() == null || nameGenderDTO.getProbability() == null ? null : nameGenderDTO;
+	}
 
+	// exception messages are not logged, because they can contain the request URL, and with it the API key
+	private NameGenderDTO callApi(String name) {
+		ensureInterval();
 		try {
-			String queryUrl = String.format("%s?name=%s", apiUrl, name);
-			final ResponseEntity<NameGenderDTO> nameGenderDTOResponseEntity = restTemplate
-					.getForEntity(queryUrl, NameGenderDTO.class);
+			final ResponseEntity<NameGenderDTO> nameGenderDTOResponseEntity = StringUtils.isBlank(apiKey)
+					? restTemplate.getForEntity(apiUrl + "?name={name}", NameGenderDTO.class, name)
+					: restTemplate.getForEntity(apiUrl + "?name={name}&apikey={apikey}", NameGenderDTO.class, name, apiKey);
 			callsCount++;
 			if (callsCount % 10 == 0) {
 				log.info("A total of {} calls were made to genderize.io API", callsCount);
 			}
-			if (nameGenderDTOResponseEntity.getStatusCode().is2xxSuccessful()) {
-				final NameGenderDTO nameGenderDTO = nameGenderDTOResponseEntity.getBody();
-				nameGenderCache.put(name, nameGenderDTO);
-				if (nameGenderDTO.getGender() == null || nameGenderDTO.getProbability() == null) {
-					return null;
-				}
-				return nameGenderDTO;
-			}
-		} catch (Exception e) {
-			// just return null
+			return nameGenderDTOResponseEntity.getBody();
+		} catch (HttpClientErrorException.TooManyRequests e) {
+			stopUntilReset(e.getResponseHeaders());
+		} catch (RestClientResponseException e) {
+			log.warn("Genderize.io answered with status {} for name \"{}\".", e.getStatusCode(), name);
+		} catch (RuntimeException e) {
+			log.warn("Call to genderize.io failed for name \"{}\": {}.", name, e.getClass().getSimpleName());
 		}
-
 		return null;
+	}
+
+	private void stopUntilReset(HttpHeaders httpHeaders) {
+		String limit = httpHeaders == null ? null : httpHeaders.getFirst(LIMIT_HEADER);
+		long resetSeconds = NumberUtils.toLong(httpHeaders == null ? null : httpHeaders.getFirst(RESET_HEADER), DEFAULT_RESET.toSeconds());
+		limitedUntil = Instant.now().plusSeconds(resetSeconds);
+		log.warn("Genderize.io limit of {} names is used up. It will not be called until {}, so some genders may stay unknown.{}", limit,
+				limitedUntil, StringUtils.isBlank(apiKey) ? " An API key in STAPI_GENDERIZE_API_KEY raises the limit." : "");
 	}
 
 	private void ensureInterval() {
