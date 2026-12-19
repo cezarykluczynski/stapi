@@ -15,6 +15,7 @@ import org.springframework.stereotype.Service;
 
 import java.util.List;
 import java.util.Objects;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 @Service
@@ -28,9 +29,12 @@ public class JsonTemplateParser {
 	private static final String KEY_CONTENT = "content";
 	private static final String KEY_TITLE = "title";
 	private static final String KEY_PART = "part";
+	// not part of what readers see in a template's field; text inside of them is escaped in the parse tree, so they cannot be nested
+	private static final Pattern COMMENTS_AND_FOOTNOTES = Pattern.compile("<comment>.*?</comment>|<ext><name>ref</name>.*?</ext>",
+			Pattern.DOTALL);
 
 	public List<Template> parse(String xmlText) {
-		JSONObject jsonObject = XML.toJSONObject(xmlText);
+		JSONObject jsonObject = XML.toJSONObject(COMMENTS_AND_FOOTNOTES.matcher(xmlText).replaceAll(""));
 		List<Template> templates = Lists.newArrayList();
 		try {
 			JSONObject root;

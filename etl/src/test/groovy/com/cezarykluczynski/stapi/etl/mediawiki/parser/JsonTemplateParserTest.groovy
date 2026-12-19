@@ -85,4 +85,20 @@ class JsonTemplateParserTest extends Specification {
 		templates.empty
 	}
 
+	void "leaves out comments and footnotes"() {
+		given:
+		String xml = '<root><template><title>sidebar crew</title>' +
+				'<part><name>name</name><equals>=</equals><value> Dave Blass<ext><name>ref</name><attr/><inner>Pictured on the {{USS|Titan}} set.' +
+				'</inner><close>&lt;/ref&gt;</close></ext></value></part>' +
+				'<part><name>birth name</name><equals>=</equals><value> Patricia Lynn<comment>&lt;!--[sic]--&gt;</comment> Kuhlkin</value></part>' +
+				'<part><name>birthplace</name><equals>=</equals><value><comment>&lt;!--do not add the city--&gt;</comment>Pakistan' +
+				'<ext><name>ref</name><attr> name="a"/</attr></ext></value></part></template></root>'
+
+		when:
+		List<Template> templateList = new JsonTemplateParser().parse(xml)
+
+		then:
+		templateList[0].parts*.value*.trim() == ['Dave Blass', 'Patricia Lynn Kuhlkin', 'Pakistan']
+	}
+
 }
