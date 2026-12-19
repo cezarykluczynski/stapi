@@ -83,7 +83,7 @@ class PageToGenderNameProcessorTest extends Specification {
 		1 * fullNameToFirstNameProcessor.process(TITLE) >> FIRST_NAME
 		1 * firstNameToGenderFixedValueProvider.getSearchedValue(FIRST_NAME) >> FixedValueHolder.notFound()
 		1 * genderizeClientMock.getNameGender(FIRST_NAME) >> new NameGenderDTO(
-				probability: PageToGenderNameProcessor.MINIMAL_PROBABILITY + 0.01,
+				probability: GenderizeClient.MINIMAL_PROBABILITY + 0.01,
 				gender: GENDER)
 		gender == GENDER
 	}
@@ -99,7 +99,7 @@ class PageToGenderNameProcessorTest extends Specification {
 		1 * fullNameToFirstNameProcessor.process(TITLE) >> FIRST_NAME
 		1 * firstNameToGenderFixedValueProvider.getSearchedValue(FIRST_NAME) >> FixedValueHolder.notFound()
 		1 * genderizeClientMock.getNameGender(FIRST_NAME) >> new NameGenderDTO(
-				probability: PageToGenderNameProcessor.MINIMAL_PROBABILITY - 0.01,
+				probability: GenderizeClient.MINIMAL_PROBABILITY - 0.01,
 				gender: GENDER)
 		gender == null
 	}

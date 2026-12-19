@@ -1,6 +1,7 @@
 package com.cezarykluczynski.stapi.etl.genderize.client;
 
 import com.cezarykluczynski.stapi.etl.genderize.dto.NameGenderDTO;
+import com.cezarykluczynski.stapi.etl.genderize.store.S3GenderizeAnswersStore;
 import com.cezarykluczynski.stapi.util.constant.SpringProfile;
 import com.google.common.base.Preconditions;
 import com.google.common.collect.Maps;
@@ -8,6 +9,8 @@ import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.math.NumberUtils;
+import org.springframework.beans.factory.InitializingBean;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Profile;
 import org.springframework.http.HttpHeaders;
@@ -24,12 +27,13 @@ import java.util.Map;
 /**
  * Gets genders of first names from genderize.io. The quota counts names: it is small without an API key, and monthly with one
  * (source.genderize.apiKey, by default from the environment variable STAPI_GENDERIZE_API_KEY). Once it is used up, no calls are
- * made until it resets. Errors are logged, and never stop the ETL.
+ * made until it resets. Errors are logged, and never stop the ETL. Answers certain enough to be used are kept between runs, when
+ * S3GenderizeAnswersStore is enabled; other names are asked for again in each run.
  */
 @Service
 @Slf4j
 @Profile(SpringProfile.GENDERIZE)
-public class GenderizeClientConnectableImpl implements GenderizeClient {
+public class GenderizeClientConnectableImpl implements GenderizeClient, InitializingBean {
 
 	private static final long MINIMAL_INTERVAL = 1000L;
 	private static final String LIMIT_HEADER = "X-Rate-Limit-Limit";
@@ -44,6 +48,8 @@ public class GenderizeClientConnectableImpl implements GenderizeClient {
 
 	private final RestTemplate restTemplate;
 
+	private final ObjectProvider<S3GenderizeAnswersStore> s3GenderizeAnswersStoreProvider;
+
 	private int callsCount;
 
 	private long lastCallTime;
@@ -52,11 +58,17 @@ public class GenderizeClientConnectableImpl implements GenderizeClient {
 
 	@SuppressFBWarnings("EI_EXPOSE_REP2")
 	public GenderizeClientConnectableImpl(@Value("${source.genderize.apiUrl}") String apiUrl, @Value("${source.genderize.apiKey:}") String apiKey,
-			RestTemplate restTemplate) {
+			RestTemplate restTemplate, ObjectProvider<S3GenderizeAnswersStore> s3GenderizeAnswersStoreProvider) {
 		Preconditions.checkNotNull(apiUrl);
 		this.apiUrl = apiUrl;
 		this.apiKey = apiKey;
 		this.restTemplate = restTemplate;
+		this.s3GenderizeAnswersStoreProvider = s3GenderizeAnswersStoreProvider;
+	}
+
+	@Override
+	public void afterPropertiesSet() {
+		s3GenderizeAnswersStoreProvider.ifAvailable(s3GenderizeAnswersStore -> nameGenderCache.putAll(s3GenderizeAnswersStore.getAnswers()));
 	}
 
 	public synchronized NameGenderDTO getNameGender(String name) {
@@ -69,10 +81,17 @@ public class GenderizeClientConnectableImpl implements GenderizeClient {
 				return null;
 			}
 			nameGenderCache.put(name, nameGenderDTO);
+			if (isComplete(nameGenderDTO) && nameGenderDTO.getProbability() >= MINIMAL_PROBABILITY) {
+				s3GenderizeAnswersStoreProvider.ifAvailable(s3GenderizeAnswersStore -> s3GenderizeAnswersStore.save(name, nameGenderDTO));
+			}
 		}
 
 		NameGenderDTO nameGenderDTO = nameGenderCache.get(name);
-		return nameGenderDTO.getGender() == null || nameGenderDTO.getProbability() == null ? null : nameGenderDTO;
+		return isComplete(nameGenderDTO) ? nameGenderDTO : null;
+	}
+
+	private static boolean isComplete(NameGenderDTO nameGenderDTO) {
+		return nameGenderDTO.getGender() != null && nameGenderDTO.getProbability() != null;
 	}
 
 	// exception messages are not logged, because they can contain the request URL, and with it the API key

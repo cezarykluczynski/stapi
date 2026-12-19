@@ -14,7 +14,6 @@ import org.springframework.stereotype.Service;
 @Slf4j
 public class PageToGenderNameProcessor implements ItemProcessor<Page, Gender> {
 
-	private static final float MINIMAL_PROBABILITY = (float) 0.95;
 	private static final String MALE = "male";
 
 	private final FullNameToFirstNameProcessor fullNameToFirstNameProcessor;
@@ -57,9 +56,9 @@ public class PageToGenderNameProcessor implements ItemProcessor<Page, Gender> {
 		Gender gender = MALE.equalsIgnoreCase(foundGender) ? Gender.M : Gender.F;
 		final Float probability = nameGenderDTO.getProbability();
 
-		if (probability < MINIMAL_PROBABILITY) {
+		if (probability < GenderizeClient.MINIMAL_PROBABILITY) {
 			log.info("Probability {} of gender {} found in external API for name \"{}\" lower than required {}.",
-					probability, gender, name, MINIMAL_PROBABILITY);
+					probability, gender, name, GenderizeClient.MINIMAL_PROBABILITY);
 			return null;
 		} else {
 			log.info("Gender {} found in external API for \"{}\" with probability {}",
