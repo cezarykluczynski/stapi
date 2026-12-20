@@ -17,9 +17,10 @@ import java.util.Set;
 @Slf4j
 public class RanksTemplateService {
 
-	private static final String FLEET = "Fleet:";
-	private static final String MILITARY = "Military:";
-	private static final String SERVICES = "Services:";
+	// labels of the groups in the template, like in "| label1 = Fleet"
+	private static final String FLEET = "= Fleet";
+	private static final String MILITARY = "= Army";
+	private static final String SERVICES = "= Services";
 
 	private final PageApi pageApi;
 
@@ -53,6 +54,11 @@ public class RanksTemplateService {
 
 		fleetRanks.addAll(wikitextApi.getPageTitlesFromWikitext(fleetRanksText));
 		militaryRanks.addAll(wikitextApi.getPageTitlesFromWikitext(militaryRanksText));
+
+		if (fleetRanks.isEmpty() || militaryRanks.isEmpty()) {
+			log.error("Found {} fleet ranks and {} military ranks in template \"{}\". Its format could have changed.", fleetRanks.size(),
+					militaryRanks.size(), TemplateTitle.RANKS);
+		}
 	}
 
 	public boolean isFleetRank(String titleName) {

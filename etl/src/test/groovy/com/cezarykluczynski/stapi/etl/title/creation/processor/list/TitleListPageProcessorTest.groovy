@@ -36,6 +36,31 @@ class TitleListPageProcessorTest extends Specification {
 		0 * _
 	}
 
+	void "finds titles on different levels, and skips subsections of filtered out sections"() {
+		given:
+		PageSection general = createPageSection(2, 'General')
+		PageSection ensign = createPageSection(2, 'Ensign')
+		PageSection navarch = createPageSection(3, 'Navarch')
+		Page page = new Page(title: 'Bajoran ranks', sections: [
+				general,
+				ensign,
+				createPageSection(2, 'Enlisted personnel'),
+				createPageSection(2, 'Titles and positions'),
+				navarch,
+				createPageSection(2, 'Appendices'),
+				createPageSection(3, 'Apocrypha')
+		])
+
+		when:
+		titleListPageProcessor.process(page)
+
+		then:
+		1 * titleListSectionProcessorMock.process(page, general, 'Bajoran', 0)
+		1 * titleListSectionProcessorMock.process(page, ensign, 'Bajoran', 1)
+		1 * titleListSectionProcessorMock.process(page, navarch, 'Bajoran', 2)
+		0 * _
+	}
+
 	private static PageSection createPageSection(int level, String text) {
 		new PageSection(level: level, text: text)
 	}

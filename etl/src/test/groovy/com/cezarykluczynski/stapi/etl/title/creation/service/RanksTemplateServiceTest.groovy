@@ -10,14 +10,21 @@ import spock.lang.Specification
 class RanksTemplateServiceTest extends Specification {
 
 	private static final String TEMPLATE_TEXT = '''
-		| align="left" | Fleet:
-		| colspan="2" | [[crewman|CRM]]
-		| colspan="2" | [[petty officer|PO]]
-		| align="left" | Military:
-		| colspan="2" | [[private|PVT]]<br />[[airman|AMN]]
-		| [[corporal|CPL]]
-		| align="left" | Services:
-		| colspan="20" | [[Andorian Imperial Guard ranks|Andorian]]'''
+		{{Nav
+		| name = Ranks
+		| title = [[Rank]]s
+		| label1 = Fleet
+		| list1 =
+		* [[Crewman|CRM]]
+		* [[Petty officer|PO]]
+		|label2 = Army
+		|list2 =
+		* [[Private|PVT]]
+		* [[Airman|AMN]]
+		|label3 = Services
+		|list3 =
+		* [[Andorian Imperial Guard ranks|Andorian]]
+		}}'''
 
 	private PageApi pageApiMock
 
@@ -48,6 +55,17 @@ class RanksTemplateServiceTest extends Specification {
 		0 * _
 		!ranksTemplateService.isFleetRank('airman')
 		!ranksTemplateService.isMilitaryRank('Captain')
+		!ranksTemplateService.isMilitaryRank('Andorian Imperial Guard ranks')
+	}
+
+	void "tells that there are no ranks when template has another format"() {
+		when:
+		boolean isFleetRank = ranksTemplateService.isFleetRank('Crewman')
+
+		then:
+		1 * pageApiMock.getTemplate(TemplateTitle.RANKS, MediaWikiSource.MEMORY_ALPHA_EN) >> new Page(wikitext: 'Fleet: [[Crewman|CRM]]')
+		0 * _
+		!isFleetRank
 	}
 
 }
