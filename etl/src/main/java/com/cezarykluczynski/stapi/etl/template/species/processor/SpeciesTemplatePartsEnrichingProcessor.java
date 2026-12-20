@@ -8,6 +8,7 @@ import com.cezarykluczynski.stapi.etl.mediawiki.api.enums.MediaWikiSource;
 import com.cezarykluczynski.stapi.etl.mediawiki.dto.Template;
 import com.cezarykluczynski.stapi.etl.template.species.dto.SpeciesTemplate;
 import com.cezarykluczynski.stapi.etl.template.species.dto.SpeciesTemplateParameter;
+import com.cezarykluczynski.stapi.model.astronomical_object.entity.enums.AstronomicalObjectType;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Service;
@@ -74,7 +75,9 @@ public class SpeciesTemplatePartsEnrichingProcessor implements ItemWithTemplateP
 			entityLookupByNameService
 					.findAstronomicalObjectByName(linkTitleList.get(0), MediaWikiSource.MEMORY_ALPHA_EN)
 					.ifPresent(astronomicalObject -> {
-						if (part.getKey().equals(SpeciesTemplateParameter.PLANET)) {
+						// when the planet is not known, its field can hold just the quadrant
+						if (part.getKey().equals(SpeciesTemplateParameter.PLANET)
+								&& astronomicalObject.getAstronomicalObjectType() != AstronomicalObjectType.QUADRANT) {
 							speciesTemplate.setHomeworld(astronomicalObject);
 						} else {
 							speciesTemplate.setQuadrant(astronomicalObject);

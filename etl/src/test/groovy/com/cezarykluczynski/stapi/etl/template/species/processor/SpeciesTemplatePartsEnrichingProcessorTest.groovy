@@ -5,6 +5,7 @@ import com.cezarykluczynski.stapi.etl.common.service.EntityLookupByNameService
 import com.cezarykluczynski.stapi.etl.template.species.dto.SpeciesTemplate
 import com.cezarykluczynski.stapi.etl.template.species.dto.SpeciesTemplateParameter
 import com.cezarykluczynski.stapi.model.astronomical_object.entity.AstronomicalObject
+import com.cezarykluczynski.stapi.model.astronomical_object.entity.enums.AstronomicalObjectType
 import com.cezarykluczynski.stapi.etl.mediawiki.api.WikitextApi
 import com.cezarykluczynski.stapi.etl.mediawiki.api.enums.MediaWikiSource
 import com.cezarykluczynski.stapi.etl.mediawiki.dto.Template
@@ -65,7 +66,7 @@ class SpeciesTemplatePartsEnrichingProcessorTest extends Specification {
 		given:
 		Template.Part templatePart = new Template.Part(key: SpeciesTemplateParameter.PLANET, value: WIKITEXT)
 		SpeciesTemplate speciesTemplate = new SpeciesTemplate()
-		AstronomicalObject homeworld = Mock()
+		AstronomicalObject homeworld = new AstronomicalObject(astronomicalObjectType: AstronomicalObjectType.M_CLASS_PLANET)
 
 		when:
 		speciesTemplatePartsEnrichingProcessor.enrich(EnrichablePair.of(Lists.newArrayList(templatePart), speciesTemplate))
@@ -76,6 +77,23 @@ class SpeciesTemplatePartsEnrichingProcessorTest extends Specification {
 		0 * _
 		speciesTemplate.homeworld == homeworld
 		speciesTemplate.quadrant == null
+	}
+
+	void "sets quadrant, not homeworld, when there is a quadrant in place of a planet"() {
+		given:
+		Template.Part templatePart = new Template.Part(key: SpeciesTemplateParameter.PLANET, value: WIKITEXT)
+		SpeciesTemplate speciesTemplate = new SpeciesTemplate()
+		AstronomicalObject quadrant = new AstronomicalObject(astronomicalObjectType: AstronomicalObjectType.QUADRANT)
+
+		when:
+		speciesTemplatePartsEnrichingProcessor.enrich(EnrichablePair.of(Lists.newArrayList(templatePart), speciesTemplate))
+
+		then:
+		1 * wikitextApiMock.getPageTitlesFromWikitext(WIKITEXT) >> Lists.newArrayList(QUADRANT)
+		1 * entityLookupByNameServiceMock.findAstronomicalObjectByName(QUADRANT, SOURCE) >> Optional.of(quadrant)
+		0 * _
+		speciesTemplate.homeworld == null
+		speciesTemplate.quadrant == quadrant
 	}
 
 	void "sets quadrant from wikitext, then from EntityLookupByNameService"() {
