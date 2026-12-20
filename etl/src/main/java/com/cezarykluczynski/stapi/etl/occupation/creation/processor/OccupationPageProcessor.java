@@ -2,7 +2,9 @@ package com.cezarykluczynski.stapi.etl.occupation.creation.processor;
 
 import com.cezarykluczynski.stapi.etl.common.processor.CategoryTitlesExtractingProcessor;
 import com.cezarykluczynski.stapi.etl.common.service.PageBindingService;
+import com.cezarykluczynski.stapi.etl.mediawiki.dto.CategoryHeader;
 import com.cezarykluczynski.stapi.etl.mediawiki.dto.Page;
+import com.cezarykluczynski.stapi.etl.mediawiki.dto.PageHeader;
 import com.cezarykluczynski.stapi.etl.occupation.creation.service.OccupationPageFilter;
 import com.cezarykluczynski.stapi.etl.util.TitleUtil;
 import com.cezarykluczynski.stapi.etl.util.constant.CategoryTitle;
@@ -39,15 +41,20 @@ public class OccupationPageProcessor implements ItemProcessor<Page, Occupation> 
 		}
 
 		Occupation occupation = new Occupation();
-		occupation.setName(TitleUtil.getNameFromTitle(item.getTitle()));
+		String title = item.getTitle();
+		List<CategoryHeader> categories = item.getCategories();
 		if (!item.getRedirectPath().isEmpty()) {
-			occupation.setName(TitleUtil.getNameFromTitle(item.getRedirectPath().get(0).getTitle()));
+			// like "Dentist", which redirects to "Dentistry"; only the former is in categories for occupations
+			PageHeader redirect = item.getRedirectPath().getLast();
+			title = redirect.getTitle();
+			categories = redirect.getCategories();
 		}
+		occupation.setName(TitleUtil.getNameFromTitle(title));
 
 		occupation.setPage(pageBindingService.fromPageToPageEntity(item));
 		occupation.setUid(uidGenerator.generateFromPage(occupation.getPage(), Occupation.class));
 
-		List<String> categoryTitleList = categoryTitlesExtractingProcessor.process(item.getCategories());
+		List<String> categoryTitleList = categoryTitlesExtractingProcessor.process(categories);
 
 		occupation.setArtsOccupation(categoryTitleList.contains(CategoryTitle.ARTS_OCCUPATIONS));
 		occupation.setCommunicationOccupation(categoryTitleList.contains(CategoryTitle.COMMUNICATION_OCCUPATIONS));

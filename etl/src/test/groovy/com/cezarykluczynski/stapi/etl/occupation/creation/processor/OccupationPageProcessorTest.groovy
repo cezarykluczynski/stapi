@@ -79,6 +79,21 @@ class OccupationPageProcessorTest extends Specification {
 		occupation.name == TITLE
 	}
 
+	void "sets flags from categories of redirect page"() {
+		given:
+		List<CategoryHeader> categories = createList(CategoryTitle.MEDICAL_OCCUPATIONS)
+		SourcesPage page = new SourcesPage(title: 'Dentistry', categories: createList('Medical_disciplines'), redirectPath: [
+				new PageHeader(title: 'Other redirect on the way'), new PageHeader(title: 'Dentist', categories: categories)])
+
+		when:
+		Occupation occupation = occupationPageProcessor.process(page)
+
+		then:
+		1 * categoryTitlesExtractingProcessorMock.process(categories) >> [CategoryTitle.MEDICAL_OCCUPATIONS]
+		occupation.name == 'Dentist'
+		occupation.medicalOccupation
+	}
+
 	void "page is bound"() {
 		given:
 		SourcesPage page = new SourcesPage(title: NAME)

@@ -157,6 +157,7 @@ class PageApiImplTest extends Specification {
 		page.redirectPath[0].pageId == PAGE_ID_1
 		page.redirectPath[0].title == TITLE_1
 		page.redirectPath[0].mediaWikiSource == MEDIA_WIKI_SOURCE
+		page.redirectPath[0].categories*.title == ['Redirect_category']
 
 		then: 'one getPage call and one redirect are recorded'
 		pageFetchStatistics.get(PageFetchEvent.PAGE_REQUESTED) == 1
@@ -302,6 +303,7 @@ Star Trek content.
 				<parse title=\"${title}\" pageid=\"${pageId}\">
 					<parsetree xml:space="preserve">&lt;root&gt;&lt;/root&gt;</parsetree>
 					<wikitext xml:space="preserve"> #redirect [[${redirect}|Other page]] </wikitext>
+					<categories><cl sortkey="" xml:space="preserve">Redirect_category</cl></categories>
 				</parse>
 			</api>
 		"""

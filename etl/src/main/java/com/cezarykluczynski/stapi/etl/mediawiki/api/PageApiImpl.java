@@ -146,6 +146,7 @@ public class PageApiImpl implements PageApi {
 			pageHeader.setTitle(title);
 			pageHeader.setPageId(page.getPageId());
 			pageHeader.setMediaWikiSource(page.getMediaWikiSource());
+			pageHeader.setCategories(page.getCategories());
 
 			redirectPage.getRedirectPath().add(pageHeader);
 			return redirectPage;
