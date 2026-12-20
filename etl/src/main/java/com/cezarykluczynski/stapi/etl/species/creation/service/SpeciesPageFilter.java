@@ -7,6 +7,7 @@ import com.cezarykluczynski.stapi.etl.template.common.service.MediaWikiPageFilte
 import com.cezarykluczynski.stapi.etl.util.constant.CategoryTitle;
 import com.cezarykluczynski.stapi.etl.util.constant.CategoryTitles;
 import com.cezarykluczynski.stapi.util.constant.PageTitle;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -27,7 +28,9 @@ public class SpeciesPageFilter implements MediaWikiPageFilter {
 
 	@Override
 	public boolean shouldBeFilteredOut(Page page) {
-		if (!page.getRedirectPath().isEmpty() || PageTitle.ENDANGERED_SPECIES.equals(page.getTitle())) {
+		// pages with titles like "Unnamed species" are lists, even when they are not in the category for lists
+		if (!page.getRedirectPath().isEmpty() || PageTitle.ENDANGERED_SPECIES.equals(page.getTitle())
+				|| StringUtils.startsWith(page.getTitle(), UNNAMED_PREFIX)) {
 			return true;
 		}
 

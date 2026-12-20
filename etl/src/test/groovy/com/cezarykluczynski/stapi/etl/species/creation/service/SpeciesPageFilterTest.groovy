@@ -51,6 +51,18 @@ class SpeciesPageFilterTest extends Specification {
 		result
 	}
 
+	void "returns true when page title starts with 'Unnamed'"() {
+		given:
+		Page page = new Page(title: 'Unnamed species')
+
+		when:
+		boolean result = speciesTemplateFilter.shouldBeFilteredOut(page)
+
+		then:
+		0 * _
+		result
+	}
+
 	void "returns true when any of the categories starts with 'Unnamed' and it is not a 'Unnamed species' category"() {
 		given:
 		CategoryHeader categoryHeader = Mock()
