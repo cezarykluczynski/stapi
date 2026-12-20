@@ -147,6 +147,7 @@ class OrganizationPageProcessorTest extends Specification {
 		new SourcesPage(categories: createList(CategoryTitle.EARTH_AGENCIES))                        | 'governmentAgency'              | true  | 1
 		new SourcesPage(categories: createList(CategoryTitle.FEDERATION_AGENCIES))                   | 'governmentAgency'              | true  | 1
 		new SourcesPage(categories: createList(CategoryTitle.FERENGI_AGENCIES))                      | 'governmentAgency'              | true  | 1
+		new SourcesPage(categories: createList(CategoryTitle.INTELLIGENCE_AGENCIES))                 | 'governmentAgency'              | true  | 1
 		new SourcesPage(categories: createList(CategoryTitle.KLINGON_AGENCIES))                      | 'governmentAgency'              | true  | 1
 		new SourcesPage(categories: createList(CategoryTitle.LAW_ENFORCEMENT_AGENCIES))              | 'governmentAgency'              | true  | 2
 		new SourcesPage(categories: createList(CategoryTitle.LAW_ENFORCEMENT_AGENCIES))              | 'lawEnforcementAgency'          | true  | 2

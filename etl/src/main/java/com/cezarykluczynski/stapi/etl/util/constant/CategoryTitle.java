@@ -220,6 +220,7 @@ public class CategoryTitle {
 	public static final String EARTH_AGENCIES = "Earth_agencies";
 	public static final String FEDERATION_AGENCIES = "Federation_agencies";
 	public static final String FERENGI_AGENCIES = "Ferengi_agencies";
+	public static final String INTELLIGENCE_AGENCIES = "Intelligence_agencies";
 	public static final String KLINGON_AGENCIES = "Klingon_agencies";
 	public static final String LAW_ENFORCEMENT_AGENCIES = "Law_enforcement_agencies";
 	public static final String PRISONS_AND_PENAL_COLONIES = "Prisons_and_penal_colonies";

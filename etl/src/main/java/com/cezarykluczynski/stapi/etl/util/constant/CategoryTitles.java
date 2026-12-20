@@ -119,6 +119,7 @@ public class CategoryTitles {
 			CategoryTitle.EARTH_AGENCIES,
 			CategoryTitle.FEDERATION_AGENCIES,
 			CategoryTitle.FERENGI_AGENCIES,
+			CategoryTitle.INTELLIGENCE_AGENCIES,
 			CategoryTitle.KLINGON_AGENCIES,
 			CategoryTitle.LAW_ENFORCEMENT_AGENCIES,
 			CategoryTitle.PRISONS_AND_PENAL_COLONIES,
