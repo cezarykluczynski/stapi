@@ -9,12 +9,19 @@ import org.springframework.batch.core.listener.ChunkListener;
 import org.springframework.batch.core.listener.StepExecutionListener;
 import org.springframework.batch.core.scope.context.ChunkContext;
 import org.springframework.batch.core.step.StepExecution;
+import org.springframework.core.Ordered;
+import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
 
+/**
+ * Comes first in order, because after a step listeners are called in reverse, and the step diff and report made here need everything
+ * that other listeners save, like titles from list pages.
+ */
 @Slf4j
 @Service
+@Order(Ordered.HIGHEST_PRECEDENCE)
 @RequiredArgsConstructor
 public class CommonStepExecutionListener implements StepExecutionListener, ChunkListener {
 

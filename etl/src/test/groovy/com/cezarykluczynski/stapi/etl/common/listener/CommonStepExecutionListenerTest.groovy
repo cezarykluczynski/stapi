@@ -4,6 +4,8 @@ import com.cezarykluczynski.stapi.etl.common.service.step.ChunkLogger
 import com.cezarykluczynski.stapi.etl.common.service.step.StepLogger
 import org.springframework.batch.core.scope.context.ChunkContext
 import org.springframework.batch.core.step.StepExecution
+import org.springframework.batch.core.listener.CompositeStepExecutionListener
+import org.springframework.batch.core.listener.StepExecutionListener
 import spock.lang.Specification
 
 class CommonStepExecutionListenerTest extends Specification {
@@ -94,6 +96,25 @@ class CommonStepExecutionListenerTest extends Specification {
 
 		then: 'no other interactions are expected'
 		0 * _
+	}
+
+	void "is called after other listeners when step ends"() {
+		given:
+		StepExecution stepExecution = Mock()
+		StepLogger stepLogger = Mock()
+		StepExecutionListener otherListener = Mock()
+		CompositeStepExecutionListener compositeStepExecutionListener = new CompositeStepExecutionListener()
+		compositeStepExecutionListener.register(otherListener)
+		compositeStepExecutionListener.register(new CommonStepExecutionListener([stepLogger], []))
+
+		when:
+		compositeStepExecutionListener.afterStep(stepExecution)
+
+		then:
+		1 * otherListener.afterStep(stepExecution)
+
+		then:
+		1 * stepLogger.stepEnded(stepExecution)
 	}
 
 }
