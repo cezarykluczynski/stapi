@@ -37,16 +37,19 @@ public class CategoryTitle {
 	public static final String VOY_PERFORMERS = "VOY_performers";
 
 	public static final String STAFF = "Staff";
+	public static final String ANIMAL_HANDLERS = "Animal_handlers";
 	public static final String ART_DEPARTMENT = "Art_department";
 	public static final String ART_DIRECTORS = "Art_directors";
 	public static final String PRODUCTION_DESIGNERS = "Production_designers";
 	public static final String CAMERA_AND_ELECTRICAL_DEPARTMENT = "Camera_and_electrical_department";
 	public static final String CINEMATOGRAPHERS = "Cinematographers";
 	public static final String CASTING_DEPARTMENT = "Casting_department";
+	public static final String CHOREOGRAPHERS = "Choreographers";
 	public static final String COSTUME_DEPARTMENT = "Costume_department";
 	public static final String COSTUME_DESIGNERS = "Costume_designers";
 	public static final String DIRECTORS = "Directors";
 	public static final String ASSISTANT_AND_SECOND_UNIT_DIRECTORS = "Assistant_and_second_unit_directors";
+	public static final String DOCUMENTARY_STAFF = "Documentary_staff";
 	public static final String EXHIBIT_AND_ATTRACTION_STAFF = "Exhibit_and_attraction_staff";
 	public static final String FILM_EDITORS = "Film_editors";
 	public static final String FILMATION_PRODUCTION_STAFF = "Filmation_production_staff";
@@ -62,6 +65,7 @@ public class CategoryTitle {
 	public static final String PRODUCTION_STAFF = "Production_staff";
 	public static final String PUBLICATION_STAFF = "Publication_staff";
 	public static final String SCIENCE_CONSULTANTS = "Science_consultants";
+	public static final String SET_MEDICS = "Set_medics";
 	public static final String SOUND_DEPARTMENT = "Sound_department";
 	public static final String SPECIAL_AND_VISUAL_EFFECTS_STAFF = "Special_and_Visual_effects_staff";
 	public static final String STAR_TREK_AUTHORS = "Star_Trek_authors";
@@ -78,6 +82,7 @@ public class CategoryTitle {
 	public static final String STAR_TREK_COMIC_STRIP_ARTISTS = "Star_Trek_comic_strip_artists";
 	public static final String STAR_TREK_GAME_ARTISTS = "Star_Trek_game_artists";
 	public static final String STAR_TREK_GAME_AUTHORS = "Star_Trek_game_authors";
+	public static final String STAR_TREK_LITERATURE_AUTHORS = "Star_Trek_literature_authors";
 	public static final String STAR_TREK_NOVEL_ARTISTS = "Star_Trek_novel_artists";
 	public static final String STAR_TREK_NOVEL_AUTHORS = "Star_Trek_novel_authors";
 	public static final String STAR_TREK_REFERENCE_ARTISTS = "Star_Trek_reference_artists";
@@ -88,6 +93,7 @@ public class CategoryTitle {
 	public static final String STAR_TREK_PUBLICITY_ARTISTS = "Star_Trek_publicity_artists";
 	public static final String CBS_DIGITAL_STAFF = "CBS_Digital_staff";
 	public static final String ILM_PRODUCTION_STAFF = "ILM_production_staff";
+	public static final String SBS_PRODUCTION_STAFF = "SBS_production_staff";
 	public static final String SPECIAL_FEATURES_STAFF = "Special_features_staff";
 	public static final String STORY_EDITORS = "Story_editors";
 	public static final String STUDIO_EXECUTIVES = "Studio_executives";

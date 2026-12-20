@@ -13,6 +13,10 @@ import java.util.List;
 @Service
 public class StaffCategoriesActorTemplateEnrichingProcessor implements CategoriesActorTemplateEnrichingProcessor {
 
+	private static final List<String> PRODUCTION_STAFF_CATEGORIES = List.of(CategoryTitle.PRODUCTION_STAFF, CategoryTitle.ANIMAL_HANDLERS,
+			CategoryTitle.CHOREOGRAPHERS, CategoryTitle.DOCUMENTARY_STAFF, CategoryTitle.SET_MEDICS);
+	private static final List<String> AUTHORS_CATEGORIES = List.of(CategoryTitle.STAR_TREK_AUTHORS, CategoryTitle.STAR_TREK_LITERATURE_AUTHORS);
+
 	private final CategoryTitlesExtractingProcessor categoryTitlesExtractingProcessor;
 
 	public StaffCategoriesActorTemplateEnrichingProcessor(CategoryTitlesExtractingProcessor categoryTitlesExtractingProcessor) {
@@ -35,7 +39,7 @@ public class StaffCategoriesActorTemplateEnrichingProcessor implements Categorie
 		actorTemplate.setPersonalAssistant(categoryTitlesList.contains(CategoryTitle.PERSONAL_ASSISTANTS));
 		actorTemplate.setProducer(categoryTitlesList.contains(CategoryTitle.PRODUCERS));
 		actorTemplate.setProductionAssociate(categoryTitlesList.contains(CategoryTitle.PRODUCTION_ASSOCIATES));
-		actorTemplate.setProductionStaff(categoryTitlesList.contains(CategoryTitle.PRODUCTION_STAFF));
+		actorTemplate.setProductionStaff(containsAny(categoryTitlesList, PRODUCTION_STAFF_CATEGORIES));
 		actorTemplate.setPublicationStaff(categoryTitlesList.contains(CategoryTitle.PUBLICATION_STAFF));
 		actorTemplate.setScienceConsultant(categoryTitlesList.contains(CategoryTitle.SCIENCE_CONSULTANTS));
 		actorTemplate.setSoundDepartment(categoryTitlesList.contains(CategoryTitle.SOUND_DEPARTMENT));
@@ -70,7 +74,7 @@ public class StaffCategoriesActorTemplateEnrichingProcessor implements Categorie
 	}
 
 	private void setAuthorFlags(ActorTemplate actorTemplate, List<String> categoryTitlesList) {
-		actorTemplate.setAuthor(categoryTitlesList.contains(CategoryTitle.STAR_TREK_AUTHORS) || actorTemplate.isAudioAuthor()
+		actorTemplate.setAuthor(containsAny(categoryTitlesList, AUTHORS_CATEGORIES) || actorTemplate.isAudioAuthor()
 				|| actorTemplate.isComicAuthor() || actorTemplate.isGameAuthor() || actorTemplate.isNovelAuthor()
 				|| actorTemplate.isReferenceAuthor());
 	}
@@ -127,7 +131,12 @@ public class StaffCategoriesActorTemplateEnrichingProcessor implements Categorie
 		actorTemplate.setCbsDigitalStaff(categoryTitlesList.contains(CategoryTitle.CBS_DIGITAL_STAFF));
 		actorTemplate.setIlmProductionStaff(categoryTitlesList.contains(CategoryTitle.ILM_PRODUCTION_STAFF));
 		actorTemplate.setSpecialAndVisualEffectsStaff(categoryTitlesList.contains(CategoryTitle.SPECIAL_AND_VISUAL_EFFECTS_STAFF)
-				|| actorTemplate.isCbsDigitalStaff() || actorTemplate.isIlmProductionStaff());
+				|| categoryTitlesList.contains(CategoryTitle.SBS_PRODUCTION_STAFF) || actorTemplate.isCbsDigitalStaff()
+				|| actorTemplate.isIlmProductionStaff());
+	}
+
+	private boolean containsAny(List<String> categoryTitlesList, List<String> wantedCategoryTitles) {
+		return wantedCategoryTitles.stream().anyMatch(categoryTitlesList::contains);
 	}
 
 }

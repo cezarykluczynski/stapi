@@ -49,10 +49,15 @@ class StaffCategoriesActorTemplateEnrichingProcessorTest extends Specification {
 		createList(CategoryTitle.PRODUCERS)                           | new ActorTemplate() | 'producer'                       | true  | 1
 		createList(CategoryTitle.PRODUCTION_ASSOCIATES)               | new ActorTemplate() | 'productionAssociate'            | true  | 1
 		createList(CategoryTitle.PRODUCTION_STAFF)                    | new ActorTemplate() | 'productionStaff'                | true  | 1
+		createList(CategoryTitle.ANIMAL_HANDLERS)                     | new ActorTemplate() | 'productionStaff'                | true  | 1
+		createList(CategoryTitle.CHOREOGRAPHERS)                      | new ActorTemplate() | 'productionStaff'                | true  | 1
+		createList(CategoryTitle.DOCUMENTARY_STAFF)                   | new ActorTemplate() | 'productionStaff'                | true  | 1
+		createList(CategoryTitle.SET_MEDICS)                          | new ActorTemplate() | 'productionStaff'                | true  | 1
 		createList(CategoryTitle.PUBLICATION_STAFF)                   | new ActorTemplate() | 'publicationStaff'               | true  | 1
 		createList(CategoryTitle.SCIENCE_CONSULTANTS)                 | new ActorTemplate() | 'scienceConsultant'              | true  | 1
 		createList(CategoryTitle.SOUND_DEPARTMENT)                    | new ActorTemplate() | 'soundDepartment'                | true  | 1
 		createList(CategoryTitle.STAR_TREK_AUTHORS)                   | new ActorTemplate() | 'author'                         | true  | 1
+		createList(CategoryTitle.STAR_TREK_LITERATURE_AUTHORS)        | new ActorTemplate() | 'author'                         | true  | 1
 		createList(CategoryTitle.STAR_TREK_AUDIO_AUTHORS)             | new ActorTemplate() | 'audioAuthor'                    | true  | 2
 		createList(CategoryTitle.STAR_TREK_AUDIO_AUTHORS)             | new ActorTemplate() | 'author'                         | true  | 2
 		createList(CategoryTitle.STAR_TREK_CALENDAR_ARTISTS)          | new ActorTemplate() | 'calendarArtist'                 | true  | 1
@@ -115,6 +120,7 @@ class StaffCategoriesActorTemplateEnrichingProcessorTest extends Specification {
 		createList(CategoryTitle.ILM_PRODUCTION_STAFF)                | new ActorTemplate() | 'ilmProductionStaff'             | true  | 2
 		createList(CategoryTitle.ILM_PRODUCTION_STAFF)                | new ActorTemplate() | 'specialAndVisualEffectsStaff'   | true  | 2
 		createList(CategoryTitle.SPECIAL_AND_VISUAL_EFFECTS_STAFF)    | new ActorTemplate() | 'specialAndVisualEffectsStaff'   | true  | 1
+		createList(CategoryTitle.SBS_PRODUCTION_STAFF)                | new ActorTemplate() | 'specialAndVisualEffectsStaff'   | true  | 1
 	}
 
 	private static List<CategoryHeader> createList(String title) {
