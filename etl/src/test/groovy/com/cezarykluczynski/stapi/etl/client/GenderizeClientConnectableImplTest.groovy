@@ -162,10 +162,10 @@ class GenderizeClientConnectableImplTest extends Specification {
 		error << [HttpClientErrorException.create(HttpStatus.UNAUTHORIZED, '', new HttpHeaders(), null, null), new ResourceAccessException('timeout')]
 	}
 
-	void "saves only answers that are certain enough"() {
+	void "saves only answers that are certain enough, or too uncertain to ever be"() {
 		given:
 		S3GenderizeAnswersStore s3GenderizeAnswersStoreMock = Mock()
-		NameGenderDTO nameGender = new NameGenderDTO(name: NAME, gender: GENDER, probability: probability)
+		NameGenderDTO nameGender = new NameGenderDTO(name: NAME, gender: gender, probability: probability)
 
 		when:
 		genderizeClientConnectableImpl.getNameGender(NAME)
@@ -177,10 +177,14 @@ class GenderizeClientConnectableImplTest extends Specification {
 		0 * _
 
 		where:
-		probability | saves
-		1.0f        | 1
-		0.95f       | 1
-		0.94f       | 0
+		gender | probability | saves
+		GENDER | 1.0f        | 1
+		GENDER | 0.95f       | 1
+		GENDER | 0.94f       | 0
+		GENDER | 0.9f        | 0
+		GENDER | 0.89f       | 1
+		GENDER | null        | 0
+		null   | 0.0f        | 1
 	}
 
 	void "does not call API for saved answers"() {

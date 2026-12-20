@@ -25,8 +25,9 @@ import java.util.SortedMap;
 
 /**
  * Keeps answers from genderize.io in a single JSON object in S3, by name. The whole object is written after each new answer, which
- * is fine for the few hundred names a run asks for. When the saved answers cannot be read at startup, nothing is saved in this run,
- * because that would replace them. Failures are logged, and never stop the ETL.
+ * is fine for the few hundred names a run asks for. The object is shared by all runs, so its key must not contain the run id. When
+ * the saved answers cannot be read at startup, nothing is saved in this run, because that would replace them. Failures are logged,
+ * and never stop the ETL.
  */
 @Slf4j
 @Service

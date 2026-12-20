@@ -49,8 +49,9 @@ by hand.
   removing one needs a new `formatVersion`.
 - A step whose diff is unavailable (stapi.co or the local API cannot be read) is handled like one that failed validation.
 - genderize.io (profile `genderize`, key in `STAPI_GENDERIZE_API_KEY`) has a small quota counted in names. With
-  `source.genderize.answers.s3.enabled` (`S3GenderizeAnswersStore`) answers with probability 0.95 or more are kept in one JSON
-  object in S3 between runs; other names are asked for again in each run.
+  `source.genderize.answers.s3.enabled` (`S3GenderizeAnswersStore`) answers are kept in one JSON object in S3, shared by
+  all runs (local, agent, Fargate): those with probability 0.95 or more, which are used, and those below 0.9, which are not, but
+  save the quota. Names with answers in between are asked for again in each run. The object key must not contain the run id.
 - After each step `StepPageFetchStatisticsLogger` logs how pages were obtained: `getPage` calls (primary from the reader,
   secondary from processors), redirects, parse requests, cache hits, all wiki requests, and time spent on them.
 

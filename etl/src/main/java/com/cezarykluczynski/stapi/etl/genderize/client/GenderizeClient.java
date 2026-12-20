@@ -9,6 +9,11 @@ public interface GenderizeClient {
 	 */
 	float MINIMAL_PROBABILITY = 0.95f;
 
+	/**
+	 * Answers less certain than this are not expected to ever become certain enough, so the name is not asked for again.
+	 */
+	float HOPELESS_PROBABILITY = 0.9f;
+
 	NameGenderDTO getNameGender(String name);
 
 }

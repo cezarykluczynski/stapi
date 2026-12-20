@@ -27,8 +27,9 @@ import java.util.Map;
 /**
  * Gets genders of first names from genderize.io. The quota counts names: it is small without an API key, and monthly with one
  * (source.genderize.apiKey, by default from the environment variable STAPI_GENDERIZE_API_KEY). Once it is used up, no calls are
- * made until it resets. Errors are logged, and never stop the ETL. Answers certain enough to be used are kept between runs, when
- * S3GenderizeAnswersStore is enabled; other names are asked for again in each run.
+ * made until it resets. Errors are logged, and never stop the ETL. When S3GenderizeAnswersStore is enabled, answers are kept between
+ * runs, both those certain enough to be used, and those too uncertain to ever be. Names with answers in between are asked for again
+ * in each run, because genderize.io can still become more certain about them.
  */
 @Service
 @Slf4j
@@ -81,13 +82,19 @@ public class GenderizeClientConnectableImpl implements GenderizeClient, Initiali
 				return null;
 			}
 			nameGenderCache.put(name, nameGenderDTO);
-			if (isComplete(nameGenderDTO) && nameGenderDTO.getProbability() >= MINIMAL_PROBABILITY) {
+			if (isFinal(nameGenderDTO)) {
 				s3GenderizeAnswersStoreProvider.ifAvailable(s3GenderizeAnswersStore -> s3GenderizeAnswersStore.save(name, nameGenderDTO));
 			}
 		}
 
 		NameGenderDTO nameGenderDTO = nameGenderCache.get(name);
 		return isComplete(nameGenderDTO) ? nameGenderDTO : null;
+	}
+
+	private static boolean isFinal(NameGenderDTO nameGenderDTO) {
+		Float probability = nameGenderDTO.getProbability();
+		return probability != null && (probability < HOPELESS_PROBABILITY
+				|| nameGenderDTO.getGender() != null && probability >= MINIMAL_PROBABILITY);
 	}
 
 	private static boolean isComplete(NameGenderDTO nameGenderDTO) {
