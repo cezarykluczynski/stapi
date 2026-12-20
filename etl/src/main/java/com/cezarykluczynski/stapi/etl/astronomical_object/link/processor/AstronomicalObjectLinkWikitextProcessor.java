@@ -72,7 +72,9 @@ public class AstronomicalObjectLinkWikitextProcessor implements ItemProcessor<St
 
 	private boolean isFalsePositive(String item, PageLink pageLink) {
 		String wikitextBefore = item.substring(Math.max(0, pageLink.getStartPosition() - 40), pageLink.getStartPosition());
-		return (wikitextBefore.contains("light year") || wikitextBefore.contains("visible from")) && !wikitextBefore.contains("<br");
+		// only the line with the link matters, like in "[[Beta Quadrant]]<br>~11 [[light year]]s from [[Sol]]"
+		String lineBefore = wikitextBefore.substring(Math.max(0, wikitextBefore.lastIndexOf("<br")));
+		return lineBefore.contains("light year") || lineBefore.contains("visible from");
 	}
 
 }

@@ -16,6 +16,7 @@ class AstronomicalObjectLinkWikitextProcessorTest extends Specification {
 	private static final String LIGTH_YEAR_WIKITEXT = 'light year WIKITEXT'
 	private static final String VISILBE_FROM_WIKITEXT = 'visible from WIKITEXT'
 	private static final String WITH_LINE_BREAK_WIKITEXT = 'light years <br/> WIKITEXT'
+	private static final String LOCATION_WITH_DISTANCE_WIKITEXT = '[[Beta Quadrant]]<br>~11 [[light year]]s from [[Sol]]'
 	private static final String WIKITEXT_WITHOUT_TEMPLATES = 'WIKITEXT_WITHOUT_TEMPLATES'
 	private static final String PAGE_LINK_TITLE = 'WIKITEXT_WITHOUT_TEMPLATES'
 	private static final MediaWikiSource MEDIA_WIKI_SOURCE = MediaWikiSource.MEMORY_ALPHA_EN
@@ -66,15 +67,15 @@ class AstronomicalObjectLinkWikitextProcessorTest extends Specification {
 
 	void "processes links from first paragraph (line break with stop words)"() {
 		given:
-		PageLink pageLink = new PageLink(title: PAGE_LINK_TITLE, startPosition: 0)
+		PageLink pageLink = new PageLink(title: PAGE_LINK_TITLE, startPosition: WITH_LINE_BREAK_WIKITEXT.indexOf(WIKITEXT))
 		AstronomicalObject astronomicalObjectFoundByTitle = new AstronomicalObject()
 
 		when:
 		List<AstronomicalObject> astronomicalObjects = astronomicalObjectLinkWikitextProcessor.process(WITH_LINE_BREAK_WIKITEXT)
 
 		then:
-		1 * paragraphExtractorMock.extractParagraphs(WITH_LINE_BREAK_WIKITEXT) >> Lists.newArrayList(WIKITEXT)
-		1 * wikitextApiMock.getWikitextWithoutTemplates(WIKITEXT) >> WIKITEXT_WITHOUT_TEMPLATES
+		1 * paragraphExtractorMock.extractParagraphs(WITH_LINE_BREAK_WIKITEXT) >> Lists.newArrayList(WITH_LINE_BREAK_WIKITEXT)
+		1 * wikitextApiMock.getWikitextWithoutTemplates(WITH_LINE_BREAK_WIKITEXT) >> WIKITEXT_WITHOUT_TEMPLATES
 		1 * wikitextApiMock.getPageLinksFromWikitext(WIKITEXT_WITHOUT_TEMPLATES) >> Lists.newArrayList(pageLink)
 		1 * astronomicalObjectRepositoryMock.findByPageTitleWithPageMediaWikiSource(PAGE_LINK_TITLE, MEDIA_WIKI_SOURCE) >>
 				Optional.of(astronomicalObjectFoundByTitle)
@@ -131,6 +132,23 @@ class AstronomicalObjectLinkWikitextProcessorTest extends Specification {
 		1 * wikitextApiMock.getPageLinksFromWikitext(WIKITEXT_WITHOUT_TEMPLATES) >> Lists.newArrayList(pageLink)
 		1 * astronomicalObjectRepositoryMock.findByPageTitleWithPageMediaWikiSource(PAGE_LINK_TITLE, MEDIA_WIKI_SOURCE) >>
 				Optional.of(astronomicalObjectFoundByTitle)
+		0 * _
+		astronomicalObjects == []
+	}
+
+	void "skips page link if it is preceded by 'light year' in the same line, even when there is a line break before"() {
+		given:
+		PageLink pageLink = new PageLink(title: PAGE_LINK_TITLE, startPosition: LOCATION_WITH_DISTANCE_WIKITEXT.indexOf('[[Sol]]'))
+
+		when:
+		List<AstronomicalObject> astronomicalObjects = astronomicalObjectLinkWikitextProcessor.process(LOCATION_WITH_DISTANCE_WIKITEXT)
+
+		then:
+		1 * paragraphExtractorMock.extractParagraphs(LOCATION_WITH_DISTANCE_WIKITEXT) >> Lists.newArrayList(LOCATION_WITH_DISTANCE_WIKITEXT)
+		1 * wikitextApiMock.getWikitextWithoutTemplates(LOCATION_WITH_DISTANCE_WIKITEXT) >> WIKITEXT_WITHOUT_TEMPLATES
+		1 * wikitextApiMock.getPageLinksFromWikitext(WIKITEXT_WITHOUT_TEMPLATES) >> Lists.newArrayList(pageLink)
+		1 * astronomicalObjectRepositoryMock.findByPageTitleWithPageMediaWikiSource(PAGE_LINK_TITLE, MEDIA_WIKI_SOURCE) >>
+				Optional.of(new AstronomicalObject())
 		0 * _
 		astronomicalObjects == []
 	}
