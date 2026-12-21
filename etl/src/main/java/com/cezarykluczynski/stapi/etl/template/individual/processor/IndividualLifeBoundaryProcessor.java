@@ -7,16 +7,24 @@ import com.cezarykluczynski.stapi.etl.template.common.processor.datetime.DayMont
 import com.cezarykluczynski.stapi.etl.template.individual.dto.DayMonthDTO;
 import com.cezarykluczynski.stapi.etl.template.individual.dto.IndividualLifeBoundaryDTO;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.tuple.Pair;
 import org.springframework.batch.infrastructure.item.ItemProcessor;
 import org.springframework.lang.NonNull;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 @Service
 @Slf4j
 public class IndividualLifeBoundaryProcessor implements ItemProcessor<String, IndividualLifeBoundaryDTO> {
+
+	private static final String LINE_BREAK = "<br";
+	private static final Pattern LINK_OR_TEMPLATE = Pattern.compile("\\[\\[[^]]*]]|\\{\\{[^}]*}}");
+	// a year on its own, like in "2369,<br>[[Deep Space 9]]", but not a part of a stardate, nor a year BC
+	private static final Pattern YEAR = Pattern.compile("(?<![\\d.,])(\\d{4})(?!\\d|[.,]\\d|\\s*BC)");
 
 	private final WikitextApi wikitextApi;
 
@@ -67,7 +75,17 @@ public class IndividualLifeBoundaryProcessor implements ItemProcessor<String, In
 			}
 		}
 
+		if (individualLifeBoundaryDTO.getYear() == null && item != null) {
+			individualLifeBoundaryDTO.setYear(findYearWithoutLink(item));
+		}
+
 		return individualLifeBoundaryDTO;
+	}
+
+	private static Integer findYearWithoutLink(String item) {
+		String firstLine = LINK_OR_TEMPLATE.matcher(StringUtils.substringBefore(item, LINE_BREAK)).replaceAll(StringUtils.EMPTY);
+		Matcher matcher = YEAR.matcher(firstLine);
+		return matcher.find() ? Integer.valueOf(matcher.group(1)) : null;
 	}
 
 }

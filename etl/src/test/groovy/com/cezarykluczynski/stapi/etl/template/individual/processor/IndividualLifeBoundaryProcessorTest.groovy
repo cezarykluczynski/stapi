@@ -103,4 +103,34 @@ class IndividualLifeBoundaryProcessorTest extends Specification {
 		ReflectionTestUtils.getNumberOfNotNullFields(individualLifeBoundaryDTO) == 2
 	}
 
+	void "finds year that is not a link"() {
+		when:
+		IndividualLifeBoundaryDTO individualLifeBoundaryDTO = individualLifeBoundaryProcessor.process(wikitext)
+
+		then:
+		1 * wikitextApiMock.getPageLinksFromWikitext(wikitext) >> []
+		0 * _
+		individualLifeBoundaryDTO.year == year
+
+		where:
+		wikitext                                                     | year
+		'2369,<br>[[Deep Space 9]]'                                  | 2369
+		'2353'                                                       | 2353
+		'2372 ([[stardate]] 49655.2), {{USS|Voyager}}'               | 2372
+		'{{dis|March|month}} 2285,<br>Regula I'                      | 2285
+		'8000 BC'                                                    | null
+		'[[Earth]]<br>2369'                                          | null
+		'stardate 41153.7'                                           | null
+	}
+
+	void "returns empty dto when there is no wikitext"() {
+		when:
+		IndividualLifeBoundaryDTO individualLifeBoundaryDTO = individualLifeBoundaryProcessor.process(null)
+
+		then:
+		1 * wikitextApiMock.getPageLinksFromWikitext(null) >> []
+		0 * _
+		individualLifeBoundaryDTO.year == null
+	}
+
 }
