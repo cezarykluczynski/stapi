@@ -18,6 +18,7 @@ public class CharacterTemplateFlagsEnrichingProcessor implements ItemEnrichingPr
 
 	private static final String MIRROR = "(mirror)";
 	private static final String ALTERNATE_REALITY = "(alternate reality)";
+	private static final String ALTERNATE_REALITY_IN_CATEGORY = "(alternate_reality)";
 	private static final List<String> FICTIONAL_CHARACTERS_CATEGORIES = Lists.newArrayList(CategoryTitle.FICTIONAL_CHARACTERS,
 			CategoryTitle.THE_DIXON_HILL_SERIES_CHARACTERS, CategoryTitle.SHAKESPEARE_CHARACTERS);
 	private static final List<String> HOLOGRAMS_CATEGORIES = Lists.newArrayList(CategoryTitle.HOLOGRAMS, CategoryTitle.HOLOGRAPHIC_DUPLICATES,
@@ -45,8 +46,8 @@ public class CharacterTemplateFlagsEnrichingProcessor implements ItemEnrichingPr
 			characterTemplate.setMirror(true);
 		}
 
-		if (pageTitle.contains(ALTERNATE_REALITY) || templateFinder.findTemplate(page, TemplateTitle.ALT_REALITY).isPresent()
-				|| categoryNameList.stream().anyMatch(categoryName -> categoryName.contains(ALTERNATE_REALITY))) {
+		if (pageTitle.contains(ALTERNATE_REALITY) || templateFinder.findTemplate(page, TemplateTitle.NARADA_INCURSION_REALITY).isPresent()
+				|| categoryNameList.stream().anyMatch(categoryName -> categoryName.contains(ALTERNATE_REALITY_IN_CATEGORY))) {
 			characterTemplate.setAlternateReality(true);
 		}
 

@@ -58,7 +58,7 @@ class CharacterTemplateFlagsEnrichingProcessorTest extends Specification {
 		then:
 		1 * categoryTitlesExtractingProcessorMock.process(_ as List<CategoryHeader>) >> Lists.newArrayList()
 		1 * templateFinderMock.findTemplate(page, TemplateTitle.MIRROR) >> Optional.of(new Template())
-		1 * templateFinderMock.findTemplate(page, TemplateTitle.ALT_REALITY) >> Optional.empty()
+		1 * templateFinderMock.findTemplate(page, TemplateTitle.NARADA_INCURSION_REALITY) >> Optional.empty()
 		0 * _
 		characterTemplate.mirror
 		!characterTemplate.alternateReality
@@ -117,7 +117,7 @@ class CharacterTemplateFlagsEnrichingProcessorTest extends Specification {
 		then:
 		1 * categoryTitlesExtractingProcessorMock.process(_ as List<CategoryHeader>) >> Lists.newArrayList()
 		1 * templateFinderMock.findTemplate(page, TemplateTitle.MIRROR) >> Optional.empty()
-		1 * templateFinderMock.findTemplate(page, TemplateTitle.ALT_REALITY) >> Optional.of(new Template())
+		1 * templateFinderMock.findTemplate(page, TemplateTitle.NARADA_INCURSION_REALITY) >> Optional.of(new Template())
 		0 * _
 		!characterTemplate.mirror
 		characterTemplate.alternateReality
@@ -137,7 +137,7 @@ class CharacterTemplateFlagsEnrichingProcessorTest extends Specification {
 
 		then:
 		1 * categoryTitlesExtractingProcessorMock.process(_ as List<CategoryHeader>) >> {
-			List<CategoryHeader> categoryHeaders -> Lists.newArrayList(categoryHeaders[0].title)
+			List<CategoryHeader> categoryHeaders -> Lists.newArrayList(categoryHeaders[0].title*.replace(' ', '_'))
 		}
 		2 * templateFinderMock.findTemplate(page, _) >> Optional.empty()
 		0 * _

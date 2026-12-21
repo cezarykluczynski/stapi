@@ -54,7 +54,7 @@ public class TemplateTitle {
 	public static final String MBETA = "mbeta";
 
 	public static final String MIRROR = "mirror";
-	public static final String ALT_REALITY = "alt reality";
+	public static final String NARADA_INCURSION_REALITY = "narada incursion reality";
 
 	public static final String ASIN = "asin";
 	public static final String ISBN = "isbn";
