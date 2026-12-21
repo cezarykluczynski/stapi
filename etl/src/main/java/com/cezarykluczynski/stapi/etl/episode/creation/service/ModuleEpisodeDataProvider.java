@@ -38,7 +38,7 @@ public class ModuleEpisodeDataProvider {
 	private static final String EPISODE_SEASON_SEPARATOR = "x";
 
 	private static final List<String> PAGE_TITLES = Lists.newArrayList(
-			PageTitle.MODULE_EPISODE_DATA_A,
+			PageTitle.MODULE_EPISODE_DATA_CP,
 			PageTitle.MODULE_EPISODE_DATA_D,
 			PageTitle.MODULE_EPISODE_DATA_M,
 			PageTitle.MODULE_EPISODE_DATA_N,
@@ -104,7 +104,7 @@ public class ModuleEpisodeDataProvider {
 	private ModuleEpisodeData doGet(String title) {
 		ModuleEpisodeData moduleEpisodeData = new ModuleEpisodeData();
 		title = title.toLowerCase(Locale.US);
-		moduleEpisodeData.setSeries(getSafeString(PageTitle.MODULE_EPISODE_DATA_A, title));
+		moduleEpisodeData.setSeries(getSafeString(PageTitle.MODULE_EPISODE_DATA_CP, title));
 		final String seasonAndEpisode = getSafeString(PageTitle.MODULE_EPISODE_DATA_N, title);
 		if (seasonAndEpisode != null && seasonAndEpisode.contains(EPISODE_SEASON_SEPARATOR)) {
 			final String[] split = StringUtils.split(seasonAndEpisode, EPISODE_SEASON_SEPARATOR);
@@ -142,6 +142,10 @@ public class ModuleEpisodeDataProvider {
 		outputs = Maps.newLinkedHashMap();
 		for (String pageTitle : PAGE_TITLES) {
 			Page page = pageApi.getPage(pageTitle, MediaWikiSource.MEMORY_ALPHA_EN);
+			if (page == null || page.getWikitext() == null) {
+				log.error("Could not get page {} with episode data. Episodes will miss what it holds.", pageTitle);
+				continue;
+			}
 			String wikitext = page.getWikitext();
 			String wikitextNoNewLines = Arrays.stream(wikitext.split("\n")).collect(Collectors.joining(""));
 			String wikitextFixedEnd = wikitextNoNewLines.substring(0, wikitextNoNewLines.length() - 3) + CLOSE_CURLY_BRACKET;
@@ -177,7 +181,14 @@ public class ModuleEpisodeDataProvider {
 
 	private void add(Map<String, String> singlePageOutput, Set<Map.Entry<LuaObject, LuaObject>> entries) {
 		for (Map.Entry<LuaObject, LuaObject> entry : entries) {
-			singlePageOutput.put(entry.getKey().getString().toLowerCase(Locale.ROOT), entry.getValue().getString());
+			if (entry.getValue().isTable()) {
+				// like in "Module:EpisodeData/CP", where series abbreviations are keys to lists of episode titles
+				for (Map.Entry<LuaObject, LuaObject> listEntry : entry.getValue().getEntries()) {
+					singlePageOutput.put(listEntry.getValue().getString().toLowerCase(Locale.ROOT), entry.getKey().getString());
+				}
+			} else {
+				singlePageOutput.put(entry.getKey().getString().toLowerCase(Locale.ROOT), entry.getValue().getString());
+			}
 		}
 	}
 

@@ -15,7 +15,8 @@ class ModuleEpisodeDataProviderTest extends Specification {
 	private static final String VALID_EPISODE = 'Court Martial'
 	private static final String VALID_EPISODE_WITH_BRACKETS = 'Court Martial (episode)'
 	private static final String MISSING_EPISODE = 'MISSING_EPISODE'
-	private static final String MODULE_EPISODE_DATA_A_CONTENTS = 'return {\n    ["Court Martial (episode)"] = "TOS",\n}'
+	private static final String MODULE_EPISODE_DATA_CP_CONTENTS = 'return {\n    TOS = {\n        "The Cage",\n' +
+			'        "Court Martial (episode)",\n    },\n}'
 	private static final String MODULE_EPISODE_DATA_D_CONTENTS = 'return {\n    ["Court Martial"] = "2",\nti'
 	private static final String MODULE_EPISODE_DATA_M_CONTENTS = 'return {\n    ["Court Martial"] = "February"}'
 	private static final String MODULE_EPISODE_DATA_N_CONTENTS = 'return {\n    ["Court Martial"] = "1x14",}'
@@ -46,7 +47,7 @@ class ModuleEpisodeDataProviderTest extends Specification {
 		moduleEpisodeDataProvider.initialize()
 
 		then:
-		1 * pageApiMock.getPage(PageTitle.MODULE_EPISODE_DATA_A, MediaWikiSource.MEMORY_ALPHA_EN) >> new Page(wikitext: MODULE_EPISODE_DATA_A_CONTENTS)
+		1 * pageApiMock.getPage(PageTitle.MODULE_EPISODE_DATA_CP, MediaWikiSource.MEMORY_ALPHA_EN) >> new Page(wikitext: MODULE_EPISODE_DATA_CP_CONTENTS)
 		1 * pageApiMock.getPage(PageTitle.MODULE_EPISODE_DATA_D, MediaWikiSource.MEMORY_ALPHA_EN) >> new Page(wikitext: MODULE_EPISODE_DATA_D_CONTENTS)
 		1 * pageApiMock.getPage(PageTitle.MODULE_EPISODE_DATA_M, MediaWikiSource.MEMORY_ALPHA_EN) >> new Page(wikitext: MODULE_EPISODE_DATA_M_CONTENTS)
 		1 * pageApiMock.getPage(PageTitle.MODULE_EPISODE_DATA_N, MediaWikiSource.MEMORY_ALPHA_EN) >> new Page(wikitext: MODULE_EPISODE_DATA_N_CONTENTS)
@@ -87,6 +88,22 @@ class ModuleEpisodeDataProviderTest extends Specification {
 		moduleEpisodeData = moduleEpisodeDataProvider.provideDataFor(MISSING_EPISODE)
 
 		then:
+		moduleEpisodeData == null
+	}
+
+	void "skips pages that could not be obtained"() {
+		when:
+		moduleEpisodeDataProvider.initialize()
+
+		then:
+		6 * pageApiMock.getPage(_, MediaWikiSource.MEMORY_ALPHA_EN) >> null
+		0 * _
+
+		when:
+		ModuleEpisodeData moduleEpisodeData = moduleEpisodeDataProvider.provideDataFor(VALID_EPISODE)
+
+		then:
+		0 * _
 		moduleEpisodeData == null
 	}
 
