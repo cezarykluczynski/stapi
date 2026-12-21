@@ -2,8 +2,10 @@ package com.cezarykluczynski.stapi.etl.template.character.processor;
 
 import com.cezarykluczynski.stapi.etl.common.dto.EnrichablePair;
 import com.cezarykluczynski.stapi.etl.common.processor.ItemEnrichingProcessor;
+import com.cezarykluczynski.stapi.etl.mediawiki.api.PageApi;
 import com.cezarykluczynski.stapi.etl.mediawiki.api.WikitextApi;
 import com.cezarykluczynski.stapi.etl.mediawiki.api.dto.PageLink;
+import com.cezarykluczynski.stapi.etl.mediawiki.dto.Page;
 import com.cezarykluczynski.stapi.etl.template.character.dto.CharacterTemplate;
 import com.cezarykluczynski.stapi.model.page.entity.enums.MediaWikiSource;
 import com.cezarykluczynski.stapi.model.performer.entity.Performer;
@@ -25,6 +27,8 @@ public class CharacterTemplateActorLinkingEnrichingProcessor implements ItemEnri
 	private final WikitextApi wikitextApi;
 
 	private final PerformerRepository performerRepository;
+
+	private final PageApi pageApi;
 
 	@Override
 	public void enrich(EnrichablePair<String, CharacterTemplate> enrichablePair) throws Exception {
@@ -48,6 +52,9 @@ public class CharacterTemplateActorLinkingEnrichingProcessor implements ItemEnri
 			Optional<Performer> performerOptional;
 			try {
 				performerOptional = performerRepository.findByPageTitleWithPageMediaWikiSource(title, MediaWikiSource.MEMORY_ALPHA_EN);
+				if (performerOptional.isEmpty()) {
+					performerOptional = findByRedirectTarget(title);
+				}
 				performerOptional.ifPresent(performerSet::add);
 				if (performerOptional.isEmpty()) {
 					log.info("Could not find performer \"{}\" playing \"{}\" in local database.", pageLink.getTitle(), characterTemplate.getName());
@@ -60,4 +67,14 @@ public class CharacterTemplateActorLinkingEnrichingProcessor implements ItemEnri
 
 		characterTemplate.getPerformers().addAll(performerSet);
 	}
+
+	// like "Majel Barrett", which redirects to "Majel Barrett Roddenberry"
+	private Optional<Performer> findByRedirectTarget(String title) {
+		Page page = pageApi.getPage(title, com.cezarykluczynski.stapi.etl.mediawiki.api.enums.MediaWikiSource.MEMORY_ALPHA_EN);
+		if (page == null || page.getRedirectPath().isEmpty()) {
+			return Optional.empty();
+		}
+		return performerRepository.findByPageTitleWithPageMediaWikiSource(page.getTitle(), MediaWikiSource.MEMORY_ALPHA_EN);
+	}
+
 }

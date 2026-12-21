@@ -5,7 +5,11 @@ import com.cezarykluczynski.stapi.etl.template.character.dto.CharacterTemplate
 import com.cezarykluczynski.stapi.model.page.entity.enums.MediaWikiSource
 import com.cezarykluczynski.stapi.model.performer.entity.Performer
 import com.cezarykluczynski.stapi.model.performer.repository.PerformerRepository
+import com.cezarykluczynski.stapi.etl.mediawiki.api.PageApi
 import com.cezarykluczynski.stapi.etl.mediawiki.api.WikitextApi
+import com.cezarykluczynski.stapi.etl.mediawiki.api.enums.MediaWikiSource as PageSource
+import com.cezarykluczynski.stapi.etl.mediawiki.dto.Page
+import com.cezarykluczynski.stapi.etl.mediawiki.dto.PageHeader
 import com.cezarykluczynski.stapi.etl.mediawiki.api.dto.PageLink
 import com.google.common.collect.Lists
 import com.google.common.collect.Sets
@@ -27,13 +31,16 @@ class CharacterTemplateActorLinkingEnrichingProcessorTest extends Specification 
 
 	private PerformerRepository performerRepositoryMock
 
+	private PageApi pageApiMock
+
 	private CharacterTemplateActorLinkingEnrichingProcessor characterTemplateActorLinkingEnrichingProcessorMock
 
 	void setup() {
 		wikitextApiMock = Mock()
 		performerRepositoryMock = Mock()
+		pageApiMock = Mock()
 		characterTemplateActorLinkingEnrichingProcessorMock = new CharacterTemplateActorLinkingEnrichingProcessor(wikitextApiMock,
-				performerRepositoryMock)
+				performerRepositoryMock, pageApiMock)
 	}
 
 	void "should do nothing if either value or individual template is null"() {
@@ -76,6 +83,7 @@ class CharacterTemplateActorLinkingEnrichingProcessorTest extends Specification 
 		1 * performerRepositoryMock.findByPageTitleWithPageMediaWikiSource(TITLE_2, SOURCE) >> Optional.of(performer2)
 		1 * pageLink3.title >> TITLE_3
 		1 * performerRepositoryMock.findByPageTitleWithPageMediaWikiSource(TITLE_3, SOURCE) >> Optional.empty()
+		1 * pageApiMock.getPage(TITLE_3, PageSource.MEMORY_ALPHA_EN) >> null
 
 		then: 'missing page title and individual name is used for logging'
 		1 * pageLink3.title >> TITLE_3
@@ -92,6 +100,25 @@ class CharacterTemplateActorLinkingEnrichingProcessorTest extends Specification 
 
 		then: 'no other interactions are expected'
 		0 * _
+	}
+
+	void "finds performer by the page that the link redirects to"() {
+		given:
+		Set<Performer> performers = Sets.newHashSet()
+		CharacterTemplate characterTemplate = new CharacterTemplate(performers: performers)
+		Performer performer = new Performer(id: ID_1)
+
+		when:
+		characterTemplateActorLinkingEnrichingProcessorMock.enrich(EnrichablePair.of(VALUE, characterTemplate))
+
+		then:
+		1 * wikitextApiMock.getPageLinksFromWikitext(VALUE) >> [new PageLink(title: 'Majel Barrett')]
+		1 * performerRepositoryMock.findByPageTitleWithPageMediaWikiSource('Majel Barrett', SOURCE) >> Optional.empty()
+		1 * pageApiMock.getPage('Majel Barrett', PageSource.MEMORY_ALPHA_EN) >> new Page(title: 'Majel Barrett Roddenberry',
+				redirectPath: [new PageHeader(title: 'Majel Barrett')])
+		1 * performerRepositoryMock.findByPageTitleWithPageMediaWikiSource('Majel Barrett Roddenberry', SOURCE) >> Optional.of(performer)
+		0 * _
+		performers == [performer] as Set
 	}
 
 }
