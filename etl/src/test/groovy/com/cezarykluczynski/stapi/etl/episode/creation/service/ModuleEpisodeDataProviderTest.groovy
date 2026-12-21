@@ -107,4 +107,27 @@ class ModuleEpisodeDataProviderTest extends Specification {
 		moduleEpisodeData == null
 	}
 
+	void "reads months given as numbers"() {
+		when:
+		moduleEpisodeDataProvider.initialize()
+
+		then:
+		1 * pageApiMock.getPage(PageTitle.MODULE_EPISODE_DATA_M, MediaWikiSource.MEMORY_ALPHA_EN) >> new Page(wikitext: monthContents)
+		1 * pageApiMock.getPage(PageTitle.MODULE_EPISODE_DATA_Y, MediaWikiSource.MEMORY_ALPHA_EN) >> new Page(wikitext: MODULE_EPISODE_DATA_Y_CONTENTS)
+		4 * pageApiMock.getPage(_, MediaWikiSource.MEMORY_ALPHA_EN) >> null
+		0 * _
+
+		when:
+		ModuleEpisodeData moduleEpisodeData = moduleEpisodeDataProvider.provideDataFor(VALID_EPISODE)
+
+		then:
+		0 * _
+		moduleEpisodeData.releaseMonth == releaseMonth
+
+		where:
+		monthContents                                | releaseMonth
+		'return {\n    ["Court Martial"] = 2,\n}'  | 2
+		'return {\n    ["Court Martial"] = 13,\n}' | null
+	}
+
 }

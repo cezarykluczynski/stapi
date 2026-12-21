@@ -118,7 +118,7 @@ public class ModuleEpisodeDataProvider {
 		moduleEpisodeData.setReleaseDay(getSafeInteger(PageTitle.MODULE_EPISODE_DATA_D, title));
 		String month = getSafeString(PageTitle.MODULE_EPISODE_DATA_M, title);
 		if (month != null) {
-			final Month monthValue = monthNameToMonthProcessor.process(month);
+			final Month monthValue = toMonth(month);
 			if (monthValue != null) {
 				moduleEpisodeData.setReleaseMonth(monthValue.getValue());
 			}
@@ -136,6 +136,15 @@ public class ModuleEpisodeDataProvider {
 			return null;
 		}
 		return moduleEpisodeData;
+	}
+
+	// months are numbers now, like 10 for "The Cage"; they used to be names, like "October"
+	private Month toMonth(String month) throws Exception {
+		Integer monthNumber = Ints.tryParse(month);
+		if (monthNumber != null) {
+			return monthNumber >= 1 && monthNumber <= 12 ? Month.of(monthNumber) : null;
+		}
+		return monthNameToMonthProcessor.process(month);
 	}
 
 	private void loadPages() {
