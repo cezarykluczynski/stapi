@@ -33,6 +33,7 @@ import java.util.stream.Collectors;
 public class ModuleEpisodeDataProvider {
 
 	private static final String EPISODE_SUFFIX = " (episode)";
+	private static final String FILM_SUFFIX = " (film)";
 	private static final String SLASH = "/";
 	private static final String CLOSE_CURLY_BRACKET = "}";
 	private static final String EPISODE_SEASON_SEPARATOR = "x";
@@ -57,11 +58,23 @@ public class ModuleEpisodeDataProvider {
 		}
 	}
 
-	@SuppressWarnings({"CyclomaticComplexity", "NPathComplexity"})
 	public ModuleEpisodeData provideDataFor(String title) {
 		if (outputs == null) {
 			throw new RuntimeException("`initialize` has to be called first!");
 		}
+		ModuleEpisodeData moduleEpisodeData = doProvideDataFor(title);
+		// like "Star Trek (film)", which is just "Star Trek" in modules
+		if (moduleEpisodeData == null && title.endsWith(FILM_SUFFIX)) {
+			moduleEpisodeData = doProvideDataFor(StringUtils.removeEnd(title, FILM_SUFFIX));
+			if (moduleEpisodeData != null) {
+				moduleEpisodeData.setPageTitle(title);
+			}
+		}
+		return moduleEpisodeData;
+	}
+
+	@SuppressWarnings({"CyclomaticComplexity", "NPathComplexity"})
+	private ModuleEpisodeData doProvideDataFor(String title) {
 		String secondTitle = title.endsWith(EPISODE_SUFFIX) ? title.replace(EPISODE_SUFFIX, "") : title + EPISODE_SUFFIX;
 		ModuleEpisodeData moduleEpisodeData = doGet(title);
 		ModuleEpisodeData moduleEpisodeDataSecondTitle = doGet(secondTitle);

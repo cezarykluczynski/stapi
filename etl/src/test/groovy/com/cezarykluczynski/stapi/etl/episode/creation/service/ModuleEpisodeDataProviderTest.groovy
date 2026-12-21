@@ -130,4 +130,22 @@ class ModuleEpisodeDataProviderTest extends Specification {
 		'return {\n    ["Court Martial"] = 13,\n}' | null
 	}
 
+	void "finds film without the suffix in its page title"() {
+		when:
+		moduleEpisodeDataProvider.initialize()
+
+		then:
+		1 * pageApiMock.getPage(PageTitle.MODULE_EPISODE_DATA_Y, MediaWikiSource.MEMORY_ALPHA_EN) >> new Page(
+				wikitext: 'return {\n    ["Star Trek"] = 2009,\n}')
+		5 * pageApiMock.getPage(_, MediaWikiSource.MEMORY_ALPHA_EN) >> null
+		0 * _
+
+		when:
+		ModuleEpisodeData moduleEpisodeData = moduleEpisodeDataProvider.provideDataFor('Star Trek (film)')
+
+		then:
+		0 * _
+		moduleEpisodeData.pageTitle == 'Star Trek (film)'
+		moduleEpisodeData.releaseYear == 2009
+	}
 }
