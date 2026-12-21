@@ -4,6 +4,7 @@ import com.cezarykluczynski.stapi.etl.template.movie.dto.MovieTemplate
 import com.cezarykluczynski.stapi.model.common.service.UidGenerator
 import com.cezarykluczynski.stapi.model.movie.entity.Movie
 import com.cezarykluczynski.stapi.model.page.entity.Page
+import com.cezarykluczynski.stapi.model.staff.entity.Staff
 import com.cezarykluczynski.stapi.util.AbstractMovieTest
 
 class MovieTemplateToMovieProcessorTest extends AbstractMovieTest {
@@ -21,7 +22,7 @@ class MovieTemplateToMovieProcessorTest extends AbstractMovieTest {
 
 	void "converts EpisodeTemplate to Episode"() {
 		given:
-		Movie movie = new Movie()
+		Movie movie = new Movie(mainDirector: new Staff())
 		MovieTemplate movieTemplate = new MovieTemplate(
 				page: page,
 				movieStub: movie,
@@ -66,6 +67,15 @@ class MovieTemplateToMovieProcessorTest extends AbstractMovieTest {
 		movieOutput.yearFrom == YEAR_FROM
 		movieOutput.yearTo == YEAR_TO
 		movieOutput.usReleaseDate == US_RELEASE_DATE
+	}
+
+	void "skips movie without main director"() {
+		when:
+		Movie movie = movieTemplateToMovieProcessor.process(new MovieTemplate(title: 'Star Trek XV', movieStub: new Movie()))
+
+		then:
+		0 * _
+		movie == null
 	}
 
 }

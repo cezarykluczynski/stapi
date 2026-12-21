@@ -3,9 +3,11 @@ package com.cezarykluczynski.stapi.etl.movie.creation.processor;
 import com.cezarykluczynski.stapi.etl.template.movie.dto.MovieTemplate;
 import com.cezarykluczynski.stapi.model.common.service.UidGenerator;
 import com.cezarykluczynski.stapi.model.movie.entity.Movie;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.batch.infrastructure.item.ItemProcessor;
 import org.springframework.stereotype.Service;
 
+@Slf4j
 @Service
 public class MovieTemplateToMovieProcessor implements ItemProcessor<MovieTemplate, Movie> {
 
@@ -18,6 +20,11 @@ public class MovieTemplateToMovieProcessor implements ItemProcessor<MovieTemplat
 	@Override
 	public Movie process(MovieTemplate item) throws Exception {
 		Movie movie = item.getMovieStub();
+		// films that are only announced, like "Star Trek XV", have no director yet, and a movie cannot be saved without one
+		if (movie.getMainDirector() == null) {
+			log.warn("Skipping movie \"{}\", because it has no main director.", item.getTitle());
+			return null;
+		}
 
 		movie.setPage(item.getPage());
 		movie.setTitle(item.getTitle());
