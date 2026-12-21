@@ -249,6 +249,33 @@ class BlikiConnectorTest extends Specification {
 		2 * userDecorator.actionUrl >> ACTION_URL
 	}
 
+	void "does not request parse tree for Lua modules"() {
+		given:
+		closeableHttpClient = Mock()
+		httpClientBuilderMock = Mock()
+		httpClientBuilderMock.build() >> closeableHttpClient
+
+		blikiConnector = new BlikiConnector(blikiUserDecoratorFactoryMock, mediaWikiMinimalIntervalProviderMock, mediaWikiSourcesProperties,
+				restTemplateMock, pageFetchStatistics)
+
+		Connector connector = new Connector(httpClientBuilderMock)
+		UserDecorator userDecorator = Mock()
+
+		when:
+		blikiConnector.getPage('Module:EpisodeData/N', MEDIA_WIKI_SOURCE_MEMORY_ALPHA_EN)
+
+		then:
+		1 * mediaWikiMinimalIntervalProviderMock.memoryAlphaEnInterval >> INTERVAL
+		1 * blikiUserDecoratorFactoryMock.createFor(MEDIA_WIKI_SOURCE_MEMORY_ALPHA_EN) >> userDecorator
+		1 * userDecorator.connector >> connector
+		1 * closeableHttpClient.execute(_ as HttpGet) >> { HttpGet httpGet ->
+			assert !httpGet.URI.query.contains('parsetree')
+			assert httpGet.URI.query.contains('wikitext')
+			closeableHttpResponse
+		}
+		2 * userDecorator.actionUrl >> ACTION_URL
+	}
+
 	void "gets page info from Memory Alpha EN"() {
 		given:
 		Map<MediaWikiSource, UserDecorator> mediaWikiSourceUserDecoratorMap = Maps.newHashMap()

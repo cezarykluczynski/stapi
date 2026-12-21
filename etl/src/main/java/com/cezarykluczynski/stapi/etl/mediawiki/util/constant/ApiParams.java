@@ -19,6 +19,9 @@ public class ApiParams {
 	public static final String KEY_CATEGORY_LIMIT_VALUE = "500";
 	public static final String KEY_LIST_VALUE_CATEGORYMEMBERS = "categorymembers";
 	public static final String KEY_PROP_VALUE = "categories|parsetree|wikitext|sections|text";
+	// parse tree is only given for wikitext, the whole request fails for other content, like Lua modules
+	public static final String KEY_PROP_VALUE_WITHOUT_PARSETREE = "categories|wikitext|sections|text";
+	public static final String MODULE_PREFIX = "Module:";
 	public static final String KEY_PROP_VALUE_INFO = "info";
 	public static final String KEY_PROP_VALUE_WIKITEXT = "wikitext";
 

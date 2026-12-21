@@ -98,7 +98,8 @@ public class BlikiConnector {
 		Map<String, String> params = Maps.newHashMap();
 		params.put(ApiParams.KEY_ACTION, ApiParams.KEY_ACTION_VALUE_PARSE);
 		params.put(ApiParams.KEY_PAGE, title);
-		params.put(ApiParams.KEY_PROP, ApiParams.KEY_PROP_VALUE);
+		params.put(ApiParams.KEY_PROP, StringUtils.startsWith(title, ApiParams.MODULE_PREFIX) ? ApiParams.KEY_PROP_VALUE_WITHOUT_PARSETREE
+				: ApiParams.KEY_PROP_VALUE);
 		return readXML(params, mediaWikiSource);
 	}
 
