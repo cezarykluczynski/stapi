@@ -171,4 +171,19 @@ class StardateYearProcessorTest extends Specification {
 		stardateYearDTO8.yearTo == null
 	}
 
+	void "sets stardates from ranges with dashes written as entities or characters"() {
+		when:
+		StardateYearDTO stardateYearDTO = stardateYearProcessor.process(StardateYearCandidateDTO.of(value, TITLE, StardateYearSource.EPISODE))
+
+		then:
+		stardateYearDTO.stardateFrom == stardateFrom
+		stardateYearDTO.stardateTo == stardateTo
+		stardateYearDTO.yearFrom == yearFrom
+
+		where:
+		value                                 | stardateFrom | stardateTo | yearFrom
+		'1533.6&ndash;1535.8'                 | 1533.6f      | 1535.8f    | null
+		'49655.2 &ndash; 49678.4 ([[2372]])'  | 49655.2f     | 49678.4f   | 2372
+		'4211.4 – 4211.8'                     | 4211.4f      | 4211.8f    | null
+	}
 }

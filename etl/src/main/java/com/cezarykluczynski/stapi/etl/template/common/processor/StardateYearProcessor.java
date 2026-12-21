@@ -13,10 +13,14 @@ import org.springframework.batch.infrastructure.item.ItemProcessor;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.regex.Pattern;
 
 @Service
 @Slf4j
 public class StardateYearProcessor implements ItemProcessor<StardateYearCandidateDTO, StardateYearDTO> {
+
+	private static final String HYPHEN = "-";
+	private static final Pattern DASH = Pattern.compile("\\s*(&ndash;|–)\\s*");
 
 	private final WikitextApi wikitextApi;
 
@@ -36,7 +40,8 @@ public class StardateYearProcessor implements ItemProcessor<StardateYearCandidat
 			return stardateYearDTO;
 		}
 
-		List<String> dateParts = Lists.newArrayList(value.split("\\s"));
+		// ranges like "1533.6&ndash;1535.8" or "49655.2 &ndash; 49678.4 ([[2372]])" become "1533.6-1535.8" and "49655.2-49678.4 ([[2372]])"
+		List<String> dateParts = Lists.newArrayList(DASH.matcher(value).replaceAll(HYPHEN).split("\\s"));
 
 		if (dateParts.size() == 1 || dateParts.size() == 2) {
 			String stardate = dateParts.get(0);
@@ -80,7 +85,7 @@ public class StardateYearProcessor implements ItemProcessor<StardateYearCandidat
 	@SuppressWarnings("NPathComplexity")
 	private void enrichWithStardates(StardateYearDTO stardateYearDTO, String stardate, String imageType, String title) {
 		if (stardate != null && !stardate.contains("Unknown")) {
-			List<String> stardateParts = Lists.newArrayList(stardate.split("-"));
+			List<String> stardateParts = Lists.newArrayList(stardate.split(HYPHEN));
 			if (!stardateParts.isEmpty()) {
 				final String wikitextWithoutLinks = wikitextApi.getWikitextWithoutLinks(stardateParts.get(0));
 				try {
