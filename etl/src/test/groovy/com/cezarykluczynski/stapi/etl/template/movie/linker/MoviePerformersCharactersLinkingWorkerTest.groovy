@@ -195,4 +195,18 @@ class MoviePerformersCharactersLinkingWorkerTest extends Specification {
 		baseEntity.characters.empty
 	}
 
+	void "ignores link title list with one item left after skippable pages are removed"() {
+		given:
+		Set<List<String>> source = Sets.newHashSet()
+		source.add(Lists.newArrayList('Captain', 'Spock'))
+		Movie baseEntity = new Movie()
+
+		when:
+		moviePerformersCharactersLinkingWorker.link(source, baseEntity)
+
+		then:
+		0 * _
+		baseEntity.performers.empty
+		baseEntity.characters.empty
+	}
 }

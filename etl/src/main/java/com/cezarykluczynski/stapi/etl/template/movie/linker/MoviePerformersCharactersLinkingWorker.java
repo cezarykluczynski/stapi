@@ -49,6 +49,11 @@ public class MoviePerformersCharactersLinkingWorker implements MovieRealPeopleLi
 					.filter(line -> !EpisodePerformancesMediaSections.SKIPPABLE_PAGES.contains(line.toLowerCase()))
 					.collect(Collectors.toList());
 
+			// only links like "[[Captain]]" could have made the list longer than one
+			if (lineList.size() < 2) {
+				return;
+			}
+
 			if (lineList.stream().anyMatch(this::isDeletedScene)) {
 				return;
 			}
