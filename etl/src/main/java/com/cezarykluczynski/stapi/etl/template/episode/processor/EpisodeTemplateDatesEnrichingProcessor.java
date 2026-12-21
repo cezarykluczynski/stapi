@@ -28,7 +28,11 @@ public class EpisodeTemplateDatesEnrichingProcessor implements ItemEnrichingProc
 			"Production",
 			"Story and production",
 			"Title, story, script, and production",
-			"Story, script and cast"
+			"Story, script and cast",
+			"Story, script, and cast",
+			"Story and script",
+			"Production history",
+			"Production timeline"
 	);
 
 	private static final List<String> FINAL_SCRIPT_DATES_KEYWORDS = Lists.newArrayList(

@@ -15,7 +15,8 @@ import java.util.regex.Pattern;
 @Service
 public class RawDatelinkExtractingProcessor implements ItemProcessor<String, List<LocalDate>> {
 
-	private static final Pattern RAW_DATELINK = Pattern.compile("\\{\\{(d|datelink)\\|(\\d{1,2})\\|"
+	// template names are written with a capital letter as well, like "{{D|14|January|2002}}"
+	private static final Pattern RAW_DATELINK = Pattern.compile("\\{\\{([dD]|[dD]atelink)\\|(\\d{1,2})\\|"
 			+ PatternDictionary.MONTH_GROUP + "\\|(\\d{4})}}");
 
 	private final DayMonthYearCandidateToLocalDateProcessor dayMonthYearCandidateToLocalDateProcessor;

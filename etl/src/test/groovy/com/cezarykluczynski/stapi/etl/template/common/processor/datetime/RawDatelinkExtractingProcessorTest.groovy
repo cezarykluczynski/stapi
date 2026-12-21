@@ -39,6 +39,7 @@ class RawDatelinkExtractingProcessorTest extends Specification {
 		'blah {{d|25|October|1952}} blah'          | '25' | 'October'   | '1952'
 		'blah {{datelink|10|November|1995}} blah'  | '10' | 'November'  | '1995'
 		'blah {{d|6|December|2016}} blah'          | '6'  | 'December'  | '2016'
+		'blah {{D|14|January|2002}} blah'          | '14' | 'January'   | '2002'
 	}
 
 	void "extracts multiple dates"() {
