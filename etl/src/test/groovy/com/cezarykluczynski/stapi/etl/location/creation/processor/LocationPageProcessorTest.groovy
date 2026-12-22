@@ -203,6 +203,11 @@ class LocationPageProcessorTest extends Specification {
 		createList(CategoryTitle.US_SETTLEMENTS_RETCONNED)         | 'settlement'           | true  | 5
 		createList(CategoryTitle.US_SETTLEMENTS_RETCONNED)         | 'usSettlement'         | true  | 5
 		createList(CategoryTitle.US_SETTLEMENTS_RETCONNED)         | 'geographicalLocation' | true  | 5
+		createList(CategoryTitle.CALIFORNIA_SETTLEMENTS)           | 'earthlyLocation'      | true  | 5
+		createList(CategoryTitle.CALIFORNIA_SETTLEMENTS)           | 'subnationalEntity'    | true  | 5
+		createList(CategoryTitle.CALIFORNIA_SETTLEMENTS)           | 'settlement'           | true  | 5
+		createList(CategoryTitle.CALIFORNIA_SETTLEMENTS)           | 'usSettlement'         | true  | 5
+		createList(CategoryTitle.CALIFORNIA_SETTLEMENTS)           | 'geographicalLocation' | true  | 5
 		createList(CategoryTitle.QONOS_LOCATIONS)                  | 'qonosLocation'        | true  | 1
 		createList(CategoryTitle.QONOS_SETTLEMENTS)                | 'qonosLocation'        | true  | 4
 		createList(CategoryTitle.QONOS_SETTLEMENTS)                | 'settlement'           | true  | 4

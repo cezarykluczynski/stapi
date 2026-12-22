@@ -276,6 +276,7 @@ public class CategoryTitle {
 	public static final String EARTH_SETTLEMENTS = "Earth_settlements";
 	public static final String US_SETTLEMENTS = "US_settlements";
 	public static final String US_SETTLEMENTS_RETCONNED = "US_settlements_(retconned)";
+	public static final String CALIFORNIA_SETTLEMENTS = "California_settlements";
 	public static final String QONOS_LOCATIONS = "Qo'noS_locations";
 	public static final String QONOS_SETTLEMENTS = "Qo'noS_settlements";
 	public static final String EARTH_GEOGRAPHY = "Earth_geography";

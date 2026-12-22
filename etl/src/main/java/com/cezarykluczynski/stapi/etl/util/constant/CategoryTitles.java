@@ -170,6 +170,7 @@ public class CategoryTitles {
 			CategoryTitle.EARTH_SETTLEMENTS,
 			CategoryTitle.US_SETTLEMENTS,
 			CategoryTitle.US_SETTLEMENTS_RETCONNED,
+			CategoryTitle.CALIFORNIA_SETTLEMENTS,
 			CategoryTitle.QONOS_LOCATIONS,
 			CategoryTitle.QONOS_SETTLEMENTS,
 			CategoryTitle.EARTH_GEOGRAPHY,

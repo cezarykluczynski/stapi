@@ -102,7 +102,8 @@ public class LocationPageProcessor implements ItemProcessor<Page, Location> {
 
 	private boolean hasUsSettlementCategory(List<String> categoryTitleList) {
 		return categoryTitleList.contains(CategoryTitle.US_SETTLEMENTS)
-				|| categoryTitleList.contains(CategoryTitle.US_SETTLEMENTS_RETCONNED);
+				|| categoryTitleList.contains(CategoryTitle.US_SETTLEMENTS_RETCONNED)
+				|| categoryTitleList.contains(CategoryTitle.CALIFORNIA_SETTLEMENTS);
 	}
 
 	@SuppressWarnings({"BooleanExpressionComplexity"})
