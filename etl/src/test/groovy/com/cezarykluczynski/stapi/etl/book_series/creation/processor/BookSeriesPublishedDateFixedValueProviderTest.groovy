@@ -23,6 +23,12 @@ class BookSeriesPublishedDateFixedValueProviderTest extends Specification {
 		bookSeriesPublishedDateFixedValueProvider.getSearchedValue(EXISTING_TITLE).value.to.year == 2016
 	}
 
+	void "provides range by title of page"() {
+		expect:
+		bookSeriesPublishedDateFixedValueProvider.getSearchedValue('Star Trek (Ballantine)').value.from.year == 1968
+		!bookSeriesPublishedDateFixedValueProvider.getSearchedValue('Star Trek').found
+	}
+
 	void "provides missing range"() {
 		expect:
 		!bookSeriesPublishedDateFixedValueProvider.getSearchedValue(NONEXISTING_TITLE).found

@@ -10,6 +10,7 @@ import com.cezarykluczynski.stapi.etl.template.book_series.processor.BookSeriesT
 import com.cezarykluczynski.stapi.etl.template.common.dto.datetime.DayMonthYear
 import com.cezarykluczynski.stapi.etl.template.publishable_series.processor.PublishableSeriesTemplateDayMonthYearRangeEnrichingProcessor
 import com.cezarykluczynski.stapi.etl.mediawiki.dto.Template
+import com.cezarykluczynski.stapi.model.page.entity.Page
 import org.apache.commons.lang3.tuple.Pair
 import spock.lang.Specification
 
@@ -37,7 +38,7 @@ class BookSeriesTemplateFixedValuesEnrichingProcessorTest extends Specification 
 
 	void "when fixed value for published dates is found, it is passed to enriching processor"() {
 		given:
-		BookSeriesTemplate bookSeriesTemplate = new BookSeriesTemplate(title: TITLE)
+		BookSeriesTemplate bookSeriesTemplate = new BookSeriesTemplate(page: new Page(title: TITLE))
 		Range<DayMonthYear> dayMonthYearRange = Mock()
 
 		when:
@@ -53,12 +54,11 @@ class BookSeriesTemplateFixedValuesEnrichingProcessorTest extends Specification 
 		}
 		1 * bookSeriesTemplateNumberOfBooksFixedValueProviderMock.getSearchedValue(TITLE) >> FixedValueHolder.notFound()
 		0 * _
-		bookSeriesTemplate.title == TITLE
 	}
 
 	void "when fixed value for published dates is found, it is set to entity"() {
 		given:
-		BookSeriesTemplate bookSeriesTemplate = new BookSeriesTemplate(title: TITLE)
+		BookSeriesTemplate bookSeriesTemplate = new BookSeriesTemplate(page: new Page(title: TITLE))
 
 		when:
 		bookSeriesTemplateFixedValuesEnrichingProcessor.enrich(EnrichablePair.of(bookSeriesTemplate, bookSeriesTemplate))

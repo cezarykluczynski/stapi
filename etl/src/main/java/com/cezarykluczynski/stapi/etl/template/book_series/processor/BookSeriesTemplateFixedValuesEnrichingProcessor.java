@@ -31,7 +31,7 @@ public class BookSeriesTemplateFixedValuesEnrichingProcessor
 	@Override
 	public void enrich(EnrichablePair<BookSeriesTemplate, BookSeriesTemplate> enrichablePair) throws Exception {
 		BookSeriesTemplate bookSeriesTemplate = enrichablePair.getOutput();
-		String title = bookSeriesTemplate.getTitle();
+		String title = bookSeriesTemplate.getPage().getTitle();
 
 		FixedValueHolder<Range<DayMonthYear>> dayMonthYearRangeFixedValueHolder = bookSeriesPublishedDateFixedValueProvider.getSearchedValue(title);
 
