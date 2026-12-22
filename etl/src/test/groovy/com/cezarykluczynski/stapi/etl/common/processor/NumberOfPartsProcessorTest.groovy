@@ -29,6 +29,11 @@ class NumberOfPartsProcessorTest extends Specification {
 		'1,000'  | 1000
 		'75++'   | null
 		'75-'    | null
+		'32+2'   | 34
+		'27+1'   | 28
+		'22 + 2 specials' | 24
+		'32+2+'  | 34
+		'+2'     | null
 	}
 
 }
