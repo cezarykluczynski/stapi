@@ -11,9 +11,10 @@ import org.springframework.stereotype.Service;
 @Service
 public class ComicsProcessor extends CompositeItemProcessor<PageHeader, Comics> {
 
-	public ComicsProcessor(PageHeaderProcessor pageHeaderProcessor, ComicsTemplatePageProcessor comicSeriesTemplatePageProcessor,
-			ComicsTemplateProcessor comicSeriesTemplateProcessor) {
-		setDelegates(Lists.newArrayList(pageHeaderProcessor, comicSeriesTemplatePageProcessor,
+	public ComicsProcessor(PageHeaderProcessor pageHeaderProcessor,
+			ComicsCollectionsAndSeriesFilteringProcessor comicsCollectionsAndSeriesFilteringProcessor,
+			ComicsTemplatePageProcessor comicSeriesTemplatePageProcessor, ComicsTemplateProcessor comicSeriesTemplateProcessor) {
+		setDelegates(Lists.newArrayList(pageHeaderProcessor, comicsCollectionsAndSeriesFilteringProcessor, comicSeriesTemplatePageProcessor,
 				comicSeriesTemplateProcessor));
 	}
 

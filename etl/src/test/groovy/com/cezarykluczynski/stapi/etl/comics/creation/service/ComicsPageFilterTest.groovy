@@ -49,24 +49,6 @@ class ComicsPageFilterTest extends Specification {
 		shouldBeFilteredOut
 	}
 
-	void "returns true when page is a collection or a series"() {
-		given:
-		List<CategoryHeader> categoryHeaderList = Mock()
-		Page page = new Page(title: TITLE, categories: categoryHeaderList)
-
-		when:
-		boolean shouldBeFilteredOut = comicsPageFilter.shouldBeFilteredOut(page)
-
-		then:
-		1 * categoryTitlesExtractingProcessorMock.process(categoryHeaderList) >> [CategoryTitle.IDW_COMICS, categoryTitle]
-		0 * _
-		shouldBeFilteredOut
-
-		where:
-		categoryTitle << [CategoryTitle.COMIC_COLLECTIONS, CategoryTitle.PHOTONOVELS_COLLECTIONS, CategoryTitle.COMIC_SERIES,
-				CategoryTitle.PHOTONOVEL_SERIES]
-	}
-
 	void "returns true when page is a product of redirect"() {
 		given:
 		PageHeader pageHeader = Mock()

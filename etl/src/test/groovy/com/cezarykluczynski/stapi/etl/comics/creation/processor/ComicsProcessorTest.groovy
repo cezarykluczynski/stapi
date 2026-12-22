@@ -12,6 +12,8 @@ class ComicsProcessorTest extends Specification {
 
 	private PageHeaderProcessor pageHeaderProcessorMock
 
+	private ComicsCollectionsAndSeriesFilteringProcessor comicsCollectionsAndSeriesFilteringProcessorMock
+
 	private ComicsTemplatePageProcessor comicsTemplatePageProcessorMock
 
 	private ComicsTemplateProcessor comicsTemplateProcessorMock
@@ -20,9 +22,11 @@ class ComicsProcessorTest extends Specification {
 
 	void setup() {
 		pageHeaderProcessorMock = Mock()
+		comicsCollectionsAndSeriesFilteringProcessorMock = Mock()
 		comicsTemplatePageProcessorMock = Mock()
 		comicsTemplateProcessorMock = Mock()
-		comicsProcessor = new ComicsProcessor(pageHeaderProcessorMock, comicsTemplatePageProcessorMock, comicsTemplateProcessorMock)
+		comicsProcessor = new ComicsProcessor(pageHeaderProcessorMock, comicsCollectionsAndSeriesFilteringProcessorMock,
+				comicsTemplatePageProcessorMock, comicsTemplateProcessorMock)
 	}
 
 	void "converts PageHeader to Comics"() {
@@ -37,6 +41,9 @@ class ComicsProcessorTest extends Specification {
 
 		then: 'processors are used in right order'
 		1 * pageHeaderProcessorMock.process(pageHeader) >> page
+
+		and:
+		1 * comicsCollectionsAndSeriesFilteringProcessorMock.process(page) >> page
 
 		and:
 		1 * comicsTemplatePageProcessorMock.process(page) >> comicsTemplate
