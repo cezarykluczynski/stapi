@@ -10,7 +10,9 @@ import java.util.List;
 @Service
 public class FoodPageFilter extends AbstractMediaWikiPageFilter {
 
-	private static final List<String> INVALID_TITLES = Lists.newArrayList("Earth foods and beverages", "Dessert", "Sauce", "Snack", "Vintage");
+	private static final List<String> INVALID_TITLES = Lists.newArrayList("Earth foods and beverages", "Dessert", "Sauce", "Snack", "Vintage",
+			// in the category for coffee, but not beverages
+			"CJ's Coffee House", "Coffee shop", "Coffeemaker", "Coffee percolator", "Cup", "Coffee break", "Decaffeination", "Caffeine");
 	private static final List<String> INVALID_PREFIXES = Lists.newArrayList("Unnamed ");
 	private static final List<String> INVALID_SUFFIXES = Lists.newArrayList(" food", "  cuisine");
 

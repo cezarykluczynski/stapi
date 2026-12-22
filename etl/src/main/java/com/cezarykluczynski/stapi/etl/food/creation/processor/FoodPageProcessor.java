@@ -20,6 +20,12 @@ import java.util.List;
 public class FoodPageProcessor implements ItemProcessor<Page, Food> {
 
 	private static final List<String> VALID_BRACKET_SUFFIXES = Lists.newArrayList(" (Vulcan)");
+	// pastries are not all desserts, like "Meat pie", so they are not counted here
+	private static final List<String> DESSERTS_CATEGORIES = Lists.newArrayList(CategoryTitle.DESSERTS, CategoryTitle.CAKES);
+	private static final List<String> ALCOHOLIC_BEVERAGES_CATEGORIES = Lists.newArrayList(CategoryTitle.ALCOHOLIC_BEVERAGES,
+			CategoryTitle.BEERS_AND_ALES, CategoryTitle.WHISKEYS, CategoryTitle.WINES);
+	private static final List<String> BEVERAGES_CATEGORIES = Lists.newArrayList(CategoryTitle.BEVERAGES, CategoryTitle.EARTH_BEVERAGES,
+			CategoryTitle.COFFEE);
 
 	private final FoodPageFilter foodPageFilter;
 
@@ -52,19 +58,22 @@ public class FoodPageProcessor implements ItemProcessor<Page, Food> {
 		List<String> categoryTitleList = categoryTitlesExtractingProcessor.process(item.getCategories());
 
 		food.setEarthlyOrigin(StringUtil.anyStartsWithIgnoreCase(categoryTitleList, PageTitle.EARTH));
-		food.setDessert(categoryTitleList.contains(CategoryTitle.DESSERTS));
+		food.setDessert(containsAny(categoryTitleList, DESSERTS_CATEGORIES));
 		food.setFruit(categoryTitleList.contains(CategoryTitle.FRUITS));
 		food.setHerbOrSpice(categoryTitleList.contains(CategoryTitle.HERBS_AND_SPICES)
 				|| categoryTitleList.contains(CategoryTitle.EARTH_HERBS_AND_SPICES));
 		food.setSauce(categoryTitleList.contains(CategoryTitle.SAUCES));
 		food.setSoup(categoryTitleList.contains(CategoryTitle.SOUPS));
-		food.setAlcoholicBeverage(categoryTitleList.contains(CategoryTitle.ALCOHOLIC_BEVERAGES));
+		food.setAlcoholicBeverage(containsAny(categoryTitleList, ALCOHOLIC_BEVERAGES_CATEGORIES));
 		food.setJuice(categoryTitleList.contains(CategoryTitle.JUICES));
 		food.setTea(categoryTitleList.contains(CategoryTitle.TEA));
-		food.setBeverage(categoryTitleList.contains(CategoryTitle.BEVERAGES) || categoryTitleList.contains(CategoryTitle.EARTH_BEVERAGES)
-				|| food.getAlcoholicBeverage() || food.getJuice() || food.getTea());
+		food.setBeverage(containsAny(categoryTitleList, BEVERAGES_CATEGORIES) || food.getAlcoholicBeverage() || food.getJuice() || food.getTea());
 
 		return food;
+	}
+
+	private static boolean containsAny(List<String> categoryTitleList, List<String> wantedCategoryTitles) {
+		return wantedCategoryTitles.stream().anyMatch(categoryTitleList::contains);
 	}
 
 	private String getName(Page item) {

@@ -301,6 +301,13 @@ public class CategoryTitle {
 	public static final String EARTH_BEVERAGES = "Earth_beverages";
 	public static final String JUICES = "Juices";
 	public static final String TEA = "Tea";
+	public static final String BEERS_AND_ALES = "Beers_and_ales";
+	public static final String WHISKEYS = "Whiskeys";
+	public static final String WINES = "Wines";
+	public static final String COFFEE = "Coffee";
+	public static final String CAKES = "Cakes";
+	public static final String PASTRIES = "Pastries";
+	public static final String SANDWICHES = "Sandwiches";
 
 	public static final String STAR_TREK_NOVELS = "Star_Trek_novels";
 	public static final String E_BOOKS = "EBooks";

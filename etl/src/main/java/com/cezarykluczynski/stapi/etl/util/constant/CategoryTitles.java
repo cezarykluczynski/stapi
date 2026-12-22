@@ -285,7 +285,14 @@ public class CategoryTitles {
 			CategoryTitle.ALCOHOLIC_BEVERAGES,
 			CategoryTitle.EARTH_BEVERAGES,
 			CategoryTitle.JUICES,
-			CategoryTitle.TEA
+			CategoryTitle.TEA,
+			CategoryTitle.BEERS_AND_ALES,
+			CategoryTitle.WHISKEYS,
+			CategoryTitle.WINES,
+			CategoryTitle.COFFEE,
+			CategoryTitle.CAKES,
+			CategoryTitle.PASTRIES,
+			CategoryTitle.SANDWICHES
 	);
 
 	public static final List<String> VIDEO_RELEASES = ImmutableList.of(

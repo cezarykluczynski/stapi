@@ -141,6 +141,13 @@ class FoodPageProcessorTest extends Specification {
 		new SourcesPage(categories: createList(CategoryTitle.JUICES))                 | 'beverage'          | true  | 2
 		new SourcesPage(categories: createList(CategoryTitle.TEA))                    | 'tea'               | true  | 2
 		new SourcesPage(categories: createList(CategoryTitle.TEA))                    | 'beverage'          | true  | 2
+		new SourcesPage(categories: createList(CategoryTitle.CAKES))                  | 'dessert'           | true  | 1
+		new SourcesPage(categories: createList(CategoryTitle.PASTRIES))               | 'dessert'           | false | 0
+		new SourcesPage(categories: createList(CategoryTitle.SANDWICHES))             | 'dessert'           | false | 0
+		new SourcesPage(categories: createList(CategoryTitle.BEERS_AND_ALES))         | 'alcoholicBeverage' | true  | 2
+		new SourcesPage(categories: createList(CategoryTitle.WHISKEYS))               | 'alcoholicBeverage' | true  | 2
+		new SourcesPage(categories: createList(CategoryTitle.WINES))                  | 'beverage'          | true  | 2
+		new SourcesPage(categories: createList(CategoryTitle.COFFEE))                 | 'beverage'          | true  | 1
 	}
 
 	private static List<CategoryHeader> createList(String title) {
