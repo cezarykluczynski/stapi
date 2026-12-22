@@ -42,6 +42,8 @@ class ComicsCreationConfigurationTest extends AbstractCreationConfigurationTest 
 				createListWithPageHeaderTitle(TITLE_COMIC_ADAPTATIONS)
 		1 * categoryApiMock.getPages(CategoryTitle.PHOTONOVELS, MediaWikiSource.MEMORY_ALPHA_EN) >> createListWithPageHeaderTitle(TITLE_PHOTONOVEL)
 		1 * categoryApiMock.getPages(CategoryTitles.COMICS_PUBLISHERS, MediaWikiSource.MEMORY_ALPHA_EN) >> createListWithPageHeaderTitle('IDW comic')
+		1 * categoryApiMock.getPages(CategoryTitle.LOS_ANGELES_TIMES_SYNDICATE_COMIC_STRIPS, MediaWikiSource.MEMORY_ALPHA_EN) >>
+				createListWithPageHeaderTitle('Comic strip')
 		0 * _
 		categoryHeaderTitleList.contains 'IDW comic'
 		categoryHeaderTitleList.contains TITLE_COMICS

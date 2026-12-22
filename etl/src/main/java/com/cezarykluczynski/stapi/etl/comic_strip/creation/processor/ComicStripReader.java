@@ -85,6 +85,7 @@ public class ComicStripReader implements ItemReader<PageHeader>, SizeAwareItemRe
 
 		comicStripsList.addAll(categoryApi.getPages(CategoryTitle.COMICS, MediaWikiSource.MEMORY_ALPHA_EN));
 		comicStripsList.addAll(categoryApi.getPages(CategoryTitle.PHOTONOVELS, MediaWikiSource.MEMORY_ALPHA_EN));
+		comicStripsList.addAll(categoryApi.getPages(CategoryTitle.LOS_ANGELES_TIMES_SYNDICATE_COMIC_STRIPS, MediaWikiSource.MEMORY_ALPHA_EN));
 
 		pageHeaderList = SortingUtil.sortedUnique(comicStripsList);
 	}

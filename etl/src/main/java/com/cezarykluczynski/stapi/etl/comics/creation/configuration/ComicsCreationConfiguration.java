@@ -37,6 +37,8 @@ public class ComicsCreationConfiguration {
 			comicsList.addAll(categoryApi.getPages(CategoryTitle.COMIC_ADAPTATIONS, MediaWikiSource.MEMORY_ALPHA_EN));
 			comicsList.addAll(categoryApi.getPages(CategoryTitle.PHOTONOVELS, MediaWikiSource.MEMORY_ALPHA_EN));
 			comicsList.addAll(categoryApi.getPages(CategoryTitles.COMICS_PUBLISHERS, MediaWikiSource.MEMORY_ALPHA_EN));
+			// comic strips are only gathered here, to be saved in their own step
+			comicsList.addAll(categoryApi.getPages(CategoryTitle.LOS_ANGELES_TIMES_SYNDICATE_COMIC_STRIPS, MediaWikiSource.MEMORY_ALPHA_EN));
 		}
 
 		return new ComicsReader(SortingUtil.sortedUnique(comicsList));

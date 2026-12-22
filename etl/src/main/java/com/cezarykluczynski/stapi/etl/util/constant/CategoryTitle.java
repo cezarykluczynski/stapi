@@ -209,6 +209,7 @@ public class CategoryTitle {
 	public static final String MALIBU_COMICS = "Malibu_Comics";
 	public static final String MARVEL_COMICS = "Marvel_Comics";
 	public static final String WILDSTORM_COMICS = "WildStorm_Comics";
+	public static final String LOS_ANGELES_TIMES_SYNDICATE_COMIC_STRIPS = "Los_Angeles_Times_Syndicate_comic_strips";
 	public static final String PHOTONOVELS_COLLECTIONS = "Photonovel_collections";
 
 	public static final String STAR_TREK_SERIES_MAGAZINES = "Star_Trek_series_magazines";
