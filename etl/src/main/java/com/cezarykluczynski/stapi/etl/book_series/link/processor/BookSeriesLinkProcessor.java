@@ -12,10 +12,12 @@ import com.cezarykluczynski.stapi.model.book_series.repository.BookSeriesReposit
 import com.cezarykluczynski.stapi.model.page.entity.Page;
 import com.cezarykluczynski.stapi.model.page.entity.enums.MediaWikiSource;
 import com.cezarykluczynski.stapi.util.constant.TemplateTitle;
+import com.google.common.collect.Lists;
 import org.springframework.batch.infrastructure.item.ItemProcessor;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 
@@ -76,15 +78,21 @@ public class BookSeriesLinkProcessor implements ItemProcessor<BookSeries, BookSe
 				.stream()
 				.filter(this::isSeries)
 				.findFirst()
-				.ifPresent(part -> enrichWithParentSeriesFromWikitext(item, part.getValue()));
+				.ifPresent(part -> enrichWithParentSeriesFromPart(item, part));
 	}
 
 	private boolean isSeries(Template.Part part) {
 		return BookSeriesTemplateParameter.SERIES.equals(part.getKey());
 	}
 
-	private void enrichWithParentSeriesFromWikitext(BookSeries item, String wikitext) {
-		List<String> pageTitleList = wikitextApi.getPageTitlesFromWikitext(wikitext);
+	private void enrichWithParentSeriesFromPart(BookSeries item, Template.Part part) {
+		List<String> pageTitleList = Lists.newArrayList(wikitextApi.getPageTitlesFromWikitext(part.getValue()));
+		// links like {{dis|Star Trek: Starfleet Academy|1990s novel series}} are templates nested in the part
+		part.getTemplates().stream()
+				.filter(template -> TemplateTitle.DIS.equals(template.getTitle()))
+				.map(wikitextApi::disTemplateToPageTitle)
+				.filter(Objects::nonNull)
+				.forEach(pageTitleList::add);
 		Set<BookSeries> parentSeriesSet = item.getParentSeries();
 
 		pageTitleList.forEach(pageTitle -> {

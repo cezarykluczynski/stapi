@@ -22,6 +22,7 @@ class BookSeriesLinkProcessorTest extends Specification {
 	private static final String PARENT_SERIES_WIKITEXT = 'PARENT_SERIES_WIKITEXT'
 	private static final String PARENT_SERIES_TITLE = 'PARENT_SERIES_TITLE'
 	private static final String PARENT_SERIES_TITLE_AFTER_REDIRECT = 'PARENT_SERIES_TITLE_AFTER_REDIRECT'
+	private static final String DIS_PARENT_SERIES_TITLE = 'DIS_PARENT_SERIES_TITLE'
 	private static final ModelMediaWikiSource MODEL_MEDIA_WIKI_SOURCE = ModelMediaWikiSource.MEMORY_ALPHA_EN
 	private static
 	final SourcesMediaWikiSource SOURCES_MEDIA_WIKI_SOURCE = SourcesMediaWikiSource.MEMORY_ALPHA_EN
@@ -140,6 +141,42 @@ class BookSeriesLinkProcessorTest extends Specification {
 		0 * _
 		bookSeries.parentSeries.size() == 1
 		bookSeries.parentSeries.contains parentBookSeries
+	}
+
+	void "gets parent series from dis template in side book series template"() {
+		given:
+		BookSeries bookSeries = new BookSeries(page: new Page(
+				mediaWikiSource: MODEL_MEDIA_WIKI_SOURCE,
+				title: TITLE))
+		SourcesPage sourcesPage = new SourcesPage()
+		Template disTemplate = new Template(title: TemplateTitle.DIS)
+		Template otherTemplate = new Template(title: TemplateTitle.M)
+		Template sidebarBookSeriesTemplate = new Template(parts: Lists.newArrayList(
+				new Template.Part(
+						key: BookSeriesTemplateParameter.SERIES,
+						value: PARENT_SERIES_WIKITEXT,
+						templates: Lists.newArrayList(otherTemplate, disTemplate))
+		))
+		BookSeries parentBookSeries = Mock()
+		BookSeries disParentBookSeries = Mock()
+
+		when:
+		bookSeriesLinkProcessor.process(bookSeries)
+
+		then:
+		1 * mediaWikiSourceMapperMock.fromEntityToSources(MODEL_MEDIA_WIKI_SOURCE) >> SOURCES_MEDIA_WIKI_SOURCE
+		1 * pageApiMock.getPage(TITLE, SOURCES_MEDIA_WIKI_SOURCE) >> sourcesPage
+		1 * templateFinderMock.findTemplate(sourcesPage, TemplateTitle.SIDEBAR_NOVEL_SERIES) >> Optional.of(sidebarBookSeriesTemplate)
+		1 * wikitextApiMock.getPageTitlesFromWikitext(PARENT_SERIES_WIKITEXT) >> Lists.newArrayList(PARENT_SERIES_TITLE)
+		1 * wikitextApiMock.disTemplateToPageTitle(disTemplate) >> DIS_PARENT_SERIES_TITLE
+		1 * bookSeriesRepositoryMock.findByPageTitleWithPageMediaWikiSource(PARENT_SERIES_TITLE, MODEL_MEDIA_WIKI_SOURCE) >> Optional
+				.of(parentBookSeries)
+		1 * bookSeriesRepositoryMock.findByPageTitleWithPageMediaWikiSource(DIS_PARENT_SERIES_TITLE, MODEL_MEDIA_WIKI_SOURCE) >> Optional
+				.of(disParentBookSeries)
+		0 * _
+		bookSeries.parentSeries.size() == 2
+		bookSeries.parentSeries.contains parentBookSeries
+		bookSeries.parentSeries.contains disParentBookSeries
 	}
 
 }
