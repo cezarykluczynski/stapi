@@ -233,6 +233,16 @@ public class CategoryTitles {
 			CategoryTitle.STARS
 	);
 
+	// most comics are only in categories of their publishers
+	public static final List<String> COMICS_PUBLISHERS = ImmutableList.of(
+			CategoryTitle.DC_COMICS,
+			CategoryTitle.GOLD_KEY_COMICS,
+			CategoryTitle.IDW_COMICS,
+			CategoryTitle.MALIBU_COMICS,
+			CategoryTitle.MARVEL_COMICS,
+			CategoryTitle.WILDSTORM_COMICS
+	);
+
 	public static final List<String> SPECIES = ImmutableList.of(
 			CategoryTitle.SPECIES,
 			CategoryTitle.UNNAMED_SPECIES,

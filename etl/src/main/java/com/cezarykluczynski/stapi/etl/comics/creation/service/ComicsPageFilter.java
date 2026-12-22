@@ -15,7 +15,9 @@ import java.util.Set;
 public class ComicsPageFilter extends AbstractMediaWikiPageFilter {
 
 	private static final Set<String> INVALID_TITLES = Sets.newHashSet(PageTitle.COMICS, PageTitle.PHOTONOVELS, "Trial By Fire" /* unpublished */);
-	private static final Set<String> INVALID_CATEGORIES = Sets.newHashSet(CategoryTitle.STAR_TREK_SERIES_MAGAZINES);
+	// categories of publishers also have collections and series, which are read in their own steps
+	private static final Set<String> INVALID_CATEGORIES = Sets.newHashSet(CategoryTitle.STAR_TREK_SERIES_MAGAZINES, CategoryTitle.COMIC_COLLECTIONS,
+			CategoryTitle.PHOTONOVELS_COLLECTIONS, CategoryTitle.COMIC_SERIES, CategoryTitle.PHOTONOVEL_SERIES);
 
 	@Getter
 	private final CategoryTitlesExtractingProcessor categoryTitlesExtractingProcessor;

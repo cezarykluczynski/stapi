@@ -7,6 +7,7 @@ import com.cezarykluczynski.stapi.etl.mediawiki.api.enums.MediaWikiSource;
 import com.cezarykluczynski.stapi.etl.mediawiki.dto.PageHeader;
 import com.cezarykluczynski.stapi.etl.util.SortingUtil;
 import com.cezarykluczynski.stapi.etl.util.constant.CategoryTitle;
+import com.cezarykluczynski.stapi.etl.util.constant.CategoryTitles;
 import com.cezarykluczynski.stapi.etl.util.constant.JobName;
 import com.cezarykluczynski.stapi.etl.util.constant.StepName;
 import com.google.common.collect.Lists;
@@ -35,6 +36,7 @@ public class ComicsCreationConfiguration {
 			comicsList.addAll(categoryApi.getPages(CategoryTitle.COMICS, MediaWikiSource.MEMORY_ALPHA_EN));
 			comicsList.addAll(categoryApi.getPages(CategoryTitle.COMIC_ADAPTATIONS, MediaWikiSource.MEMORY_ALPHA_EN));
 			comicsList.addAll(categoryApi.getPages(CategoryTitle.PHOTONOVELS, MediaWikiSource.MEMORY_ALPHA_EN));
+			comicsList.addAll(categoryApi.getPages(CategoryTitles.COMICS_PUBLISHERS, MediaWikiSource.MEMORY_ALPHA_EN));
 		}
 
 		return new ComicsReader(SortingUtil.sortedUnique(comicsList));

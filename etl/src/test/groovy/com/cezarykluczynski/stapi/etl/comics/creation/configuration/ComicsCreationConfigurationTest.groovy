@@ -4,6 +4,7 @@ import com.cezarykluczynski.stapi.etl.comics.creation.processor.ComicsReader
 import com.cezarykluczynski.stapi.etl.common.configuration.AbstractCreationConfigurationTest
 import com.cezarykluczynski.stapi.etl.configuration.job.service.StepCompletenessDecider
 import com.cezarykluczynski.stapi.etl.util.constant.CategoryTitle
+import com.cezarykluczynski.stapi.etl.util.constant.CategoryTitles
 import com.cezarykluczynski.stapi.etl.util.constant.JobName
 import com.cezarykluczynski.stapi.etl.util.constant.StepName
 import com.cezarykluczynski.stapi.etl.mediawiki.api.CategoryApi
@@ -40,7 +41,9 @@ class ComicsCreationConfigurationTest extends AbstractCreationConfigurationTest 
 		1 * categoryApiMock.getPages(CategoryTitle.COMIC_ADAPTATIONS, MediaWikiSource.MEMORY_ALPHA_EN) >>
 				createListWithPageHeaderTitle(TITLE_COMIC_ADAPTATIONS)
 		1 * categoryApiMock.getPages(CategoryTitle.PHOTONOVELS, MediaWikiSource.MEMORY_ALPHA_EN) >> createListWithPageHeaderTitle(TITLE_PHOTONOVEL)
+		1 * categoryApiMock.getPages(CategoryTitles.COMICS_PUBLISHERS, MediaWikiSource.MEMORY_ALPHA_EN) >> createListWithPageHeaderTitle('IDW comic')
 		0 * _
+		categoryHeaderTitleList.contains 'IDW comic'
 		categoryHeaderTitleList.contains TITLE_COMICS
 		categoryHeaderTitleList.contains TITLE_COMIC_ADAPTATIONS
 		categoryHeaderTitleList.contains TITLE_PHOTONOVEL
