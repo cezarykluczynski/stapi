@@ -16,6 +16,7 @@ public class ElementSymbolFixedValueProvider implements FixedValueProvider<Strin
 		TITLE_TO_SYMBOL_MAP.put("Hydrogen", "H");
 		TITLE_TO_SYMBOL_MAP.put("Sodium", "Na");
 		TITLE_TO_SYMBOL_MAP.put("Deuterium", "D");
+		TITLE_TO_SYMBOL_MAP.put("Tritium", "T");
 		TITLE_TO_SYMBOL_MAP.put("Californium", "Cf");
 		TITLE_TO_SYMBOL_MAP.put("Hawkeye", "Ef");
 	}

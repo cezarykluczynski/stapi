@@ -17,6 +17,7 @@ class ElementSymbolFixedValueProviderTest extends Specification {
 		expect:
 		elementSymbolFixedValueProvider.getSearchedValue(EXISTING_TITLE).found
 		elementSymbolFixedValueProvider.getSearchedValue(EXISTING_TITLE).value == 'H'
+		elementSymbolFixedValueProvider.getSearchedValue('Tritium').value == 'T'
 	}
 
 	void "provides missing Element name"() {

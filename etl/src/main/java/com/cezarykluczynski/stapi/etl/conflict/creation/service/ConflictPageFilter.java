@@ -12,7 +12,8 @@ import java.util.Set;
 @Service
 public class ConflictPageFilter extends AbstractMediaWikiPageFilter {
 
-	private static final Set<String> INVALID_TITLES = Sets.newHashSet("Biological war", "Conquest", "Ethnic conflict", "Waterloo", "World war");
+	private static final Set<String> INVALID_TITLES = Sets.newHashSet("Biological war", "Combat", "Conflicts", "Conquest", "Ethnic conflict",
+			"Waterloo", "World war");
 
 	@Getter
 	private final CategorySortingService categorySortingService;

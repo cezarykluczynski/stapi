@@ -72,6 +72,7 @@ public class TemplateTitle {
 	public static final String GR = "gr";
 	public static final String PLATFORM = "platform";
 	public static final String PLAINLIST = "plainlist";
+	public static final String SMALL = "small";
 
 	public static final String CLASS = "class";
 

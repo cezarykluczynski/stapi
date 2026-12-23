@@ -1,8 +1,10 @@
 package com.cezarykluczynski.stapi.etl.template.military_conflict.processor
 
 import com.cezarykluczynski.stapi.etl.common.dto.EnrichablePair
+import com.cezarykluczynski.stapi.etl.common.dto.FixedValueHolder
 import com.cezarykluczynski.stapi.etl.common.service.PageBindingService
 import com.cezarykluczynski.stapi.etl.conflict.creation.service.ConflictPageFilter
+import com.cezarykluczynski.stapi.etl.template.common.dto.datetime.YearRange
 import com.cezarykluczynski.stapi.etl.template.military_conflict.dto.MilitaryConflictTemplate
 import com.cezarykluczynski.stapi.etl.template.service.TemplateFinder
 import com.cezarykluczynski.stapi.model.page.entity.Page as ModelPage
@@ -26,6 +28,8 @@ class MilitaryConflictTemplatePageProcessorTest extends Specification {
 
 	private MilitaryConflictTemplateCompositeEnrichingProcessor militaryConflictTemplateCompositeEnrichingProcessorMock
 
+	private MilitaryConflictYearRangeFixedValueProvider militaryConflictYearRangeFixedValueProviderMock
+
 	private MilitaryConflictTemplatePageProcessor militaryConflictTemplatePageProcessor
 
 	void setup() {
@@ -34,8 +38,10 @@ class MilitaryConflictTemplatePageProcessorTest extends Specification {
 		templateFinderMock = Mock()
 		militaryConflictTemplatePartsEnrichingProcessorMock = Mock()
 		militaryConflictTemplateCompositeEnrichingProcessorMock = Mock()
+		militaryConflictYearRangeFixedValueProviderMock = Mock()
 		militaryConflictTemplatePageProcessor = new MilitaryConflictTemplatePageProcessor(conflictPageFilterMock, pageBindingServiceMock,
-				templateFinderMock, militaryConflictTemplatePartsEnrichingProcessorMock, militaryConflictTemplateCompositeEnrichingProcessorMock)
+				templateFinderMock, militaryConflictTemplatePartsEnrichingProcessorMock, militaryConflictTemplateCompositeEnrichingProcessorMock,
+				militaryConflictYearRangeFixedValueProviderMock)
 	}
 
 	void "returns null when ConflictPageFilter returns true"() {
@@ -67,8 +73,11 @@ class MilitaryConflictTemplatePageProcessorTest extends Specification {
 				enrichablePair.input == page
 				enrichablePair.output != null
 		}
+		1 * militaryConflictYearRangeFixedValueProviderMock.getSearchedValue(NAME) >> FixedValueHolder.of(true, YearRange.of(2026, 2053))
 		0 * _
 		militaryConflictTemplate.name == NAME
+		militaryConflictTemplate.yearFrom == 2026
+		militaryConflictTemplate.yearTo == 2053
 	}
 
 	void "parses page with sidebar military conflict template"() {
@@ -95,6 +104,7 @@ class MilitaryConflictTemplatePageProcessorTest extends Specification {
 				enrichablePair.input == page
 				enrichablePair.output != null
 		}
+		1 * militaryConflictYearRangeFixedValueProviderMock.getSearchedValue(NAME) >> FixedValueHolder.notFound()
 		0 * _
 		militaryConflictTemplate.name == NAME
 		militaryConflictTemplate.page == modelPage

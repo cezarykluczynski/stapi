@@ -12,8 +12,9 @@ import java.util.List;
 @Service
 public class ElementPageFilter extends AbstractMediaWikiPageFilter {
 
-	private static final List<String> INVALID_TITLES = Lists.newArrayList("Lanthanide", "Sulfide", "Carbon-70", "Actinide", "Brass", "Illium-629",
-			"Neutronium", "Noranium", "Periodic table", "Rodinium", "Thoron", "Trionium", "Verterium");
+	private static final List<String> INVALID_TITLES = Lists.newArrayList("Lanthanide", "Sulfide", "Carbon-70", "Actinide", "Brass", "Elements",
+			"Elements by atomic number", "Elements by symbol", "Illium-629", "Neutronium", "Noranium",
+			"Periodic table", "Rodinium", "Thoron", "Trionium", "Verterium");
 
 	@Getter
 	private final CategorySortingService categorySortingService;

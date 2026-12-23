@@ -1,10 +1,12 @@
 package com.cezarykluczynski.stapi.etl.template.military_conflict.processor;
 
 import com.cezarykluczynski.stapi.etl.common.dto.EnrichablePair;
+import com.cezarykluczynski.stapi.etl.common.dto.FixedValueHolder;
 import com.cezarykluczynski.stapi.etl.common.service.PageBindingService;
 import com.cezarykluczynski.stapi.etl.conflict.creation.service.ConflictPageFilter;
 import com.cezarykluczynski.stapi.etl.mediawiki.dto.Page;
 import com.cezarykluczynski.stapi.etl.mediawiki.dto.Template;
+import com.cezarykluczynski.stapi.etl.template.common.dto.datetime.YearRange;
 import com.cezarykluczynski.stapi.etl.template.military_conflict.dto.MilitaryConflictTemplate;
 import com.cezarykluczynski.stapi.etl.template.service.TemplateFinder;
 import com.cezarykluczynski.stapi.util.constant.TemplateTitle;
@@ -26,14 +28,18 @@ public class MilitaryConflictTemplatePageProcessor implements ItemProcessor<Page
 
 	private final MilitaryConflictTemplateCompositeEnrichingProcessor militaryConflictTemplateCompositeEnrichingProcessor;
 
+	private final MilitaryConflictYearRangeFixedValueProvider militaryConflictYearRangeFixedValueProvider;
+
 	public MilitaryConflictTemplatePageProcessor(ConflictPageFilter conflictPageFilter, PageBindingService pageBindingService,
 			TemplateFinder templateFinder, MilitaryConflictTemplatePartsEnrichingProcessor militaryConflictTemplatePartsEnrichingProcessor,
-			MilitaryConflictTemplateCompositeEnrichingProcessor militaryConflictTemplateCompositeEnrichingProcessor) {
+			MilitaryConflictTemplateCompositeEnrichingProcessor militaryConflictTemplateCompositeEnrichingProcessor,
+			MilitaryConflictYearRangeFixedValueProvider militaryConflictYearRangeFixedValueProvider) {
 		this.conflictPageFilter = conflictPageFilter;
 		this.pageBindingService = pageBindingService;
 		this.templateFinder = templateFinder;
 		this.militaryConflictTemplatePartsEnrichingProcessor = militaryConflictTemplatePartsEnrichingProcessor;
 		this.militaryConflictTemplateCompositeEnrichingProcessor = militaryConflictTemplateCompositeEnrichingProcessor;
+		this.militaryConflictYearRangeFixedValueProvider = militaryConflictYearRangeFixedValueProvider;
 	}
 
 	@Override
@@ -54,6 +60,12 @@ public class MilitaryConflictTemplatePageProcessor implements ItemProcessor<Page
 		}
 
 		militaryConflictTemplateCompositeEnrichingProcessor.enrich(EnrichablePair.of(item, militaryConflictTemplate));
+
+		FixedValueHolder<YearRange> yearRangeHolder = militaryConflictYearRangeFixedValueProvider.getSearchedValue(item.getTitle());
+		if (yearRangeHolder.isFound()) {
+			militaryConflictTemplate.setYearFrom(yearRangeHolder.getValue().getYearFrom());
+			militaryConflictTemplate.setYearTo(yearRangeHolder.getValue().getYearTo());
+		}
 
 		return militaryConflictTemplate;
 	}

@@ -104,7 +104,8 @@ class MilitaryConflictTemplatePartsEnrichingProcessorTest extends Specification 
 		militaryConflictTemplatePartsEnrichingProcessor.enrich(EnrichablePair.of(Lists.newArrayList(templatePart), militaryConflictTemplate))
 
 		then:
-		1 * wikitextToEntitiesProcessorMock.findOrganizations(COMBATANT_1) >> Lists.newArrayList(organization1, organization2)
+		1 * wikitextToEntitiesProcessorMock.findOrganizations(COMBATANT_1) >> Lists.newArrayList(organization1)
+		1 * wikitextToEntitiesProcessorMock.findOrganizations(templatePart) >> Lists.newArrayList(organization2)
 		1 * wikitextToEntitiesProcessorMock.findLocations(COMBATANT_1) >> Lists.newArrayList(location1, location2)
 		0 * _
 		militaryConflictTemplate.firstSideBelligerents.contains organization1
@@ -143,7 +144,8 @@ class MilitaryConflictTemplatePartsEnrichingProcessorTest extends Specification 
 		militaryConflictTemplatePartsEnrichingProcessor.enrich(EnrichablePair.of(Lists.newArrayList(templatePart), militaryConflictTemplate))
 
 		then:
-		1 * wikitextToEntitiesProcessorMock.findOrganizations(COMBATANT_2) >> Lists.newArrayList(organization1, organization2)
+		1 * wikitextToEntitiesProcessorMock.findOrganizations(COMBATANT_2) >> Lists.newArrayList(organization1)
+		1 * wikitextToEntitiesProcessorMock.findOrganizations(templatePart) >> Lists.newArrayList(organization2)
 		1 * wikitextToEntitiesProcessorMock.findLocations(COMBATANT_2) >> Lists.newArrayList(location1, location2)
 		0 * _
 		militaryConflictTemplate.secondSideBelligerents.contains organization1
@@ -167,6 +169,43 @@ class MilitaryConflictTemplatePartsEnrichingProcessorTest extends Specification 
 		0 * _
 		militaryConflictTemplate.secondSideCommanders.contains character1
 		militaryConflictTemplate.secondSideCommanders.contains character2
+	}
+
+	void "adds commanders from nested lists, small text, and disambiguated links"() {
+		given:
+		Template small = new Template(title: 'small', parts: Lists.newArrayList(new Template.Part(value: '[[Data]]')))
+		Template dis = new Template(title: 'dis', parts: Lists.newArrayList(new Template.Part(value: 'Gral'), new Template.Part(value: 'Tellarite')))
+		Template other = new Template(title: 'class', parts: Lists.newArrayList(new Template.Part(value: 'Galaxy')))
+		Template plainlist = new Template(title: 'plainlist', parts: Lists.newArrayList(
+				new Template.Part(value: '* [[Gowron]]', templates: Lists.newArrayList(small, dis, other))))
+		Template.Part templatePart = new Template.Part(key: MilitaryConflictTemplateParameter.COMMANDER_1, value: COMMANDER_1,
+				templates: Lists.newArrayList(plainlist))
+		MilitaryConflictTemplate militaryConflictTemplate = new MilitaryConflictTemplate()
+		Character character = Mock()
+
+		when:
+		militaryConflictTemplatePartsEnrichingProcessor.enrich(EnrichablePair.of(Lists.newArrayList(templatePart), militaryConflictTemplate))
+
+		then:
+		1 * wikitextToEntitiesProcessorMock.findCharacters('COMMANDER_1\n* [[Gowron]]\n[[Data]]\n[[Gral (Tellarite)]]') >> Lists.newArrayList(character)
+		0 * _
+		militaryConflictTemplate.firstSideCommanders.contains character
+	}
+
+	void "adds commanders when the whole value is a nested list"() {
+		given:
+		Template plainlist = new Template(title: 'plainlist', parts: Lists.newArrayList(new Template.Part(value: '* [[Lursa]]')))
+		Template.Part templatePart = new Template.Part(key: MilitaryConflictTemplateParameter.COMMANDER_2, templates: Lists.newArrayList(plainlist))
+		MilitaryConflictTemplate militaryConflictTemplate = new MilitaryConflictTemplate()
+		Character character = Mock()
+
+		when:
+		militaryConflictTemplatePartsEnrichingProcessor.enrich(EnrichablePair.of(Lists.newArrayList(templatePart), militaryConflictTemplate))
+
+		then:
+		1 * wikitextToEntitiesProcessorMock.findCharacters('* [[Lursa]]') >> Lists.newArrayList(character)
+		0 * _
+		militaryConflictTemplate.secondSideCommanders.contains character
 	}
 
 }
