@@ -18,8 +18,8 @@ import java.util.Set;
 @Service
 public class TechnologyPageProcessor implements ItemProcessor<Page, Technology> {
 
-	// only in the category of replicator technology, which has replicators of other things too
-	private static final Set<String> VICTUAL_TECHNOLOGY_TITLES = Sets.newHashSet("Replicator safety protocol",
+	// not in the category of victual technology, only in replicator technology, which has replicators of other things too
+	private static final Set<String> VICTUAL_TECHNOLOGY_TITLES = Sets.newHashSet("Replicator", "Replicator safety protocol",
 			"Una glucose matrix", "Uno amino matrix");
 
 	private final TechnologyPageFilter technologyPageFilter;

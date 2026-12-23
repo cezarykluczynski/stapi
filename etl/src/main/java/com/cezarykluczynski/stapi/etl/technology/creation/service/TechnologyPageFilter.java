@@ -19,7 +19,8 @@ public class TechnologyPageFilter extends AbstractMediaWikiPageFilter {
 	private static final List<String> INVALID_TITLES = Lists.newArrayList("Canteen", "Computer expert", "Device", "Diagnosis", "Electronics",
 			"Fan mail", "Identification", "Instruction", "Machine", "Optronics", "Root", "Series", "Temporal arms race", "Utensil");
 
-	private static final Set<String> VALID_TITLES = Sets.newHashSet("Container"); // technology sorted like a list
+	// technology sorted like a list
+	private static final Set<String> VALID_TITLES = Sets.newHashSet("Container", "Database", "Phylum search mode");
 
 	@Getter
 	private final CategorySortingService categorySortingService;

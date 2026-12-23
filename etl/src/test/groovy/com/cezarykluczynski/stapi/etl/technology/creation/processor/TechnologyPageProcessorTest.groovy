@@ -170,6 +170,7 @@ class TechnologyPageProcessorTest extends Specification {
 		new SourcesPage(categories: createList(CategoryTitle.CULINARY_TOOLS))                      | 'culinaryTool'                | true  | 3
 		new SourcesPage(categories: createList(CategoryTitle.CULINARY_TOOLS))                      | 'victualTechnology'           | true  | 3
 		new SourcesPage(categories: createList(CategoryTitle.VICTUAL_TECHNOLOGY))                  | 'victualTechnology'           | true  | 1
+		new SourcesPage(title: 'Replicator', categories: Lists.newArrayList())                     | 'victualTechnology'           | true  | 1
 		new SourcesPage(title: 'Una glucose matrix', categories: Lists.newArrayList())             | 'victualTechnology'           | true  | 1
 		new SourcesPage(categories: createList(CategoryTitle.REPLICATOR_TECHNOLOGY))               | 'victualTechnology'           | false | 0
 		new SourcesPage(categories: createList(CategoryTitle.ENGINEERING_TOOLS))                   | 'tool'                        | true  | 2

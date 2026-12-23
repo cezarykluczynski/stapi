@@ -47,7 +47,7 @@ class TechnologyPageFilterTest extends Specification {
 
 	void "returns false when page title is among valid titles"() {
 		given:
-		Page page = new Page(title: 'Container')
+		Page page = new Page(title: RandomUtil.randomItem(TechnologyPageFilter.VALID_TITLES))
 
 		when:
 		boolean shouldBeFilteredOut = technologyPageFilter.shouldBeFilteredOut(page)
