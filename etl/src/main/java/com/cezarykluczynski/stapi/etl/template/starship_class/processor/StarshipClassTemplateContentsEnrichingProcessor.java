@@ -88,7 +88,14 @@ public class StarshipClassTemplateContentsEnrichingProcessor implements ItemWith
 					}
 					break;
 				case StarshipClassTemplateParameter.CREW:
-					starshipClassTemplate.setCrew(starshipClassCrewProcessor.process(value));
+				case StarshipClassTemplateParameter.T1CREW:
+				case StarshipClassTemplateParameter.T2CREW:
+				case StarshipClassTemplateParameter.T3CREW:
+				case StarshipClassTemplateParameter.T4CREW:
+				case StarshipClassTemplateParameter.T5CREW:
+					if (starshipClassTemplate.getCrew() == null) {
+						starshipClassTemplate.setCrew(starshipClassCrewProcessor.process(value));
+					}
 					break;
 				default:
 					break;

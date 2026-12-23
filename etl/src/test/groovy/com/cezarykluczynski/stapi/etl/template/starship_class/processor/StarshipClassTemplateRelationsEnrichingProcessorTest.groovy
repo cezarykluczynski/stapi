@@ -124,6 +124,25 @@ class StarshipClassTemplateRelationsEnrichingProcessorTest extends Specification
 		starshipClassTemplate.armaments.contains weapon2
 	}
 
+	void "armaments from all tabs are added"() {
+		given:
+		Template sidebarStarshipClassTemplate = new Template(parts: Lists.newArrayList(
+				new Template.Part(key: StarshipClassTemplateParameter.T1ARMAMENT, value: ARMAMENT),
+				new Template.Part(key: StarshipClassTemplateParameter.T2ARMAMENT, value: TYPE)))
+		StarshipClassTemplate starshipClassTemplate = new StarshipClassTemplate()
+		Weapon weapon1 = Mock()
+		Weapon weapon2 = Mock()
+
+		when:
+		starshipClassTemplateRelationsEnrichingProcessor.enrich(EnrichablePair.of(sidebarStarshipClassTemplate, starshipClassTemplate))
+
+		then:
+		1 * wikitextToEntitiesProcessorMock.findWeapons(ARMAMENT) >> [weapon1]
+		1 * wikitextToEntitiesProcessorMock.findWeapons(TYPE) >> [weapon2]
+		0 * _
+		starshipClassTemplate.armaments.size() == 2
+	}
+
 	void "when defenses part is found, WikitextToEntitiesProcessor is used to process it"() {
 		given:
 		Template sidebarStarshipClassTemplate = new Template(parts: Lists.newArrayList(new Template.Part(

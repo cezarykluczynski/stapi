@@ -1,8 +1,10 @@
 package com.cezarykluczynski.stapi.etl.template.starship_class.processor
 
 import com.cezarykluczynski.stapi.etl.common.dto.EnrichablePair
+import com.cezarykluczynski.stapi.etl.common.dto.FixedValueHolder
 import com.cezarykluczynski.stapi.etl.common.service.PageBindingService
 import com.cezarykluczynski.stapi.etl.template.service.TemplateFinder
+import com.cezarykluczynski.stapi.etl.template.starship_class.dto.ActivityPeriodDTO
 import com.cezarykluczynski.stapi.etl.template.starship_class.dto.StarshipClassTemplate
 import com.cezarykluczynski.stapi.etl.spacecraft_class.creation.service.SpacecraftClassPageFilter
 import com.cezarykluczynski.stapi.model.page.entity.Page as ModelPage
@@ -29,6 +31,8 @@ class StarshipClassTemplatePageProcessorTest extends Specification {
 
 	private StarshipClassTemplateCompositeEnrichingProcessor starshipClassTemplateCompositeEnrichingProcessorMock
 
+	private StarshipClassActivityPeriodFixedValueProvider starshipClassActivityPeriodFixedValueProviderMock
+
 	private StarshipClassTemplatePageProcessor starshipClassTemplatePageProcessor
 
 	void setup() {
@@ -38,9 +42,10 @@ class StarshipClassTemplatePageProcessorTest extends Specification {
 		starshipClassTemplateCategoriesEnrichingProcessorMock = Mock()
 		starshipClassTitleEnrichingProcessorMock = Mock()
 		starshipClassTemplateCompositeEnrichingProcessorMock = Mock()
+		starshipClassActivityPeriodFixedValueProviderMock = Mock()
 		starshipClassTemplatePageProcessor = new StarshipClassTemplatePageProcessor(starshipClassFilterMock, templateFinderMock,
 				pageBindingServiceMock, starshipClassTemplateCategoriesEnrichingProcessorMock, starshipClassTitleEnrichingProcessorMock,
-				starshipClassTemplateCompositeEnrichingProcessorMock)
+				starshipClassTemplateCompositeEnrichingProcessorMock, starshipClassActivityPeriodFixedValueProviderMock)
 	}
 
 	void "when StarshipClassFilter returns true, null is returned"() {
@@ -81,6 +86,7 @@ class StarshipClassTemplatePageProcessorTest extends Specification {
 				assert enrichablePair.input == TITLE_WITH_BRACKETS
 				assert enrichablePair.output != null
 		}
+		1 * starshipClassActivityPeriodFixedValueProviderMock.getSearchedValue(TITLE_WITH_BRACKETS) >> FixedValueHolder.notFound()
 		0 * _
 		starshipClassTemplate.name == TITLE
 		starshipClassTemplate.page == modelPage
@@ -117,9 +123,13 @@ class StarshipClassTemplatePageProcessorTest extends Specification {
 			assert enrichablePair.input == template
 			assert enrichablePair.output != null
 		}
+		1 * starshipClassActivityPeriodFixedValueProviderMock.getSearchedValue(TITLE_WITH_BRACKETS) >>
+				FixedValueHolder.found(ActivityPeriodDTO.of('2270s', '2280s'))
 		0 * _
 		starshipClassTemplate.name == TITLE
 		starshipClassTemplate.page == modelPage
+		starshipClassTemplate.activeFrom == '2270s'
+		starshipClassTemplate.activeTo == '2280s'
 	}
 
 }

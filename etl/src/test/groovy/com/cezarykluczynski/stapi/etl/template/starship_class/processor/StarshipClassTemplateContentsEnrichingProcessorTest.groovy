@@ -112,6 +112,24 @@ class StarshipClassTemplateContentsEnrichingProcessorTest extends Specification 
 		starshipClassTemplate.warpCapable == WARP_CAPABLE
 	}
 
+	void "crew is only set once, from the first tab that has it"() {
+		given:
+		Template sidebarStarshipClassTemplate = new Template(parts: Lists.newArrayList(
+				new Template.Part(key: StarshipClassTemplateParameter.T1CREW, value: ''),
+				new Template.Part(key: StarshipClassTemplateParameter.T2CREW, value: CREW_RAW),
+				new Template.Part(key: StarshipClassTemplateParameter.T3CREW, value: UNUSED_STRING)
+		))
+		StarshipClassTemplate starshipClassTemplate = new StarshipClassTemplate()
+
+		when:
+		starshipClassTemplateContentsEnrichingProcessor.enrich(EnrichablePair.of(sidebarStarshipClassTemplate, starshipClassTemplate))
+
+		then:
+		1 * starshipClassCrewProcessorMock.process(CREW_RAW) >> CREW
+		0 * _
+		starshipClassTemplate.crew == CREW
+	}
+
 	void "when active part is found, StarshipClassActivityPeriodProcessor is used to process it"() {
 		given:
 		Template sidebarStarshipClassTemplate = new Template(parts: Lists.newArrayList(new Template.Part(

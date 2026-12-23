@@ -46,7 +46,17 @@ public class StarshipClassTemplateParameter {
 	public static final String T4ACTIVE = "t4active";
 	public static final String T5ACTIVE = "t5active";
 	public static final String CREW = "crew";
+	public static final String T1CREW = "t1crew";
+	public static final String T2CREW = "t2crew";
+	public static final String T3CREW = "t3crew";
+	public static final String T4CREW = "t4crew";
+	public static final String T5CREW = "t5crew";
 	public static final String ARMAMENT = "armament";
+	public static final String T1ARMAMENT = "t1armament";
+	public static final String T2ARMAMENT = "t2armament";
+	public static final String T3ARMAMENT = "t3armament";
+	public static final String T4ARMAMENT = "t4armament";
+	public static final String T5ARMAMENT = "t5armament";
 	public static final String DEFENSES = "defenses";
 	public static final String T1DEFENSES = "t1defenses";
 	public static final String T2DEFENSES = "t2defenses";

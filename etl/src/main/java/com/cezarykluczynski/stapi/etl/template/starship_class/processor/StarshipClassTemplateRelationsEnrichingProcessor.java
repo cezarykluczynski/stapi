@@ -61,6 +61,11 @@ public class StarshipClassTemplateRelationsEnrichingProcessor implements ItemWit
 					starshipClassTemplate.getSpacecraftTypes().addAll(starshipClassSpacecraftTypeProcessor.process(value));
 					break;
 				case StarshipClassTemplateParameter.ARMAMENT:
+				case StarshipClassTemplateParameter.T1ARMAMENT:
+				case StarshipClassTemplateParameter.T2ARMAMENT:
+				case StarshipClassTemplateParameter.T3ARMAMENT:
+				case StarshipClassTemplateParameter.T4ARMAMENT:
+				case StarshipClassTemplateParameter.T5ARMAMENT:
 					starshipClassTemplate.getArmaments().addAll(wikitextToEntitiesProcessor.findWeapons(value));
 					break;
 				case StarshipClassTemplateParameter.DEFENSES:
