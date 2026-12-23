@@ -59,6 +59,14 @@ class StatusProcessorTest extends Specification {
 		''''Active ([[prime reality]])  <small>''([[2233]])''</small><br />Destroyed ([[alternate reality]])''' | 'Active'
 		'''Missing ([[prime reality]]) <small>''([[2387]])''</small><br />Destroyed ([[alternate reality]])'''  | 'Missing'
 		'''Missing ([[prime universe]]) <small>''([[2268]])''</small><br />Active ([[mirror universe]])'''      | 'Missing'
+		'Destroyed, [[Battle of Wolf 359]], [[Alpha Quadrant]]'                                                 | 'Destroyed'
+		'Destroyed by the "[[Planet killer]]" automated weapon'                                                 | 'Destroyed'
+		'Abandoned, [[Beta Quadrant]]'                                                                          | 'Abandoned'
+		'Crashed/Salvaged, [[Valeo Beta V]]'                                                                    | 'Crashed'
+		'Decommissioned. [[Museum ship|Restored and preserved]]'                                                | 'Decommissioned'
+		'[[Museum ship|Preserved]], [[Fleet Museum]], [[Athan Prime]]'                                          | 'Preserved'
+		'Assimilated or destroyed'                                                                              | null
+		'Out of service'                                                                                        | null
 		'[[Crash]]ed'                                                                                           | 'Crashed'
 		// hologram
 		'Dematerialized'                                                                                        | 'Dematerialized'

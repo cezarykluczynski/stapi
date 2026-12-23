@@ -22,7 +22,9 @@ public class StatusProcessor implements ItemProcessor<String, String> {
 	private static final String UNKNOWN = "Unknown";
 	private static final String MUSEUM_SHIP = "Museum ship";
 	private static final String DECOMMISSIONED = "Decommissioned";
+	private static final String DESTROYED = "Destroyed";
 	private static final String ED = "ed";
+	private static final String SEPARATOR = "[,./]";
 
 	private final WikitextApi wikitextApi;
 
@@ -56,6 +58,20 @@ public class StatusProcessor implements ItemProcessor<String, String> {
 
 		if (wordsWithoutTags.size() == 1) {
 			return capitalizeAndCleanFirst(wordsWithoutTags);
+		}
+
+		return getStatusWithoutDetails(item, itemToProcess);
+	}
+
+	// place or details after the status, like "Abandoned, Beta Quadrant" or "Crashed/Salvaged, Valeo Beta V"
+	private String getStatusWithoutDetails(String item, String itemToProcess) {
+		if (itemToProcess.startsWith(DESTROYED)) {
+			return DESTROYED;
+		}
+
+		String beforeSeparator = itemToProcess.split(SEPARATOR, 2)[0].trim();
+		if (!beforeSeparator.isEmpty() && !beforeSeparator.contains(StringUtils.SPACE)) {
+			return capitalizeAndCleanFirst(Lists.newArrayList(beforeSeparator));
 		}
 
 		log.info("Could not map starship status candidate \"{}\" to starship status.", item);
