@@ -1,9 +1,11 @@
 package com.cezarykluczynski.stapi.etl.template.video_game.processor;
 
 import com.cezarykluczynski.stapi.etl.common.dto.EnrichablePair;
+import com.cezarykluczynski.stapi.etl.common.dto.FixedValueHolder;
 import com.cezarykluczynski.stapi.etl.common.service.PageBindingService;
 import com.cezarykluczynski.stapi.etl.mediawiki.dto.Page;
 import com.cezarykluczynski.stapi.etl.mediawiki.dto.Template;
+import com.cezarykluczynski.stapi.etl.template.common.dto.datetime.StardateYearDTO;
 import com.cezarykluczynski.stapi.etl.template.service.TemplateFinder;
 import com.cezarykluczynski.stapi.etl.template.video_game.dto.VideoGameTemplate;
 import com.cezarykluczynski.stapi.etl.util.TitleUtil;
@@ -27,12 +29,16 @@ public class VideoGameTemplatePageProcessor implements ItemProcessor<Page, Video
 
 	private final VideoGameTemplateCompositeEnrichingProcessor videoGameTemplateCompositeEnrichingProcessor;
 
+	private final VideoGameStardateYearFixedValueProvider videoGameStardateYearFixedValueProvider;
+
 	public VideoGameTemplatePageProcessor(VideoGamePageFilter videoGamePageFilter, TemplateFinder templateFinder,
-			PageBindingService pageBindingService, VideoGameTemplateCompositeEnrichingProcessor videoGameTemplateCompositeEnrichingProcessor) {
+			PageBindingService pageBindingService, VideoGameTemplateCompositeEnrichingProcessor videoGameTemplateCompositeEnrichingProcessor,
+			VideoGameStardateYearFixedValueProvider videoGameStardateYearFixedValueProvider) {
 		this.videoGamePageFilter = videoGamePageFilter;
 		this.templateFinder = templateFinder;
 		this.pageBindingService = pageBindingService;
 		this.videoGameTemplateCompositeEnrichingProcessor = videoGameTemplateCompositeEnrichingProcessor;
+		this.videoGameStardateYearFixedValueProvider = videoGameStardateYearFixedValueProvider;
 	}
 
 	@Override
@@ -53,8 +59,20 @@ public class VideoGameTemplatePageProcessor implements ItemProcessor<Page, Video
 		videoGameTemplate.setPage(pageBindingService.fromPageToPageEntity(item));
 
 		videoGameTemplateCompositeEnrichingProcessor.enrich(EnrichablePair.of(templateOptional.get(), videoGameTemplate));
+		setFixedStardatesAndYears(item, videoGameTemplate);
 
 		return videoGameTemplate;
+	}
+
+	private void setFixedStardatesAndYears(Page page, VideoGameTemplate videoGameTemplate) {
+		FixedValueHolder<StardateYearDTO> fixedValueHolder = videoGameStardateYearFixedValueProvider.getSearchedValue(page.getTitle());
+		if (fixedValueHolder.isFound()) {
+			StardateYearDTO stardateYearDTO = fixedValueHolder.getValue();
+			videoGameTemplate.setStardateFrom(stardateYearDTO.getStardateFrom());
+			videoGameTemplate.setStardateTo(stardateYearDTO.getStardateTo());
+			videoGameTemplate.setYearFrom(stardateYearDTO.getYearFrom());
+			videoGameTemplate.setYearTo(stardateYearDTO.getYearTo());
+		}
 	}
 
 }

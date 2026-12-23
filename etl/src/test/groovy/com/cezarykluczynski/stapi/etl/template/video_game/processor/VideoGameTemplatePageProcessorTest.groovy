@@ -1,7 +1,9 @@
 package com.cezarykluczynski.stapi.etl.template.video_game.processor
 
 import com.cezarykluczynski.stapi.etl.common.dto.EnrichablePair
+import com.cezarykluczynski.stapi.etl.common.dto.FixedValueHolder
 import com.cezarykluczynski.stapi.etl.common.service.PageBindingService
+import com.cezarykluczynski.stapi.etl.template.common.dto.datetime.StardateYearDTO
 import com.cezarykluczynski.stapi.etl.template.service.TemplateFinder
 import com.cezarykluczynski.stapi.etl.template.video_game.dto.VideoGameTemplate
 import com.cezarykluczynski.stapi.etl.video_game.creation.service.VideoGamePageFilter
@@ -24,6 +26,8 @@ class VideoGameTemplatePageProcessorTest extends Specification {
 
 	private VideoGameTemplateCompositeEnrichingProcessor videoGameCompositeEnrichingProcessorMock
 
+	private VideoGameStardateYearFixedValueProvider videoGameStardateYearFixedValueProviderMock
+
 	private VideoGameTemplatePageProcessor videoGameTemplatePageProcessor
 
 	void setup() {
@@ -31,8 +35,9 @@ class VideoGameTemplatePageProcessorTest extends Specification {
 		templateFinderMock = Mock()
 		pageBindingServiceMock = Mock()
 		videoGameCompositeEnrichingProcessorMock = Mock()
+		videoGameStardateYearFixedValueProviderMock = Mock()
 		videoGameTemplatePageProcessor = new VideoGameTemplatePageProcessor(videoGameFilterMock, templateFinderMock, pageBindingServiceMock,
-				videoGameCompositeEnrichingProcessorMock)
+				videoGameCompositeEnrichingProcessorMock, videoGameStardateYearFixedValueProviderMock)
 	}
 
 	void "should return null when page should be filtered out"() {
@@ -79,9 +84,32 @@ class VideoGameTemplatePageProcessorTest extends Specification {
 			assert enrichablePair.input == template
 			assert enrichablePair.output != null
 		}
+		1 * videoGameStardateYearFixedValueProviderMock.getSearchedValue(TITLE_WITH_BRACKETS) >> FixedValueHolder.of(false, null)
 		0 * _
 		videoGameTemplate.title == TITLE
 		videoGameTemplate.page == modelPage
+	}
+
+	void "sets fixed stardates and years when they are found"() {
+		given:
+		Page page = new Page(title: TITLE)
+		Template template = Mock()
+
+		when:
+		VideoGameTemplate videoGameTemplate = videoGameTemplatePageProcessor.process(page)
+
+		then:
+		1 * videoGameFilterMock.shouldBeFilteredOut(page) >> false
+		1 * templateFinderMock.findTemplate(page, TemplateTitle.SIDEBAR_VIDEOGAME) >> Optional.of(template)
+		1 * pageBindingServiceMock.fromPageToPageEntity(page)
+		1 * videoGameCompositeEnrichingProcessorMock.enrich(_ as EnrichablePair)
+		1 * videoGameStardateYearFixedValueProviderMock.getSearchedValue(TITLE) >> FixedValueHolder.found(
+				StardateYearDTO.of(41153.7F, 53563.2F, 2364, 2376))
+		0 * _
+		videoGameTemplate.stardateFrom == 41153.7F
+		videoGameTemplate.stardateTo == 53563.2F
+		videoGameTemplate.yearFrom == 2364
+		videoGameTemplate.yearTo == 2376
 	}
 
 }
