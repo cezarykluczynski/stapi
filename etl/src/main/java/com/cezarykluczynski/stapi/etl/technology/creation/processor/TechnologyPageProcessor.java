@@ -8,13 +8,19 @@ import com.cezarykluczynski.stapi.etl.util.TitleUtil;
 import com.cezarykluczynski.stapi.etl.util.constant.CategoryTitle;
 import com.cezarykluczynski.stapi.model.common.service.UidGenerator;
 import com.cezarykluczynski.stapi.model.technology.entity.Technology;
+import com.google.common.collect.Sets;
 import org.springframework.batch.infrastructure.item.ItemProcessor;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.Set;
 
 @Service
 public class TechnologyPageProcessor implements ItemProcessor<Page, Technology> {
+
+	// only in the category of replicator technology, which has replicators of other things too
+	private static final Set<String> VICTUAL_TECHNOLOGY_TITLES = Sets.newHashSet("Replicator safety protocol",
+			"Una glucose matrix", "Uno amino matrix");
 
 	private final TechnologyPageFilter technologyPageFilter;
 
@@ -79,12 +85,14 @@ public class TechnologyPageProcessor implements ItemProcessor<Page, Technology> 
 				|| categoryTitleList.contains(CategoryTitle.SPACECRAFT_COMPONENTS)
 				|| categoryTitleList.contains(CategoryTitle.SPACECRAFT_COMPONENTS_RETCONNED));
 		technology.setCulinaryTool(categoryTitleList.contains(CategoryTitle.CULINARY_TOOLS));
-		technology.setVictualTechnology(technology.getCulinaryTool() || categoryTitleList.contains(CategoryTitle.VICTUAL_TECHNOLOGY));
+		technology.setVictualTechnology(technology.getCulinaryTool() || categoryTitleList.contains(CategoryTitle.VICTUAL_TECHNOLOGY)
+				|| VICTUAL_TECHNOLOGY_TITLES.contains(item.getTitle()));
 		technology.setEngineeringTool(categoryTitleList.contains(CategoryTitle.ENGINEERING_TOOLS));
 		technology.setHouseholdTool(categoryTitleList.contains(CategoryTitle.HOUSEHOLD_TOOLS));
 		technology.setMedicalEquipment(categoryTitleList.contains(CategoryTitle.MEDICAL_EQUIPMENT));
 		technology.setTool(technology.getCulinaryTool() || technology.getEngineeringTool() || technology.getHouseholdTool()
-				|| technology.getMedicalEquipment() || categoryTitleList.contains(CategoryTitle.TOOLS));
+				|| technology.getMedicalEquipment() || categoryTitleList.contains(CategoryTitle.TOOLS)
+				|| categoryTitleList.contains(CategoryTitle.CONTAINERS));
 		technology.setTransporterTechnology(categoryTitleList.contains(CategoryTitle.TRANSPORTER_TECHNOLOGY));
 		technology.setTransportationTechnology(technology.getTransporterTechnology()
 				|| categoryTitleList.contains(CategoryTitle.TRANSPORTATION_TECHNOLOGY));

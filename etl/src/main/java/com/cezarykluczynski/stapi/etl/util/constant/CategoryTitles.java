@@ -442,6 +442,7 @@ public class CategoryTitles {
 			CategoryTitle.CULINARY_TOOLS,
 			CategoryTitle.ENGINEERING_TOOLS,
 			CategoryTitle.HOUSEHOLD_TOOLS,
+			CategoryTitle.CONTAINERS,
 			CategoryTitle.MEDICAL_EQUIPMENT,
 			CategoryTitle.TRANSPORTER_TECHNOLOGY,
 			CategoryTitle.TRANSPORTATION_TECHNOLOGY,
@@ -455,6 +456,7 @@ public class CategoryTitles {
 			CategoryTitle.TIME_TRAVEL_TECHNOLOGY,
 			CategoryTitle.MILITARY_TECHNOLOGY,
 			CategoryTitle.VICTUAL_TECHNOLOGY,
+			CategoryTitle.REPLICATOR_TECHNOLOGY,
 			CategoryTitle.WEAPON_COMPONENTS,
 			CategoryTitle.ARTIFICIAL_LIFEFORM_COMPONENTS
 	);

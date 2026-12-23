@@ -481,6 +481,7 @@ public class CategoryTitle {
 	public static final String CULINARY_TOOLS = "Culinary_tools";
 	public static final String ENGINEERING_TOOLS = "Engineering_tools";
 	public static final String HOUSEHOLD_TOOLS = "Household_tools";
+	public static final String CONTAINERS = "Containers";
 	public static final String MEDICAL_EQUIPMENT = "Medical_equipment";
 	public static final String TRANSPORTER_TECHNOLOGY = "Transporter_technology";
 	public static final String TRANSPORTATION_TECHNOLOGY = "Transportation_technology";
@@ -494,6 +495,7 @@ public class CategoryTitle {
 	public static final String TIME_TRAVEL_TECHNOLOGY = "Time_travel_technology";
 	public static final String MILITARY_TECHNOLOGY = "Military_technology";
 	public static final String VICTUAL_TECHNOLOGY = "Victual_technology";
+	public static final String REPLICATOR_TECHNOLOGY = "Replicator_technology";
 	public static final String WEAPON_COMPONENTS = "Weapon_components";
 	public static final String ARTIFICIAL_LIFEFORM_COMPONENTS = "Artificial_lifeform_components";
 
