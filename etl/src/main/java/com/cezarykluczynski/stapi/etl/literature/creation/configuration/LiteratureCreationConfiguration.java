@@ -34,6 +34,7 @@ public class LiteratureCreationConfiguration {
 		if (!stepCompletenessDecider.isStepComplete(JobName.JOB_CREATE, StepName.CREATE_LITERATURE)) {
 			literatureList.addAll(categoryApi.getPages(CategoryTitle.LITERATURE, MediaWikiSource.MEMORY_ALPHA_EN));
 			literatureList.addAll(categoryApi.getPages(CategoryTitle.EARTH_LITERATURE, MediaWikiSource.MEMORY_ALPHA_EN));
+			literatureList.addAll(categoryApi.getPages(CategoryTitle.EARTH_PERIODICALS, MediaWikiSource.MEMORY_ALPHA_EN));
 			literatureList.addAll(categoryApi.getPages(CategoryTitle.SHAKESPEAREAN_WORKS, MediaWikiSource.MEMORY_ALPHA_EN));
 			literatureList.addAll(categoryApi.getPages(CategoryTitle.REPORTS, MediaWikiSource.MEMORY_ALPHA_EN));
 			literatureList.addAll(categoryApi.getPages(CategoryTitle.SCIENTIFIC_LITERATURE, MediaWikiSource.MEMORY_ALPHA_EN));

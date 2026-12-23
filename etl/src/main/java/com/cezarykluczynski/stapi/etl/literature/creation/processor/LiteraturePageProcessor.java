@@ -56,7 +56,8 @@ public class LiteraturePageProcessor implements ItemProcessor<Page, Literature> 
 		List<String> categoryTitleList = categoryTitlesExtractingProcessor.process(item.getCategories());
 
 		literature.setShakespeareanWork(categoryTitleList.contains(CategoryTitle.SHAKESPEAREAN_WORKS));
-		literature.setEarthlyOrigin(literature.getShakespeareanWork() || categoryTitleList.contains(CategoryTitle.EARTH_LITERATURE));
+		literature.setEarthlyOrigin(literature.getShakespeareanWork() || categoryTitleList.contains(CategoryTitle.EARTH_LITERATURE)
+				|| categoryTitleList.contains(CategoryTitle.EARTH_PERIODICALS));
 		literature.setReport(categoryTitleList.contains(CategoryTitle.REPORTS));
 		literature.setScientificLiterature(categoryTitleList.contains(CategoryTitle.SCIENTIFIC_LITERATURE)
 				|| categoryTitleList.contains(CategoryTitle.SCIENTIFIC_LITERATURE_RETCONNED));

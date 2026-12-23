@@ -13,6 +13,7 @@ class LiteratureCreationConfigurationTest extends AbstractCreationConfigurationT
 
 	private static final String TITLE_LITERATURE = 'TITLE_LITERATURE'
 	private static final String TITLE_EARTH_LITERATURE = 'TITLE_EARTH_LITERATURE'
+	private static final String TITLE_EARTH_PERIODICALS = 'TITLE_EARTH_PERIODICALS'
 	private static final String TITLE_SHAKESPEAREAN_WORKS = 'TITLE_SHAKESPEAREAN_WORKS'
 	private static final String TITLE_REPORTS = 'TITLE_REPORTS'
 	private static final String TITLE_SCIENTIFIC_LITERATURE = 'TITLE_SCIENTIFIC_LITERATURE'
@@ -44,6 +45,7 @@ class LiteratureCreationConfigurationTest extends AbstractCreationConfigurationT
 		1 * jobCompletenessDeciderMock.isStepComplete(JobName.JOB_CREATE, StepName.CREATE_LITERATURE) >> false
 		1 * categoryApiMock.getPages(CategoryTitle.LITERATURE, MediaWikiSource.MEMORY_ALPHA_EN) >> createListWithPageHeaderTitle(TITLE_LITERATURE)
 		1 * categoryApiMock.getPages(CategoryTitle.EARTH_LITERATURE, MediaWikiSource.MEMORY_ALPHA_EN) >> createListWithPageHeaderTitle(TITLE_EARTH_LITERATURE)
+		1 * categoryApiMock.getPages(CategoryTitle.EARTH_PERIODICALS, MediaWikiSource.MEMORY_ALPHA_EN) >> createListWithPageHeaderTitle(TITLE_EARTH_PERIODICALS)
 		1 * categoryApiMock.getPages(CategoryTitle.SHAKESPEAREAN_WORKS, MediaWikiSource.MEMORY_ALPHA_EN) >> createListWithPageHeaderTitle(TITLE_SHAKESPEAREAN_WORKS)
 		1 * categoryApiMock.getPages(CategoryTitle.REPORTS, MediaWikiSource.MEMORY_ALPHA_EN) >> createListWithPageHeaderTitle(TITLE_REPORTS)
 		1 * categoryApiMock.getPages(CategoryTitle.SCIENTIFIC_LITERATURE, MediaWikiSource.MEMORY_ALPHA_EN) >> createListWithPageHeaderTitle(TITLE_SCIENTIFIC_LITERATURE)
@@ -53,6 +55,7 @@ class LiteratureCreationConfigurationTest extends AbstractCreationConfigurationT
 		0 * _
 		categoryHeaderTitleList.contains TITLE_LITERATURE
 		categoryHeaderTitleList.contains TITLE_EARTH_LITERATURE
+		categoryHeaderTitleList.contains TITLE_EARTH_PERIODICALS
 		categoryHeaderTitleList.contains TITLE_SHAKESPEAREAN_WORKS
 		categoryHeaderTitleList.contains TITLE_REPORTS
 		categoryHeaderTitleList.contains TITLE_SCIENTIFIC_LITERATURE
