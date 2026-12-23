@@ -54,6 +54,18 @@ class VideoReleasePageFilterTest extends Specification {
 		shouldBeFilteredOut
 	}
 
+	void "returns false when page title is among valid titles"() {
+		given:
+		Page page = new Page(title: 'Star Trek: The Animated Series (DVD)')
+
+		when:
+		boolean shouldBeFilteredOut = videoReleasePageFilter.shouldBeFilteredOut(page)
+
+		then:
+		0 * _
+		!shouldBeFilteredOut
+	}
+
 	void "returns true when page is sorted on top of any category"() {
 		given:
 		Page page = new Page()

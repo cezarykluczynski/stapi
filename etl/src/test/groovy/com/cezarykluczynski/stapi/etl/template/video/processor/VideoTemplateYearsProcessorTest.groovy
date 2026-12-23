@@ -2,7 +2,6 @@ package com.cezarykluczynski.stapi.etl.template.video.processor
 
 import com.cezarykluczynski.stapi.etl.template.common.dto.datetime.YearRange
 import com.cezarykluczynski.stapi.etl.template.common.processor.PageLinkToYearProcessor
-import com.cezarykluczynski.stapi.etl.template.common.processor.datetime.YearlinkToYearProcessor
 import com.cezarykluczynski.stapi.etl.mediawiki.api.WikitextApi
 import com.cezarykluczynski.stapi.etl.mediawiki.api.dto.PageLink
 import com.cezarykluczynski.stapi.etl.mediawiki.dto.Template
@@ -17,15 +16,12 @@ class VideoTemplateYearsProcessorTest extends Specification {
 
 	private PageLinkToYearProcessor pageLinkToYearProcessorMock
 
-	private YearlinkToYearProcessor yearlinkToYearProcessorMock
-
 	private VideoTemplateYearsProcessor videoTemplateYearsProcessor
 
 	void setup() {
 		wikitextApiMock = Mock()
 		pageLinkToYearProcessorMock = Mock()
-		yearlinkToYearProcessorMock = Mock()
-		videoTemplateYearsProcessor = new VideoTemplateYearsProcessor(wikitextApiMock, pageLinkToYearProcessorMock, yearlinkToYearProcessorMock)
+		videoTemplateYearsProcessor = new VideoTemplateYearsProcessor(wikitextApiMock, pageLinkToYearProcessorMock)
 	}
 
 	void "returns range when wikitext contains multiple unordered dates"() {
@@ -76,54 +72,16 @@ class VideoTemplateYearsProcessorTest extends Specification {
 		yearRange.yearTo == 2259
 	}
 
-	void "returns range when templates contains multiple unordered dates"() {
+	void "ignores templates, because they are years of releases"() {
 		given:
-		Template template2259 = Mock()
-		Template template2240s = Mock()
-		Template template2255 = Mock()
-		Template template2233 = Mock()
-		Template template2250 = Mock()
-		Template.Part templatePart = new Template.Part(
-				value: WIKITEXT,
-				templates: Lists.newArrayList(
-						template2259,
-						template2240s,
-						template2255,
-						template2233,
-						template2250
-				))
+		Template.Part templatePart = new Template.Part(templates: Lists.newArrayList(new Template(title: 'y')))
 
 		when:
 		YearRange yearRange = videoTemplateYearsProcessor.process(templatePart)
 
 		then:
-		1 * wikitextApiMock.getPageLinksFromWikitext(WIKITEXT) >> Lists.newArrayList()
-		1 * yearlinkToYearProcessorMock.process(template2259) >> 2259
-		1 * yearlinkToYearProcessorMock.process(template2240s) >> null
-		1 * yearlinkToYearProcessorMock.process(template2255) >> 2255
-		1 * yearlinkToYearProcessorMock.process(template2233) >> 2244
-		1 * yearlinkToYearProcessorMock.process(template2250) >> 2250
 		0 * _
-		yearRange.yearFrom == 2244
-		yearRange.yearTo == 2259
-	}
-
-	void "returns range when templates contains single date"() {
-		given:
-		Template template2259 = Mock()
-		Template.Part templatePart = new Template.Part(
-				value: WIKITEXT,
-				templates: Lists.newArrayList(template2259))
-
-		when:
-		YearRange yearRange = videoTemplateYearsProcessor.process(templatePart)
-
-		then:
-		1 * wikitextApiMock.getPageLinksFromWikitext(WIKITEXT) >> Lists.newArrayList()
-		1 * yearlinkToYearProcessorMock.process(template2259) >> 2259
-		0 * _
-		yearRange.yearFrom == 2259
-		yearRange.yearTo == 2259
+		yearRange == null
 	}
 
 	void "returns null without processing when part is empty"() {

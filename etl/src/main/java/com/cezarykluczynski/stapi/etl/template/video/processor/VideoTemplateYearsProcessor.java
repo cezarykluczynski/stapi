@@ -5,13 +5,11 @@ import com.cezarykluczynski.stapi.etl.mediawiki.api.dto.PageLink;
 import com.cezarykluczynski.stapi.etl.mediawiki.dto.Template;
 import com.cezarykluczynski.stapi.etl.template.common.dto.datetime.YearRange;
 import com.cezarykluczynski.stapi.etl.template.common.processor.PageLinkToYearProcessor;
-import com.cezarykluczynski.stapi.etl.template.common.processor.datetime.YearlinkToYearProcessor;
 import com.google.common.collect.Lists;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.batch.infrastructure.item.ItemProcessor;
 import org.springframework.stereotype.Service;
-import org.springframework.util.CollectionUtils;
 
 import java.util.Collections;
 import java.util.List;
@@ -25,19 +23,15 @@ public class VideoTemplateYearsProcessor implements ItemProcessor<Template.Part,
 
 	private final PageLinkToYearProcessor pageLinkToYearProcessor;
 
-	private final YearlinkToYearProcessor yearlinkToYearProcessor;
-
-	public VideoTemplateYearsProcessor(WikitextApi wikitextApi, PageLinkToYearProcessor pageLinkToYearProcessor,
-			YearlinkToYearProcessor yearlinkToYearProcessor) {
+	public VideoTemplateYearsProcessor(WikitextApi wikitextApi, PageLinkToYearProcessor pageLinkToYearProcessor) {
 		this.wikitextApi = wikitextApi;
 		this.pageLinkToYearProcessor = pageLinkToYearProcessor;
-		this.yearlinkToYearProcessor = yearlinkToYearProcessor;
 	}
 
 	@Override
-	@SuppressWarnings("NPathComplexity")
 	public YearRange process(Template.Part item) throws Exception {
-		if (StringUtils.isBlank(item.getValue()) && StringUtils.isBlank(item.getContent()) && CollectionUtils.isEmpty(item.getTemplates())) {
+		// only links are years of stories, plain text and year templates are years of releases
+		if (StringUtils.isBlank(item.getValue())) {
 			return null;
 		}
 
@@ -48,17 +42,7 @@ public class VideoTemplateYearsProcessor implements ItemProcessor<Template.Part,
 			if (yearRangeOptional.isPresent()) {
 				return yearRangeOptional.get();
 			}
-		}
 
-		List<Template> templateList = item.getTemplates();
-		if (!CollectionUtils.isEmpty(templateList)) {
-			Optional<YearRange> yearRangeOptional = fromTemplateList(templateList);
-			if (yearRangeOptional.isPresent()) {
-				return yearRangeOptional.get();
-			}
-		}
-
-		if (!pageLinkList.isEmpty() || !templateList.isEmpty()) {
 			log.info("Could not parse template part {} into YearRange", item);
 		}
 		return null;
@@ -68,15 +52,6 @@ public class VideoTemplateYearsProcessor implements ItemProcessor<Template.Part,
 		List<Integer> yearList = Lists.newArrayList();
 		for (PageLink pageLink : pageLinkList) {
 			addIfNotNull(yearList, pageLinkToYearProcessor.process(pageLink));
-		}
-
-		return fromYearList(yearList);
-	}
-
-	private Optional<YearRange> fromTemplateList(List<Template> templateList) throws Exception {
-		List<Integer> yearList = Lists.newArrayList();
-		for (Template template : templateList) {
-			addIfNotNull(yearList, yearlinkToYearProcessor.process(template));
 		}
 
 		return fromYearList(yearList);

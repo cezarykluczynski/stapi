@@ -33,6 +33,8 @@ class VideoTemplatePageProcessorTest extends Specification {
 
 	private VideoTemplateContentsFixedValueEnricher videoTemplateContentsFixedValueEnricherMock
 
+	private VideoTemplateYearsEnrichingProcessor videoTemplateYearsEnrichingProcessorMock
+
 	private VideoTemplatePageProcessor videoTemplatePageProcessor
 
 	void setup() {
@@ -46,10 +48,12 @@ class VideoTemplatePageProcessorTest extends Specification {
 		videoTemplateFormatEnrichingProcessorMock = Mock()
 		videoTemplateCategoriesEnrichingProcessorMock = Mock()
 		videoTemplateContentsFixedValueEnricherMock = Mock()
+		videoTemplateYearsEnrichingProcessorMock = Mock()
 		videoTemplatePageProcessor = new VideoTemplatePageProcessor(videoReleasePageFilterMock,
 				videoTemplateSeriesSeasonFromTitleEnrichingProcessorMock, videoTemplateContentsFromWikitextEnrichingProcessorMock,
 				pageBindingServiceMock, templateFinderMock, videoTemplateTitleEnrichingProcessorMock, videoTemplateCompositeEnrichingProcessorMock,
-				videoTemplateFormatEnrichingProcessorMock, videoTemplateCategoriesEnrichingProcessorMock, videoTemplateContentsFixedValueEnricherMock)
+				videoTemplateFormatEnrichingProcessorMock, videoTemplateCategoriesEnrichingProcessorMock, videoTemplateContentsFixedValueEnricherMock,
+				videoTemplateYearsEnrichingProcessorMock)
 	}
 
 	void "returns null when VideoReleasePageFilter returns true"() {
@@ -106,6 +110,10 @@ class VideoTemplatePageProcessorTest extends Specification {
 			assert enrichablePair.input == page
 			assert enrichablePair.output != null
 		}
+		1 * videoTemplateYearsEnrichingProcessorMock.enrich(_ as EnrichablePair) >> { EnrichablePair<Page, VideoTemplate> enrichablePair ->
+			assert enrichablePair.input == page
+			assert enrichablePair.output != null
+		}
 		0 * _
 		videoTemplate.page == modelPage
 	}
@@ -143,6 +151,10 @@ class VideoTemplatePageProcessorTest extends Specification {
 			assert enrichablePair.output != null
 		}
 		1 * videoTemplateContentsFixedValueEnricherMock.enrich(_ as EnrichablePair) >> {  EnrichablePair<Page, VideoTemplate> enrichablePair ->
+			assert enrichablePair.input == page
+			assert enrichablePair.output != null
+		}
+		1 * videoTemplateYearsEnrichingProcessorMock.enrich(_ as EnrichablePair) >> { EnrichablePair<Page, VideoTemplate> enrichablePair ->
 			assert enrichablePair.input == page
 			assert enrichablePair.output != null
 		}

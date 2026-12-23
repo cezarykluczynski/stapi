@@ -33,6 +33,7 @@ class VideoReleaseFormatProcessorTest extends Specification {
 		'vcd'        | VideoReleaseFormat.VCD
 		'v8'         | VideoReleaseFormat.VIDEO_8
 		'dvd'        | VideoReleaseFormat.DVD
+		'DVD'        | VideoReleaseFormat.DVD
 		'dvdsf'      | VideoReleaseFormat.DVD
 		'umd'        | VideoReleaseFormat.UMD
 		'hddvd'      | VideoReleaseFormat.HD_DVD

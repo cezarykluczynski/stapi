@@ -40,6 +40,8 @@ public class VideoTemplatePageProcessor implements ItemProcessor<Page, VideoTemp
 
 	private final VideoTemplateContentsFixedValueEnricher videoTemplateContentsFixedValueEnricher;
 
+	private final VideoTemplateYearsEnrichingProcessor videoTemplateYearsEnrichingProcessor;
+
 	@Override
 	public VideoTemplate process(Page item) throws Exception {
 		if (videoReleasePageFilter.shouldBeFilteredOut(item)) {
@@ -60,6 +62,7 @@ public class VideoTemplatePageProcessor implements ItemProcessor<Page, VideoTemp
 		videoTemplateFormatEnrichingProcessor.enrich(EnrichablePair.of(item, videoTemplate));
 		videoTemplateCategoriesEnrichingProcessor.enrich(EnrichablePair.of(item, videoTemplate));
 		videoTemplateContentsFixedValueEnricher.enrich(EnrichablePair.of(item, videoTemplate));
+		videoTemplateYearsEnrichingProcessor.enrich(EnrichablePair.of(item, videoTemplate));
 
 		return videoTemplate;
 	}
