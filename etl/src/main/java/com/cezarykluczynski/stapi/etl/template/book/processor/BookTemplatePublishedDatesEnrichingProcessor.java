@@ -31,7 +31,8 @@ public class BookTemplatePublishedDatesEnrichingProcessor implements ItemWithTem
 
 		FixedValueHolder<DayMonthYear> publishedDateFixedValueHolder = bookPublishedDateFixedValueProvider.getSearchedValue(bookTemplate.getTitle());
 
-		if (publishedDateFixedValueHolder.isFound()) {
+		// fixed values are only for books, dates of audiobooks are still parsed
+		if (publishedDateFixedValueHolder.isFound() && !BookTemplateParameter.AUDIOBOOK_PUBLISHED.equals(templatePartKey)) {
 			DayMonthYear publishedDate = publishedDateFixedValueHolder.getValue();
 			bookTemplate.setPublishedDay(publishedDate.getDay());
 			bookTemplate.setPublishedMonth(publishedDate.getMonth());

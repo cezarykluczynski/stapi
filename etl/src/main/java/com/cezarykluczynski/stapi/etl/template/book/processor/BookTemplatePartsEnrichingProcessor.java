@@ -1,6 +1,7 @@
 package com.cezarykluczynski.stapi.etl.template.book.processor;
 
 import com.cezarykluczynski.stapi.etl.common.dto.EnrichablePair;
+import com.cezarykluczynski.stapi.etl.common.dto.FixedValueHolder;
 import com.cezarykluczynski.stapi.etl.common.processor.ItemWithTemplatePartListEnrichingProcessor;
 import com.cezarykluczynski.stapi.etl.common.processor.WikitextToEntitiesProcessor;
 import com.cezarykluczynski.stapi.etl.mediawiki.dto.Template;
@@ -45,6 +46,8 @@ public class BookTemplatePartsEnrichingProcessor implements ItemWithTemplatePart
 
 	private final BookNumberOfPagesProcessor bookNumberOfPagesProcessor;
 
+	private final BookYearsFixedValueProvider bookYearsFixedValueProvider;
+
 	@Override
 	@SuppressWarnings("CyclomaticComplexity")
 	public void enrich(EnrichablePair<List<Template.Part>, BookTemplate> enrichablePair) throws Exception {
@@ -75,7 +78,9 @@ public class BookTemplatePartsEnrichingProcessor implements ItemWithTemplatePart
 					bookTemplate.setNumberOfPages(bookNumberOfPagesProcessor.process(value));
 					break;
 				case BookTemplateParameter.YEAR:
-					YearRange yearRange = wikitextToYearRangeProcessor.process(value);
+					FixedValueHolder<YearRange> yearsFixedValueHolder = bookYearsFixedValueProvider.getSearchedValue(bookTemplate.getTitle());
+					YearRange yearRange = yearsFixedValueHolder.isFound() ? yearsFixedValueHolder.getValue()
+							: wikitextToYearRangeProcessor.process(value);
 					if (yearRange != null) {
 						bookTemplate.setYearFrom(yearRange.getYearFrom());
 						bookTemplate.setYearTo(yearRange.getYearTo());

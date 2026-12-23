@@ -45,6 +45,24 @@ class BookTemplatePublishedDatesEnrichingProcessorTest extends Specification {
 		bookTemplate.publishedYear == YEAR
 	}
 
+	void "when BookPublishedDateFixedValueProvider finds value, date of audiobook is still parsed"() {
+		given:
+		BookTemplate bookTemplate = new BookTemplate()
+		Template.Part templatePart = new Template.Part(key: BookTemplateParameter.AUDIOBOOK_PUBLISHED)
+
+		when:
+		bookTemplatePublishedDatesEnrichingProcessor.enrich(EnrichablePair.of(templatePart, bookTemplate))
+
+		then:
+		1 * bookPublishedDateFixedValueProviderMock.getSearchedValue(_) >> FixedValueHolder.found(DayMonthYear.of(null, null, 1983))
+		1 * bookTemplatePartToDayMonthRangeProcessorMock.process(templatePart) >> DayMonthYear.of(DAY, MONTH, YEAR)
+		0 * _
+		bookTemplate.publishedYear == null
+		bookTemplate.audiobookPublishedYear == YEAR
+		bookTemplate.audiobookPublishedMonth == MONTH
+		bookTemplate.audiobookPublishedDay == DAY
+	}
+
 	void "when DayMonthYear is null, BookTemplate is not interacted with"() {
 		given:
 		BookTemplate bookTemplate = new BookTemplate()

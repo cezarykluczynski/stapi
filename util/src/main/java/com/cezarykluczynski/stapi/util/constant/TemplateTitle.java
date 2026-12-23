@@ -42,6 +42,7 @@ public class TemplateTitle {
 	public static final String D = "d";
 	public static final String DATELINK = "datelink";
 	public static final String M = "m";
+	public static final String NTH = "nth";
 	public static final String MONTHLINK = "monthlink";
 	public static final String Y = "y";
 	public static final String YEARLINK = "yearlink";
@@ -70,6 +71,7 @@ public class TemplateTitle {
 	public static final String GAME_RATINGS = "game ratings";
 	public static final String GR = "gr";
 	public static final String PLATFORM = "platform";
+	public static final String PLAINLIST = "plainlist";
 
 	public static final String CLASS = "class";
 

@@ -22,6 +22,7 @@ import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 @Service
 @Slf4j
@@ -29,6 +30,8 @@ public class ReferencesFromTemplatePartProcessor implements ItemProcessor<Templa
 
 	private static final Pattern ISBN_PATTERN = Pattern.compile("(ISBN )([0-9\\-\\s]{9,17}[0-9X]?)");
 	private static final Pattern EAN_PATTERN = Pattern.compile("(EAN)(:)? ([0-9]{8,13})");
+	// templates formatting text next to ISBNs, like "({{nth|2}} edition)" or a {{m}} date
+	private static final Set<String> FORMATTING_TEMPLATE_TITLES = Set.of(TemplateTitle.NTH, TemplateTitle.M);
 	private static final Pattern ISRC_PATTERN = Pattern.compile("(ISRC)(:)? ([0-9A-Z\\-]{12,15})");
 
 	private final ReferenceRepository referenceRepository;
@@ -99,6 +102,7 @@ public class ReferencesFromTemplatePartProcessor implements ItemProcessor<Templa
 
 		if (CollectionUtils.isNotEmpty(templateList)) {
 			templateList.stream()
+					.flatMap(this::flattenList)
 					.map(this::templateToPair)
 					.filter(Objects::nonNull)
 					.forEach(pairs::add);
@@ -107,8 +111,22 @@ public class ReferencesFromTemplatePartProcessor implements ItemProcessor<Templa
 		return pairsToReferenceSet(pairs);
 	}
 
+	private Stream<Template> flattenList(Template template) {
+		if (!TemplateTitle.PLAINLIST.equals(template.getTitle())) {
+			return Stream.of(template);
+		}
+
+		return template.getParts().stream()
+				.flatMap(part -> part.getTemplates().stream())
+				.flatMap(this::flattenList);
+	}
+
 	private Pair<ReferenceType, String> templateToPair(Template template) {
 		String templateTitle = template.getTitle();
+		if (FORMATTING_TEMPLATE_TITLES.contains(templateTitle)) {
+			return null;
+		}
+
 		List<Template.Part> templatePartList = template.getParts();
 
 		if (CollectionUtils.isEmpty(templatePartList)) {

@@ -242,6 +242,54 @@ class ReferencesFromTemplatePartProcessorTest extends Specification {
 		referenceSet.empty
 	}
 
+	void "templates in a list are parsed"() {
+		given:
+		Template isbnTemplate = new Template(title: TemplateTitle.ISBN, parts: Lists.newArrayList(new Template.Part(value: ISBN_BARE)))
+		Template asinTemplate = new Template(title: TemplateTitle.ASIN, parts: Lists.newArrayList(new Template.Part(value: ASIN)))
+		Template.Part templatePart = new Template.Part(
+				key: TemplateTitle.ISBN,
+				templates: Lists.newArrayList(new Template(
+						title: TemplateTitle.PLAINLIST,
+						parts: Lists.newArrayList(new Template.Part(templates: Lists.newArrayList(isbnTemplate, asinTemplate))))))
+		Reference isbnReference = Mock()
+		Reference asinReference = Mock()
+
+		when:
+		Set<Reference> referenceSet = referencesFromTemplatePartProcessor.process(templatePart)
+
+		then:
+		1 * uidGeneratorMock.generateForReference(Pair.of(ReferenceType.ISBN, ISBN_BARE)) >> 'ISBN_UID'
+		1 * uidGeneratorMock.generateForReference(Pair.of(ReferenceType.ASIN, ASIN)) >> 'ASIN_UID'
+		1 * referenceRepositoryMock.findByUid('ISBN_UID') >> Optional.of(isbnReference)
+		1 * referenceRepositoryMock.findByUid('ASIN_UID') >> Optional.of(asinReference)
+		0 * _
+		referenceSet.size() == 2
+		referenceSet.contains isbnReference
+		referenceSet.contains asinReference
+	}
+
+	void "skips templates formatting text next to ISBNs"() {
+		given:
+		Template.Part templatePart = new Template.Part(
+				key: TemplateTitle.REFERENCE,
+				templates: Lists.newArrayList(
+						new Template(
+								title: templateTitle,
+								parts: Lists.newArrayList(
+										new Template.Part(value: '2')
+								))))
+
+		when:
+		Set<Reference> referenceSet = referencesFromTemplatePartProcessor.process(templatePart)
+
+		then:
+		0 * _
+		referenceSet.empty
+
+		where:
+		templateTitle << [TemplateTitle.NTH, TemplateTitle.M]
+	}
+
 	void "EAN-13 containing template is parsed to Reference, when reference is already present"() {
 		given:
 		Template.Part templatePart = new Template.Part(key: TemplateTitle.REFERENCE, value: EAN_13_FULL)

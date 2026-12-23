@@ -16,6 +16,8 @@ public class BookPublishedDateFixedValueProvider implements FixedValueProvider<S
 	static {
 		TITLES_TO_PUBLISHED_RANGE.put("Enterprise: Role Play Game In Star Trek", DayMonthYear.of(null, null, 1983));
 		TITLES_TO_PUBLISHED_RANGE.put("Star Trek: Insurrection - Handbook of Production Information", DayMonthYear.of(null, null, 1998));
+		TITLES_TO_PUBLISHED_RANGE.put("The Nitpicker's Guide for Next Generation Trekkers Volume II", DayMonthYear.of(null, null, 1995));
+		TITLES_TO_PUBLISHED_RANGE.put("They Called Us Enemy", DayMonthYear.of(16, 7, 2019));
 	}
 
 	@Override

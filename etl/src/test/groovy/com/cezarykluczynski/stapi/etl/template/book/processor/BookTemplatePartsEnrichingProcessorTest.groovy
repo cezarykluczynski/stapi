@@ -1,6 +1,7 @@
 package com.cezarykluczynski.stapi.etl.template.book.processor
 
 import com.cezarykluczynski.stapi.etl.common.dto.EnrichablePair
+import com.cezarykluczynski.stapi.etl.common.dto.FixedValueHolder
 import com.cezarykluczynski.stapi.etl.common.processor.WikitextToEntitiesProcessor
 import com.cezarykluczynski.stapi.etl.reference.processor.ReferencesFromTemplatePartProcessor
 import com.cezarykluczynski.stapi.etl.template.book.dto.BookTemplate
@@ -21,6 +22,7 @@ import spock.lang.Specification
 
 class BookTemplatePartsEnrichingProcessorTest extends Specification {
 
+	private static final String TITLE = 'TITLE'
 	private static final String AUTHOR = 'AUTHOR'
 	private static final String ARTIST = 'ARTIST'
 	private static final String EDITOR = 'EDITOR'
@@ -64,6 +66,8 @@ class BookTemplatePartsEnrichingProcessorTest extends Specification {
 
 	private BookNumberOfPagesProcessor bookNumberOfPagesProcessorMock
 
+	private BookYearsFixedValueProvider bookYearsFixedValueProviderMock
+
 	private BookTemplatePartsEnrichingProcessor bookTemplatePartsEnrichingProcessor
 
 	void setup() {
@@ -76,10 +80,11 @@ class BookTemplatePartsEnrichingProcessorTest extends Specification {
 		wikitextToEntitiesProcessorMock = Mock()
 		bookProductionNumberProcessorMock = Mock()
 		bookNumberOfPagesProcessorMock = Mock()
+		bookYearsFixedValueProviderMock = Mock()
 		bookTemplatePartsEnrichingProcessor = new BookTemplatePartsEnrichingProcessor(bookTemplatePartStaffEnrichingProcessorMock,
 				bookTemplatePublishedDatesEnrichingProcessorMock, wikitextToYearRangeProcessorMock, wikitextToStardateRangeProcessorMock,
 				referencesFromTemplatePartProcessorMock, runTimeProcessorMock, wikitextToEntitiesProcessorMock, bookProductionNumberProcessorMock,
-				bookNumberOfPagesProcessorMock)
+				bookNumberOfPagesProcessorMock, bookYearsFixedValueProviderMock)
 	}
 
 	void "passes BookTemplate to BookTemplatePartStaffEnrichingProcessor when author part is found"() {
@@ -258,7 +263,24 @@ class BookTemplatePartsEnrichingProcessorTest extends Specification {
 		bookTemplatePartsEnrichingProcessor.enrich(EnrichablePair.of(Lists.newArrayList(templatePart), bookTemplate))
 
 		then:
+		1 * bookYearsFixedValueProviderMock.getSearchedValue(null) >> FixedValueHolder.notFound()
 		1 * wikitextToYearRangeProcessorMock.process(YEARS) >> yearRange
+		0 * _
+		bookTemplate.yearFrom == YEAR_FROM
+		bookTemplate.yearTo == YEAR_TO
+	}
+
+	void "sets year from and year to from BookYearsFixedValueProvider, when fixed value is found"() {
+		given:
+		Template.Part templatePart = new Template.Part(key: BookTemplateParameter.YEAR, value: YEARS)
+		BookTemplate bookTemplate = new BookTemplate(title: TITLE)
+		YearRange yearRange = new YearRange(yearFrom: YEAR_FROM, yearTo: YEAR_TO)
+
+		when:
+		bookTemplatePartsEnrichingProcessor.enrich(EnrichablePair.of(Lists.newArrayList(templatePart), bookTemplate))
+
+		then:
+		1 * bookYearsFixedValueProviderMock.getSearchedValue(TITLE) >> FixedValueHolder.found(yearRange)
 		0 * _
 		bookTemplate.yearFrom == YEAR_FROM
 		bookTemplate.yearTo == YEAR_TO
