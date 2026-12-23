@@ -13,6 +13,9 @@ class PlatformCodeToNameMapperTest extends Specification {
 	void "provides name for known code"() {
 		expect:
 		platformCodeToNameMapper.map('gamegear') == 'Sega Game Gear'
+		platformCodeToNameMapper.map('meta') == 'Meta Quest'
+		platformCodeToNameMapper.map('switch2') == 'Nintendo Switch 2'
+		platformCodeToNameMapper.map('vr') == 'Virtual reality'
 	}
 
 	void "provides null for unknown code"() {

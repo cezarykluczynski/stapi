@@ -13,6 +13,7 @@ import com.cezarykluczynski.stapi.etl.template.video_game.dto.VideoGameTemplate;
 import com.cezarykluczynski.stapi.etl.template.video_game.dto.VideoGameTemplateParameter;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
+import org.jsoup.parser.Parser;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -48,7 +49,7 @@ class VideoGameTemplateContentsEnrichingProcessor implements ItemWithTemplateEnr
 			switch (key) {
 				case VideoGameTemplateParameter.TITLE:
 					if (StringUtils.isNotBlank(value)) {
-						final String titleFromWikitext = wikitextApi.getWikitextWithoutLinks(value);
+						final String titleFromWikitext = Parser.unescapeEntities(wikitextApi.getWikitextWithoutLinks(value), false);
 						String originalTitle = videoGameTemplate.getTitle();
 						if (!StringUtils.equals(originalTitle, titleFromWikitext)) {
 							log.info("Changing video game title \"{}\" (taken from page title) to \"{}\" (taken from template)",

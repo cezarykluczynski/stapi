@@ -33,6 +33,7 @@ public class PlatformCodeToNameMapper {
 		MAPPINGS.put("ios", "iOS");
 		MAPPINGS.put("linux", "Linux");
 		MAPPINGS.put("macos", "Mac OS Classic");
+		MAPPINGS.put("meta", "Meta Quest");
 		MAPPINGS.put("microvision", "Microvision");
 		MAPPINGS.put("nes", "Nintendo Entertainment System");
 		MAPPINGS.put("osx", "Mac OS X");
@@ -48,8 +49,10 @@ public class PlatformCodeToNameMapper {
 		MAPPINGS.put("stadia", "Stadia");
 		MAPPINGS.put("steam", "Steam");
 		MAPPINGS.put("switch", "Nintendo Switch");
+		MAPPINGS.put("switch2", "Nintendo Switch 2");
 		MAPPINGS.put("vectrex", "Vectrex");
 		MAPPINGS.put("vive", "HTC Vive");
+		MAPPINGS.put("vr", "Virtual reality");
 		MAPPINGS.put("wii", "Nintendo Wii");
 		MAPPINGS.put("wiiu", "Nintendo Wii U");
 		MAPPINGS.put("win", "Windows");

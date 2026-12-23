@@ -56,6 +56,21 @@ class VideoGameTemplateContentsEnrichingProcessorTest extends AbstractVideoGameT
 		videoGameTemplate.title == NEW_TITLE_WITHOUT_LINKS
 	}
 
+	void "decodes HTML entities in title from template"() {
+		given:
+		Template.Part templatePart = new Template.Part(key: VideoGameTemplateParameter.TITLE, value: NEW_TITLE)
+		Template template = new Template(parts: Lists.newArrayList(templatePart))
+		VideoGameTemplate videoGameTemplate = new VideoGameTemplate(title: OLD_TITLE)
+
+		when:
+		videoGameTemplateContentsEnrichingProcessor.enrich(EnrichablePair.of(template, videoGameTemplate))
+
+		then:
+		1 * wikitextApiMock.getWikitextWithoutLinks(NEW_TITLE) >> 'Star Trek: Voyager &ndash; Elite Force'
+		0 * _
+		videoGameTemplate.title == 'Star Trek: Voyager \u2013 Elite Force'
+	}
+
 	void "does not sets title from template, when it is equal to title already present"() {
 		given:
 		Template.Part templatePart = new Template.Part(key: VideoGameTemplateParameter.TITLE, value: NEW_TITLE)
