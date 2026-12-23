@@ -351,6 +351,7 @@ public class CategoryTitle {
 	public static final String DVDS = "DVDs";
 	public static final String LASER_DISCS = "LaserDiscs";
 	public static final String SUPER_8S = "Super_8s";
+	public static final String UMDS = "UMDs";
 	public static final String VCDS = "VCDs";
 	public static final String VHDS = "VHDs";
 	public static final String VHS_RELEASES = "VHS_releases";

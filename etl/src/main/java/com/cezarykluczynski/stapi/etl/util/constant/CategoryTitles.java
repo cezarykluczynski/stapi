@@ -306,6 +306,7 @@ public class CategoryTitles {
 			CategoryTitle.DVDS,
 			CategoryTitle.LASER_DISCS,
 			CategoryTitle.SUPER_8S,
+			CategoryTitle.UMDS,
 			CategoryTitle.VCDS,
 			CategoryTitle.VHDS,
 			CategoryTitle.VHS_RELEASES,
