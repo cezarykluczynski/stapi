@@ -37,6 +37,12 @@ public class XMLParseParser extends AbstractXMLParser {
 			"Starring", "Also_starring", "Also_Starring", "Opening_credits", "Closing_Credits", "Closing_credits", "Cast", "Crew", "Second_Unit",
 			"Songs"
 	);
+	// Java counts every escaped character against these limits, and the longest pages have over 100,000 of them
+	private static final String MAX_GENERAL_ENTITY_SIZE_LIMIT = "jdk.xml.maxGeneralEntitySizeLimit";
+	private static final String TOTAL_ENTITY_SIZE_LIMIT = "jdk.xml.totalEntitySizeLimit";
+	private static final String NO_LIMIT = "0";
+	// without document types there are no custom entities, so it is safe to have no limits
+	private static final String DISALLOW_DOCTYPE = "http://apache.org/xml/features/disallow-doctype-decl";
 	private static final String API = "api";
 	private static final String PARSE = "parse";
 	private static final String WIKITEXT = "wikitext";
@@ -73,6 +79,9 @@ public class XMLParseParser extends AbstractXMLParser {
 
 	public XMLParseParser(String xmlText) throws SAXException {
 		super(xmlText);
+		fXMLReader.setFeature(DISALLOW_DOCTYPE, true);
+		fXMLReader.setProperty(MAX_GENERAL_ENTITY_SIZE_LIMIT, NO_LIMIT);
+		fXMLReader.setProperty(TOTAL_ENTITY_SIZE_LIMIT, NO_LIMIT);
 		setParsetreeXml(xmlText);
 		try {
 			parse();
@@ -155,7 +164,7 @@ public class XMLParseParser extends AbstractXMLParser {
 
 		if (isWikitext) {
 			fData = null;
-			super.characters(ch, 0, length);
+			super.characters(ch, start, length);
 			String wikitext = page.getWikitext() == null ? "" : page.getWikitext();
 			page.setWikitext(wikitext + fData.toString());
 		}
@@ -180,6 +189,9 @@ public class XMLParseParser extends AbstractXMLParser {
 		DocumentBuilder builder;
 
 		try {
+			factory.setFeature(DISALLOW_DOCTYPE, true);
+			factory.setAttribute(MAX_GENERAL_ENTITY_SIZE_LIMIT, NO_LIMIT);
+			factory.setAttribute(TOTAL_ENTITY_SIZE_LIMIT, NO_LIMIT);
 			builder = factory.newDocumentBuilder();
 			Document doc = builder.parse(new ByteArrayInputStream(xml.getBytes(StandardCharsets.UTF_8)));
 			XPathFactory xpathFactory = XPathFactory.newInstance();

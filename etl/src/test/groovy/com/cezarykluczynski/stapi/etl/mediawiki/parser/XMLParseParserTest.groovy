@@ -77,6 +77,28 @@ class XMLParseParserTest extends Specification {
 		page == expectedPage
 	}
 
+	void "parses page with more escaped characters than Java allows by default"() {
+		given:
+		String escaped = '&lt;' * 100001
+		String xml = "<api><parse title=\"${TITLE}\"><text>${escaped}</text><wikitext>text</wikitext></parse></api>"
+
+		when:
+		Page page = new XMLParseParser(xml).page
+
+		then:
+		page.title == TITLE
+		page.wikitext == 'text'
+		page.htmlDocument.text().length() == 100001
+	}
+
+	void "does not allow document types"() {
+		when:
+		new XMLParseParser('<!DOCTYPE api [<!ENTITY e "e">]><api><parse title="&e;"/></api>')
+
+		then:
+		thrown(StapiRuntimeException)
+	}
+
 	void "convert exceptions to runtime exceptions"() {
 		when:
 		new XMLParseParser('').page
