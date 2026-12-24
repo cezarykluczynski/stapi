@@ -10,19 +10,24 @@ their own computer.
 
 ## Setup
 
-Needs Terraform 1.11 or newer, the AWS CLI, an existing S3 bucket, and an AWS profile that may manage VPC, ECS, IAM roles,
-CloudWatch Logs and SSM parameters. The Terraform state is kept in the bucket under `terraform/`.
+Needs Terraform 1.11 or newer, the AWS CLI and an existing S3 bucket. The Terraform state is kept in the bucket under
+`terraform/`.
 
-1. In the AWS console, region eu-central-1, create two parameters in Systems Manager, Parameter Store:
+1. In the AWS console, create an IAM policy from `deploy-policy.json`, with `BUCKET` replaced by the name of the bucket, and an
+   IAM user without console access that has only this policy. Create an access key for the user, and set it in the environment
+   variables `STAPI_DEPLOY_AWS_ACCESS_KEY_ID` and `STAPI_DEPLOY_AWS_SECRET_ACCESS_KEY`.
+
+2. In the AWS console, region eu-central-1, create two parameters in Systems Manager, Parameter Store:
 
    | Name | Type | Value |
    |---|---|---|
    | `/stapi/etl-bucket` | String | name of the bucket |
    | `/stapi/genderize-api-key` | SecureString | genderize.io API key |
 
-2. Set `AWS_PROFILE` to the profile and create the resources. The name of the bucket is needed only for `init`:
+3. Create the resources. The name of the bucket is needed only for `init`:
 
    ```bash
+   source deploy-credentials.sh
    terraform init -backend-config="bucket=NAME"
    terraform apply
    ```

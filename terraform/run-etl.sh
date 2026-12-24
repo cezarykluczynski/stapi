@@ -8,6 +8,7 @@ max_steps=${2:-}
 [[ $run_id =~ ^[A-Za-z0-9-]+$ && $max_steps =~ ^[0-9]*$ ]] || { echo "Invalid RUN_ID or MAX_STEPS." >&2; exit 1; }
 
 cd "$(dirname "$0")"
+source ./deploy-credentials.sh
 region=$(terraform output -raw region)
 cluster=$(terraform output -raw cluster)
 
