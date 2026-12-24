@@ -1,0 +1,3 @@
+# run by bash, also when checked out on Windows; etl.tf contains a bash script
+*.sh text eol=lf
+*.tf text eol=lf
