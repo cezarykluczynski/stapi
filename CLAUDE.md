@@ -26,6 +26,8 @@ util  <-  model  <-  etl  <-  server
 - Java 25 (Corretto) via a Gradle toolchain, downloaded automatically if missing; the published client is compiled for
   Java 8. Gradle wrapper (`./gradlew`, on Windows `gradlew.bat`), Groovy 5 + Spock 2.5 for tests.
 - Node/npm for the frontend (`server/src/main/web`).
+- Terraform in `terraform/` for running the ETL on AWS (see `terraform/README.md`). Agents may run `fmt` and `validate`, never
+  `apply`, `destroy` or `import`.
 - PostgreSQL (schema `stapi`) only for running the app/ETL and for `integrationTest`; unit tests need no DB.
 
 ## Verifying changes
