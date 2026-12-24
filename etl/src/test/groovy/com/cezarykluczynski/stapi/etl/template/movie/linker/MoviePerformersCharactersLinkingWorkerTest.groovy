@@ -39,18 +39,21 @@ class MoviePerformersCharactersLinkingWorkerTest extends Specification {
 		baseEntity.characters.empty
 	}
 
-	void "ignores link title list with one item"() {
+	void "adds performer from link title list with one item"() {
 		given:
 		Set<List<String>> source = Sets.newHashSet()
-		source.add Lists.newArrayList('IGNORE ME')
+		source.add Lists.newArrayList(PERFORMER_NAME)
 		Movie baseEntity = new Movie()
+		Performer performer = Mock()
 
 		when:
 		moviePerformersCharactersLinkingWorker.link(source, baseEntity)
 
 		then:
+		1 * entityRefreshingLookupByNameServiceMock.findPerformerByName(PERFORMER_NAME, SOURCE) >> Optional.of(performer)
 		0 * _
-		baseEntity.performers.empty
+		baseEntity.performers.size() == 1
+		baseEntity.performers.contains performer
 		baseEntity.characters.empty
 	}
 
@@ -195,10 +198,28 @@ class MoviePerformersCharactersLinkingWorkerTest extends Specification {
 		baseEntity.characters.empty
 	}
 
-	void "ignores link title list with one item left after skippable pages are removed"() {
+	void "adds performer when it is the only item left after skippable pages are removed"() {
 		given:
 		Set<List<String>> source = Sets.newHashSet()
-		source.add(Lists.newArrayList('Captain', 'Spock'))
+		source.add Lists.newArrayList('Captain', PERFORMER_NAME)
+		Movie baseEntity = new Movie()
+		Performer performer = Mock()
+
+		when:
+		moviePerformersCharactersLinkingWorker.link(source, baseEntity)
+
+		then:
+		1 * entityRefreshingLookupByNameServiceMock.findPerformerByName(PERFORMER_NAME, SOURCE) >> Optional.of(performer)
+		0 * _
+		baseEntity.performers.size() == 1
+		baseEntity.performers.contains performer
+		baseEntity.characters.empty
+	}
+
+	void "ignores link title list with only skippable pages"() {
+		given:
+		Set<List<String>> source = Sets.newHashSet()
+		source.add Lists.newArrayList('Captain')
 		Movie baseEntity = new Movie()
 
 		when:

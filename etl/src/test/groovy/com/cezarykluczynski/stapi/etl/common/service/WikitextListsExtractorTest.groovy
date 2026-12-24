@@ -50,6 +50,36 @@ class WikitextListsExtractorTest extends Specification {
 		wikitextListsExtractor = new WikitextListsExtractor()
 	}
 
+	void "parses multiline ordered list template to WikitextList tree"() {
+		given:
+		String wikitext = '''== Issues ==
+{{ordered list|start=48
+|"[[Deity, Part 1]]"
+|"{{dis|Star Trek, Issue 1|2022}}"
+|"[[Mirror Broken, Issue 1|Issue 1]]"
+}}
+
+{{comic nav
+|series = \'\'[[Star Trek: Ongoing]]\'\'
+}}'''
+
+		when:
+		List<WikitextList> wikitextListList = wikitextListsExtractor.extractListsFromWikitext(wikitext)
+
+		then:
+		wikitextListList.size() == 1
+		wikitextListList[0].children*.text == ['"[[Deity, Part 1]]"', '"{{dis|Star Trek, Issue 1|2022}}"', '"[[Mirror Broken, Issue 1|Issue 1]]"']
+		wikitextListList[0].children*.level == [1, 1, 1]
+	}
+
+	void "tolerates ordered list template that is not closed"() {
+		when:
+		List<WikitextList> wikitextListList = wikitextListsExtractor.extractListsFromWikitext('{{ordered list|[[Issue 1]]|[[Issue 2]]')
+
+		then:
+		wikitextListList[0].children*.text == ['[[Issue 1]]', '[[Issue 2]]']
+	}
+
 	void "parses wikitext containing list to WikitextList tree"() {
 		when:
 		List<WikitextList> wikitextListList = wikitextListsExtractor.extractListsFromWikitext(LIST_WIKITEXT)

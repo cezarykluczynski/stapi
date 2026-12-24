@@ -36,6 +36,7 @@ class MovieLinkedTitlesProcessorTest extends Specification {
 	private static final String STAFF_LINK = 'STAFF_LINK'
 	private static final String PERFORMERS_SECTION_TITLE = MovieLinkedTitlesProcessor.PERFORMERS_SECTION_EXACT_TITLE_LIST[0]
 	private static final String PERFORMERS_WIKITEXT = 'PERFORMERS_WIKITEXT'
+	private static final String PERFORMERS_WIKITEXT_WITH_LINKS = 'PERFORMERS_WIKITEXT_WITH_LINKS'
 	private static final String PERFORMERS_LINK = 'PERFORMERS_LINK'
 	private static final String STUNT_PERFORMERS_SECTION_TITLE = MovieLinkedTitlesProcessor.STUNT_PERFORMERS_SECTION_EXACT_TITLE_LIST[0]
 	private static final String STUNT_PERFORMERS_MATCH_TITLE = MovieLinkedTitlesProcessor.STUNT_PERFORMERS_SECTION_MATCHES_TITLE_LIST[0]
@@ -48,11 +49,13 @@ class MovieLinkedTitlesProcessorTest extends Specification {
 	private static final String TITLE = 'TITLE'
 
 	private WikitextApi wikitextApiMock
+	private MovieCreditsNamesLinkingProcessor movieCreditsNamesLinkingProcessorMock
 	private MovieLinkedTitlesProcessor movieLinkedTitlesProcessor
 
 	void setup() {
 		wikitextApiMock = Mock()
-		movieLinkedTitlesProcessor = new MovieLinkedTitlesProcessor(wikitextApiMock)
+		movieCreditsNamesLinkingProcessorMock = Mock()
+		movieLinkedTitlesProcessor = new MovieLinkedTitlesProcessor(wikitextApiMock, movieCreditsNamesLinkingProcessorMock)
 	}
 
 	void "tolerates empty PageSection list"() {
@@ -114,7 +117,8 @@ class MovieLinkedTitlesProcessorTest extends Specification {
 		1 * wikitextApiMock.getPageTitlesFromWikitextExcludingNotFound(STAFF_WIKITEXT, page) >> Lists.newArrayList(STAFF_LINK)
 		movieLinkedTitlesDTO.staff.size() == 1
 		movieLinkedTitlesDTO.staff[0][0] == STAFF_LINK
-		1 * wikitextApiMock.getPageTitlesFromWikitextExcludingNotFound(PERFORMERS_WIKITEXT, page) >> Lists.newArrayList(PERFORMERS_LINK)
+		1 * movieCreditsNamesLinkingProcessorMock.process(PERFORMERS_WIKITEXT, page) >> PERFORMERS_WIKITEXT_WITH_LINKS
+		1 * wikitextApiMock.getPageTitlesFromWikitextExcludingNotFound(PERFORMERS_WIKITEXT_WITH_LINKS, page) >> Lists.newArrayList(PERFORMERS_LINK)
 		movieLinkedTitlesDTO.performers.size() == 1
 		movieLinkedTitlesDTO.performers[0][0] == PERFORMERS_LINK
 		1 * wikitextApiMock.getPageTitlesFromWikitextExcludingNotFound(STUNT_PERFORMERS_WIKITEXT, page) >> Lists.newArrayList(STUNT_PERFORMERS_LINK)

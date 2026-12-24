@@ -28,7 +28,9 @@ public class WikitextListsExtractor {
 	private static final String LINK_START = "[[";
 	private static final String TEMPLATE_END = "}}";
 	private static final String LINK_END = "]]";
-	private static final Pattern OL_LINK = Pattern.compile("\\{\\{(?i:ol|OrderedList)(\\|.+)}}");
+	private static final Pattern OL_START = Pattern.compile("\\{\\{(?i:ol|ordered ?list)\\s*(?=\\|)");
+	// number of the first item, like "7" in {{ol|7|...}}, or "start=7" in {{ordered list|start=7|...}}
+	private static final Pattern OL_PARAMETER = Pattern.compile("\\d+|\\w+\\s*=.*");
 
 	private static final Pattern REMOVE_COMMENTS = Pattern.compile("<!--(.+?)-->", Pattern.DOTALL);
 
@@ -44,17 +46,18 @@ public class WikitextListsExtractor {
 		if (StringUtils.isEmpty(wikitext)) {
 			return Lists.newArrayList();
 		}
-		Matcher matcher = OL_LINK.matcher(wikitext);
+		Matcher matcher = OL_START.matcher(wikitext);
 
 		List<WikitextList> wikitextListList = Lists.newArrayList();
 		while (matcher.find()) {
 			WikitextList wikitextList = new WikitextList();
 			wikitextList.setLevel(0);
 			wikitextListList.add(wikitextList);
-			String group = matcher.group(1);
+			String group = wikitext.substring(matcher.end(), findTemplateEnd(wikitext, matcher.end()));
 			List<String> parts = splitByPipeSkippingEmbeddedTemplates(group);
 			wikitextList.getChildren().addAll(parts.stream()
-					.skip(1L)
+					.map(StringUtils::trim)
+					.filter(text -> !OL_PARAMETER.matcher(text).matches())
 					.map(text -> {
 						final WikitextList wikitextListChild = new WikitextList();
 						wikitextListChild.setLevel(1);
@@ -63,6 +66,26 @@ public class WikitextListsExtractor {
 					}).collect(Collectors.toList()));
 		}
 		return wikitextListList;
+	}
+
+	private int findTemplateEnd(String wikitext, int contentStart) {
+		int insideTemplate = 0;
+		int position = contentStart;
+		while (position < wikitext.length()) {
+			if (wikitext.startsWith(TEMPLATE_START, position)) {
+				insideTemplate++;
+				position += TEMPLATE_START.length();
+			} else if (wikitext.startsWith(TEMPLATE_END, position)) {
+				if (insideTemplate == 0) {
+					return position;
+				}
+				insideTemplate--;
+				position += TEMPLATE_END.length();
+			} else {
+				position++;
+			}
+		}
+		return wikitext.length();
 	}
 
 	private List<String> splitByPipeSkippingEmbeddedTemplates(String group) {

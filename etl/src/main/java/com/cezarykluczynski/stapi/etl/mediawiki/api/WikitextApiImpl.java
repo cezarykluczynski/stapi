@@ -49,7 +49,7 @@ public class WikitextApiImpl implements WikitextApi {
 	private static final Pattern LINK = Pattern.compile("\\[\\[(.+?)]]", CI);
 	private static final Pattern DIS_LINK = Pattern.compile("\\{\\{dis\\|(.+?)}}", CI);
 	private static final Pattern MU_LINK = Pattern.compile("\\{\\{mu\\|(.+?)}}", CI);
-	private static final Pattern ALT_LINK = Pattern.compile("\\{\\{alt\\|(.+?)}}", CI);
+	private static final Pattern ALT_LINK = Pattern.compile("\\{\\{(?:alt|nir)\\|(.+?)}}", CI);
 	private static final Pattern S_LINK = Pattern.compile("\\{\\{s\\|(.+?)}}", CI);
 	private static final Pattern E_LINK = Pattern.compile("\\{\\{e\\|(.+?)}}", CI);
 	private static final Pattern FEDERATION_LINK = Pattern.compile("\\{\\{federation}}", CI);
@@ -98,6 +98,8 @@ public class WikitextApiImpl implements WikitextApi {
 
 	private static final Map<String, String> VIDEO_FORMATS_TO_PAGE_LINK_SUFFIX_MAP = Maps.newLinkedHashMap();
 	private static final Map<Pattern, String> VIDEO_FORMATS_LINKS = Maps.newLinkedHashMap();
+	// templates that only render a link to a character, like {{Garak}}
+	private static final Map<Pattern, String> CHARACTERS_LINKS = Maps.newLinkedHashMap();
 
 	static {
 		VIDEO_FORMATS_TO_PAGE_LINK_SUFFIX_MAP.put("bd", " (Blu-ray)");
@@ -112,6 +114,13 @@ public class WikitextApiImpl implements WikitextApi {
 		for (Map.Entry<String, String> entry : VIDEO_FORMATS_TO_PAGE_LINK_SUFFIX_MAP.entrySet()) {
 			VIDEO_FORMATS_LINKS.put(Pattern.compile(String.format("\\{\\{%s\\|(.+?)}}", entry.getKey()), Pattern.CASE_INSENSITIVE), entry.getValue());
 		}
+
+		addCharacterLink("Cleveland \"Book\" Booker", "Cleveland Booker");
+		addCharacterLink("Garak", "Elim Garak");
+		addCharacterLink("Harry Mudd", "Harcourt Fenton Mudd");
+		addCharacterLink("Shran", "Thy'lek Shran");
+		addCharacterLink("Trip Tucker", "Charles Tucker III");
+		addCharacterLink("Will(?:iam)? Riker", "William T. Riker");
 	}
 
 	private final ExternalLinkFactory externalLinkFactory;
@@ -186,6 +195,7 @@ public class WikitextApiImpl implements WikitextApi {
 		}
 
 		allMatches.addAll(extractMatches(wikitext, FEDERATION_LINK, 0, templateParts -> "United Federation of Planets"));
+		CHARACTERS_LINKS.forEach((pattern, title) -> allMatches.addAll(extractMatches(wikitext, pattern, 0, templateParts -> title)));
 
 		return allMatches
 				.stream()
@@ -467,6 +477,10 @@ public class WikitextApiImpl implements WikitextApi {
 				.collect(Collectors.toList());
 
 		return allMatches;
+	}
+
+	private static void addCharacterLink(String templateNamePattern, String pageTitle) {
+		CHARACTERS_LINKS.put(Pattern.compile(String.format("\\{\\{%s(?:\\|[^{}]*)?}}", templateNamePattern), CI), pageTitle);
 	}
 
 	private List<PageLink> extractLinkMatches(String wikitext) {

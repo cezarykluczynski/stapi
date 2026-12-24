@@ -155,6 +155,30 @@ class WikitextApiImplTest extends Specification {
 		pageList[3] == 'Star Trek: The Motion Picture (DVD)'
 	}
 
+	void "gets page links from both names of the alternate reality template"() {
+		expect:
+		wikitextApiImpl.getPageTitlesFromWikitext(wikitext) == pageTitles
+
+		where:
+		wikitext                                                     | pageTitles
+		'{{alt|Riker}}'                                              | ['Riker (alternate reality)']
+		'* [[Captain]] {{NIR|James T. Kirk|Kirk}} &ndash; [[Actor]]' | ['Captain', 'James T. Kirk (alternate reality)', 'Actor']
+	}
+
+	void "gets page links from templates of characters"() {
+		expect:
+		wikitextApiImpl.getPageTitlesFromWikitext(wikitext) == pageTitles
+
+		where:
+		wikitext                                                  | pageTitles
+		'* [[Andrew Robinson]] as "{{Garak}}"'                    | ['Andrew Robinson', 'Elim Garak']
+		'{{Shran}} and {{Harry Mudd}}'                            | ["Thy'lek Shran", 'Harcourt Fenton Mudd']
+		'{{Will Riker}}, {{William Riker}}'                       | ['William T. Riker', 'William T. Riker']
+		'{{Trip Tucker}}, {{Trip Tucker|Trip}}'                   | ['Charles Tucker III', 'Charles Tucker III']
+		'[[David Ajala]] as {{Cleveland "Book" Booker}}'          | ['David Ajala', 'Cleveland Booker']
+		'{{Garak nav}}'                                           | []
+	}
+
 	void "gets page links from wikitext"() {
 		when:
 		List<PageLink> pageLinkList = wikitextApiImpl.getPageLinksFromWikitext(WIKITEXT)

@@ -134,8 +134,11 @@ public class MovieLinkedTitlesProcessor implements ItemProcessor<Pair<List<PageS
 
 	private final WikitextApi wikitextApi;
 
-	public MovieLinkedTitlesProcessor(WikitextApi wikitextApi) {
+	private final MovieCreditsNamesLinkingProcessor movieCreditsNamesLinkingProcessor;
+
+	public MovieLinkedTitlesProcessor(WikitextApi wikitextApi, MovieCreditsNamesLinkingProcessor movieCreditsNamesLinkingProcessor) {
 		this.wikitextApi = wikitextApi;
+		this.movieCreditsNamesLinkingProcessor = movieCreditsNamesLinkingProcessor;
 	}
 
 	@Override
@@ -152,7 +155,7 @@ public class MovieLinkedTitlesProcessor implements ItemProcessor<Pair<List<PageS
 				pageSectionTitle = pageSectionTitle.substring(0, pageSectionTitle.length() - 1);
 			}
 
-			Set<List<String>> sectionLinkListSet = toSectionLinkListSet(pageSection.getWikitext(), page);
+			Set<List<String>> sectionLinkListSet = toSectionLinkListSet(getWikitext(pageSection, pageSectionTitle, page), page);
 
 			if (isIgnorableSection(pageSectionTitle)) {
 				continue;
@@ -182,6 +185,11 @@ public class MovieLinkedTitlesProcessor implements ItemProcessor<Pair<List<PageS
 		}
 
 		return movieLinkedTitlesDTO;
+	}
+
+	private String getWikitext(PageSection pageSection, String pageSectionTitle, Page page) {
+		String wikitext = pageSection.getWikitext();
+		return isPerformersSection(pageSectionTitle) ? movieCreditsNamesLinkingProcessor.process(wikitext, page) : wikitext;
 	}
 
 	private Set<List<String>> toSectionLinkListSet(String wikitext, Page page) {

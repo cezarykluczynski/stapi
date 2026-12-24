@@ -52,4 +52,5 @@
 	<include file="element/0049_create_element.xml" relativeToChangelogFile="true"/>
 	<include file="medical_condition/0050_create_medical_condition.xml" relativeToChangelogFile="true"/>
 	<include file="external_link/0051_create_external_link.xml" relativeToChangelogFile="true"/>
+	<include file="magazine/0052_fix_me_magazine_fkey.xml" relativeToChangelogFile="true"/>
 </databaseChangeLog>

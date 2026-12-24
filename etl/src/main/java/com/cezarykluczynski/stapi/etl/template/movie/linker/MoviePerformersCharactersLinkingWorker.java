@@ -41,7 +41,7 @@ public class MoviePerformersCharactersLinkingWorker implements MovieRealPeopleLi
 		Set<Character> characterSet = Sets.newHashSet();
 
 		source.forEach(lineList -> {
-			if (CollectionUtils.isEmpty(lineList) || lineList.size() == 1) {
+			if (CollectionUtils.isEmpty(lineList)) {
 				return;
 			}
 
@@ -49,12 +49,13 @@ public class MoviePerformersCharactersLinkingWorker implements MovieRealPeopleLi
 					.filter(line -> !EpisodePerformancesMediaSections.SKIPPABLE_PAGES.contains(line.toLowerCase()))
 					.collect(Collectors.toList());
 
-			// only links like "[[Captain]]" could have made the list longer than one
-			if (lineList.size() < 2) {
-				return;
+			// characters without their own page, like "Krall's Henchman &ndash; [[Jake Huang]]", are not linked, but their performers are
+			if (lineList.size() == 1) {
+				entityRefreshingLookupByNameService.findPerformerByName(lineList.get(0), MovieRealPeopleLinkingWorker.SOURCE)
+						.ifPresent(performerSet::add);
 			}
 
-			if (lineList.stream().anyMatch(this::isDeletedScene)) {
+			if (lineList.size() < 2 || lineList.stream().anyMatch(this::isDeletedScene)) {
 				return;
 			}
 
