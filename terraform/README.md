@@ -23,6 +23,7 @@ Needs Terraform 1.11 or newer, the AWS CLI and an existing S3 bucket. The Terraf
    |---|---|---|
    | `/stapi/etl-bucket` | String | name of the bucket |
    | `/stapi/genderize-api-key` | SecureString | genderize.io API key |
+   | `/stapi/alert-email` | String | email address that is told how each run ended |
 
 3. Create the resources. The name of the bucket is needed only for `init`:
 
@@ -32,12 +33,19 @@ Needs Terraform 1.11 or newer, the AWS CLI and an existing S3 bucket. The Terraf
    terraform apply
    ```
 
+4. Click the link in the email from AWS that asks to confirm the subscription. No other emails are sent until then.
+
 ## Running
 
 ```bash
 ./run-etl.sh test-1 1      # one step
 ./run-etl.sh test-1        # resume the same run after its last checkpoint, all remaining steps
 ```
+
+The script starts the state machine in `state-machine.tf`, which runs the task and sends an email when the run ends. When the
+task is interrupted, for example because it was killed or could not start, it is started again after 10 minutes and continues
+after the last checkpoint, up to 3 times. When a step fails, the run stops, as it would most likely fail again; push a fix, then
+resume the run with the same `RUN_ID`.
 
 Logs are in the CloudWatch log group `/stapi/etl`; checkpoints and step reports in the bucket under `etl-runs/RUN_ID/`. The
 exit code of the container is the one of the headless ETL (see `etl.headless` in `application.properties`). Do not run the ETL

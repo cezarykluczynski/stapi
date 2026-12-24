@@ -77,11 +77,11 @@
       "Resource": "arn:aws:iam::*:role/stapi-*"
     },
     {
-      "Sid": "PassRolesToTasks",
+      "Sid": "PassRoles",
       "Effect": "Allow",
       "Action": "iam:PassRole",
       "Resource": "arn:aws:iam::*:role/stapi-*",
-      "Condition": { "StringEquals": { "iam:PassedToService": "ecs-tasks.amazonaws.com" } }
+      "Condition": { "StringEquals": { "iam:PassedToService": ["ecs-tasks.amazonaws.com", "states.amazonaws.com"] } }
     },
     {
       "Sid": "FirstEcsCluster",
@@ -114,10 +114,77 @@
       "Resource": "arn:aws:logs:eu-central-1:*:log-group:/stapi/*"
     },
     {
-      "Sid": "BucketName",
+      "Sid": "StateMachines",
+      "Effect": "Allow",
+      "Action": [
+        "states:CreateStateMachine",
+        "states:DeleteStateMachine",
+        "states:DescribeStateMachine",
+        "states:UpdateStateMachine",
+        "states:ListStateMachineVersions",
+        "states:TagResource",
+        "states:UntagResource",
+        "states:ListTagsForResource",
+        "states:StartExecution",
+        "states:StopExecution",
+        "states:DescribeExecution",
+        "states:ListExecutions",
+        "states:GetExecutionHistory"
+      ],
+      "Resource": [
+        "arn:aws:states:eu-central-1:*:stateMachine:stapi-*",
+        "arn:aws:states:eu-central-1:*:execution:stapi-*"
+      ]
+    },
+    {
+      "Sid": "ValidateStateMachines",
+      "Effect": "Allow",
+      "Action": "states:ValidateStateMachineDefinition",
+      "Resource": "*"
+    },
+    {
+      "Sid": "Alerts",
+      "Effect": "Allow",
+      "Action": [
+        "sns:CreateTopic",
+        "sns:DeleteTopic",
+        "sns:GetTopicAttributes",
+        "sns:SetTopicAttributes",
+        "sns:Subscribe",
+        "sns:Unsubscribe",
+        "sns:GetSubscriptionAttributes",
+        "sns:SetSubscriptionAttributes",
+        "sns:ListSubscriptionsByTopic",
+        "sns:TagResource",
+        "sns:UntagResource",
+        "sns:ListTagsForResource"
+      ],
+      "Resource": "arn:aws:sns:eu-central-1:*:stapi-*"
+    },
+    {
+      "Sid": "EventRules",
+      "Effect": "Allow",
+      "Action": [
+        "events:PutRule",
+        "events:DescribeRule",
+        "events:DeleteRule",
+        "events:PutTargets",
+        "events:ListTargetsByRule",
+        "events:RemoveTargets",
+        "events:TagResource",
+        "events:UntagResource",
+        "events:ListTagsForResource"
+      ],
+      "Resource": "arn:aws:events:eu-central-1:*:rule/stapi-*"
+    },
+    {
+      "Sid": "Settings",
       "Effect": "Allow",
       "Action": "ssm:GetParameter",
-      "Resource": "arn:aws:ssm:eu-central-1:*:parameter/stapi/etl-bucket"
+      "Resource": [
+        "arn:aws:ssm:eu-central-1:*:parameter/stapi/alert-email",
+        "arn:aws:ssm:eu-central-1:*:parameter/stapi/etl-bucket"
+      ]
     },
     {
       "Sid": "ListBucket",

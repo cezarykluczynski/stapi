@@ -16,10 +16,6 @@ cluster=$(terraform output -raw cluster)
 running=$(aws ecs list-tasks --region "$region" --cluster "$cluster" --query 'length(taskArns)' --output text)
 [[ $running == 0 ]] || { echo "An ETL task is already running." >&2; exit 1; }
 
-aws ecs run-task --region "$region" --cluster "$cluster" --launch-type FARGATE \
-  --task-definition "$(terraform output -raw task_definition)" \
-  --network-configuration "$(terraform output -raw network_configuration)" \
-  --overrides "{\"containerOverrides\": [{\"name\": \"etl\", \"environment\": [
-    {\"name\": \"STAPI_ETL_RUN_ID\", \"value\": \"$run_id\"},
-    {\"name\": \"STAPI_ETL_MAX_STEPS\", \"value\": \"$max_steps\"}]}]}" \
-  --query '{task: tasks[0].taskArn, failures: failures}'
+aws stepfunctions start-execution --region "$region" --state-machine-arn "$(terraform output -raw state_machine)" \
+  --name "$run_id-$(date +%Y%m%d-%H%M%S)" --input "{\"runId\": \"$run_id\", \"maxSteps\": \"$max_steps\"}" \
+  --query executionArn --output text
