@@ -8,8 +8,9 @@ terraform {
     }
   }
 
-  # The bucket exists already and is not managed here. Its name is not public: it comes from backend.hcl (git-ignored).
+  # The bucket exists already and is not managed here. Its name is not public: it is given to terraform init.
   backend "s3" {
+    region       = "eu-central-1"
     key          = "terraform/stapi.tfstate"
     encrypt      = true
     use_lockfile = true

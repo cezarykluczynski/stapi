@@ -2,11 +2,17 @@
 # up fixes pushed in the meantime.
 
 locals {
-  bucket_arn            = "arn:aws:s3:::${var.bucket}"
+  bucket                = data.aws_ssm_parameter.etl_bucket.insecure_value
+  bucket_arn            = "arn:aws:s3:::${local.bucket}"
   genderize_api_key_arn = "arn:aws:ssm:${var.region}:${data.aws_caller_identity.current.account_id}:parameter/${var.name}/genderize-api-key"
 }
 
 data "aws_caller_identity" "current" {}
+
+# Existing bucket for checkpoints, reports, cached wiki pages and genderize.io answers; its name is kept only in AWS
+data "aws_ssm_parameter" "etl_bucket" {
+  name = "/${var.name}/etl-bucket"
+}
 
 resource "aws_ecs_cluster" "main" {
   name = var.name
@@ -116,7 +122,7 @@ resource "aws_ecs_task_definition" "etl" {
 
     # STAPI_ETL_RUN_ID, and optionally STAPI_ETL_MAX_STEPS, are given when the task is started
     environment = [
-      { name = "STAPI_ETL_BUCKET", value = var.bucket },
+      { name = "STAPI_ETL_BUCKET", value = local.bucket },
       { name = "STAPI_GIT_REF", value = var.etl_git_ref },
     ]
 

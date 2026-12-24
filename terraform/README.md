@@ -4,25 +4,26 @@ Runs all ETL steps in one private Fargate task. The task starts from a public Po
 repository (`docker/etl/run.sh`), and keeps checkpoints, step reports and cached wiki pages in S3. Nothing runs between ETL
 runs.
 
-This repository is public. The name of the bucket, the AWS profile, the account ID and plan output stay out of it;
-`backend.hcl` and `terraform.tfvars` are git-ignored. Terraform is applied only by the maintainer, from their own computer.
+This repository is public. The name of the bucket, the account ID and plan output stay out of it. Settings that are not public
+are kept in the SSM Parameter Store of the AWS account, not in local files. Terraform is applied only by the maintainer, from
+their own computer.
 
 ## Setup
 
 Needs Terraform 1.11 or newer, the AWS CLI, an existing S3 bucket, and an AWS profile that may manage VPC, ECS, IAM roles,
 CloudWatch Logs and SSM parameters. The Terraform state is kept in the bucket under `terraform/`.
 
-1. Copy `backend.hcl.example` to `backend.hcl` and `terraform.tfvars.example` to `terraform.tfvars`, and fill them in.
-2. Set `AWS_PROFILE` to the profile, then store the genderize.io key, which Terraform does not know:
+1. In the AWS console, region eu-central-1, create two parameters in Systems Manager, Parameter Store:
+
+   | Name | Type | Value |
+   |---|---|---|
+   | `/stapi/etl-bucket` | String | name of the bucket |
+   | `/stapi/genderize-api-key` | SecureString | genderize.io API key |
+
+2. Set `AWS_PROFILE` to the profile and create the resources. The name of the bucket is needed only for `init`:
 
    ```bash
-   MSYS_NO_PATHCONV=1 aws ssm put-parameter --region eu-central-1 --type SecureString --name /stapi/genderize-api-key --value KEY
-   ```
-
-3. Create the resources:
-
-   ```bash
-   terraform init -backend-config=backend.hcl
+   terraform init -backend-config="bucket=NAME"
    terraform apply
    ```
 

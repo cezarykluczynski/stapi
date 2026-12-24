@@ -14,7 +14,6 @@ server/src/integrationTest/resources/application-test.properties
 server/src/main/generated/com/cezarykluczynski/stapi/server/
 client/.openapi-generator/
 terraform/.terraform/
-terraform/backend.hcl
 terraform/*.tfvars
 terraform/*.tfstate*
 terraform/*.tfplan

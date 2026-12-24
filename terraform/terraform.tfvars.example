@@ -1,2 +1,0 @@
-# Copy to terraform.tfvars (git-ignored) and fill in.
-bucket = "name-of-the-existing-bucket"

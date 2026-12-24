@@ -9,11 +9,6 @@ variable "region" {
   default = "eu-central-1"
 }
 
-variable "bucket" {
-  description = "Existing S3 bucket for checkpoints, reports, cached wiki pages and genderize.io answers; not managed here."
-  type        = string
-}
-
 variable "etl_image" {
   description = "Public image; its PostgreSQL version should match the one in the Dockerfile of the API."
   type        = string
