@@ -18,6 +18,8 @@ by hand.
   https://stapi.co/) using thresholds from `StepSuccessParametersProvider` (default: nothing removed, at most 1% added).
   With `etl.diff-logger-after-step.stopOnValidationFailure=false` (the default for now, as stapi.co still serves 2023-05
   data) a failed validation is logged, but the next step runs anyway.
+- A step and its reader are created only when the step is about to start (`LazyStepsPostProcessor`), so a resumed run lists the
+  wiki categories only of steps that it gets to.
 - A full run takes ~5 days, mostly because the wikis are rate-limited (`source.mediawiki.*.minimalInterval`).
   **Never start the ETL from an agent session**, except single headless steps in the maintainer's local agent test
   environment (see the root `CLAUDE.md`).
