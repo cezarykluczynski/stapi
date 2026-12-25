@@ -554,6 +554,20 @@ class QueryBuilderTest extends Specification {
 		0 * baseRoot.fetch(*_)
 		0 * fetch.fetch(*_)
 
+		when: 'fetch of set attribute of singular attribute is performed with boolean flag set to true'
+		queryBuilder.fetch(validKeyLocalDate, fetchSetName, true)
+
+		then: 'right methods are called'
+		1 * baseRoot.fetch(validKeyLocalDate, JoinType.LEFT) >> fetch
+		1 * fetch.fetch(fetchSetName, JoinType.LEFT)
+
+		when: 'fetch of set attribute of singular attribute is performed with boolean flag set to false'
+		queryBuilder.fetch(validKeyLocalDate, fetchSetName, false)
+
+		then: 'no fetch methods are called'
+		0 * baseRoot.fetch(*_)
+		0 * fetch.fetch(*_)
+
 		when: 'order is added and search is performer'
 		queryBuilder.setSort(ORDER_REQUEST)
 		Page<Series> seriesPage = queryBuilder.findPage()

@@ -263,6 +263,14 @@ public class QueryBuilder<T> {
 		return doFetch ? fetch(key, keyOfKey) : this;
 	}
 
+	public QueryBuilder<T> fetch(SingularAttribute<? super T, ?> key, SetAttribute<?, ?> keyOfKey, boolean doFetch) {
+		if (doFetch) {
+			SetAttribute<? super Object, ?> keyOfKey2 = (SetAttribute<? super Object, ?>) keyOfKey;
+			baseRoot.fetch(key, JoinType.LEFT).fetch(keyOfKey2, JoinType.LEFT);
+		}
+		return this;
+	}
+
 	public QueryBuilder<T> fetch(SetAttribute<? super T, ?> key, SingularAttribute<?, ?> keyOfKey, boolean doFetch) {
 		return doFetch ? fetch(key, keyOfKey) : this;
 	}

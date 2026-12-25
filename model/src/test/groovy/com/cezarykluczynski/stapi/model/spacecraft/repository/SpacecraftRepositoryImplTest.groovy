@@ -63,6 +63,9 @@ class SpacecraftRepositoryImplTest extends AbstractSpacecraftTest {
 		then: 'fetch is performed'
 		1 * spacecraftQueryBuilder.fetch(Spacecraft_.spacecraftClass)
 		1 * spacecraftQueryBuilder.fetch(Spacecraft_.spacecraftClass, SpacecraftClass_.species, true)
+		1 * spacecraftQueryBuilder.fetch(Spacecraft_.spacecraftClass, SpacecraftClass_.owners, true)
+		1 * spacecraftQueryBuilder.fetch(Spacecraft_.spacecraftClass, SpacecraftClass_.operators, true)
+		1 * spacecraftQueryBuilder.fetch(Spacecraft_.spacecraftClass, SpacecraftClass_.affiliations, true)
 		1 * spacecraftQueryBuilder.fetch(Spacecraft_.owner)
 		1 * spacecraftQueryBuilder.fetch(Spacecraft_.operator)
 		1 * spacecraftQueryBuilder.fetch(Spacecraft_.affiliation)

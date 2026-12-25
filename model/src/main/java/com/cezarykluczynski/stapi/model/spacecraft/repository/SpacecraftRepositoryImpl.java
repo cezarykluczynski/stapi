@@ -32,6 +32,9 @@ public class SpacecraftRepositoryImpl implements SpacecraftRepositoryCustom {
 		spacecraftQueryBuilder.setSort(criteria.getSort());
 		spacecraftQueryBuilder.fetch(Spacecraft_.spacecraftClass);
 		spacecraftQueryBuilder.fetch(Spacecraft_.spacecraftClass, SpacecraftClass_.species, doFetch);
+		spacecraftQueryBuilder.fetch(Spacecraft_.spacecraftClass, SpacecraftClass_.owners, doFetch);
+		spacecraftQueryBuilder.fetch(Spacecraft_.spacecraftClass, SpacecraftClass_.operators, doFetch);
+		spacecraftQueryBuilder.fetch(Spacecraft_.spacecraftClass, SpacecraftClass_.affiliations, doFetch);
 		spacecraftQueryBuilder.fetch(Spacecraft_.owner);
 		spacecraftQueryBuilder.fetch(Spacecraft_.operator);
 		spacecraftQueryBuilder.fetch(Spacecraft_.affiliation);
