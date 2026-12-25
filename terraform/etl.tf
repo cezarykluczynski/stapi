@@ -100,6 +100,10 @@ resource "aws_ecs_task_definition" "etl" {
   execution_role_arn       = aws_iam_role.etl_execution.arn
   task_role_arn            = aws_iam_role.etl.arn
 
+  ephemeral_storage {
+    size_in_gib = var.etl_disk
+  }
+
   runtime_platform {
     operating_system_family = "LINUX"
     cpu_architecture        = "X86_64"

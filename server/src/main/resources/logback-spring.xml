@@ -3,9 +3,15 @@
 	<conversionRule conversionWord="clr" converterClass="org.springframework.boot.logging.logback.ColorConverter"/>
 	<property name="CONSOLE_PATTERN" value="%clr(%d{yyyy-MM-dd HH:mm:ss.SSS}){yellow} %clr(%5p){blue} %clr(${PID:- }){green} %clr(%-60.60logger{59}){magenta} %clr(::){red} %msg %n"/>
 	<property name="FILE_PATTERN"    value="%d{yyyy-MM-dd HH:mm:ss.SSS} %5p ${PID:- } %logger :: %msg %n"/>
-	<property resource="application.properties"/>
-	<property resource="application-stapi-custom.properties"/>
+	<!-- from the Spring environment, so that all active profiles can change them -->
 	<springProperty name="destinationPath" source="logging.file.path"/>
+	<springProperty name="logging.level.springframework" source="logging.level.springframework"/>
+	<springProperty name="logging.level.springframeworkServlet" source="logging.level.springframeworkServlet"/>
+	<springProperty name="logging.level.liquibase" source="logging.level.liquibase"/>
+	<springProperty name="logging.level.hibernateSql" source="logging.level.hibernateSql"/>
+	<springProperty name="logging.level.stapiConsole" source="logging.level.stapiConsole"/>
+	<springProperty name="logging.level.stapiEtl" source="logging.level.stapiEtl"/>
+	<springProperty name="logging.level.full" source="logging.level.full"/>
 
 	<appender name="CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
 		<encoder>

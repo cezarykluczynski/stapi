@@ -32,3 +32,9 @@ variable "etl_memory" {
   type        = number
   default     = 8192
 }
+
+variable "etl_disk" {
+  description = "In GiB, from 21 to 200; the first 20 are free."
+  type        = number
+  default     = 40
+}

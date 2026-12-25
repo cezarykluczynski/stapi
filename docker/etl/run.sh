@@ -28,5 +28,8 @@ done
 psql -q -h 127.0.0.1 -U postgres -d stapi -c 'CREATE SCHEMA stapi'
 
 echo "Starting the ETL."
+# shows in the logs how fast the disk fills up
+while sleep 1800; do echo "Disk use: $(df -h / | tail -1)"; done &
+
 exec java -XX:MaxRAMPercentage=60 -jar server/build/libs/stapi.war \
   --spring.profiles.active=default,genderize,fargate "$@"
