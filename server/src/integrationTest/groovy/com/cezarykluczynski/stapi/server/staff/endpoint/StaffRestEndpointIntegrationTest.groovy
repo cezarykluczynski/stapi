@@ -27,7 +27,20 @@ class StaffRestEndpointIntegrationTest extends AbstractEndpointIntegrationTest {
 		staffV2FullResponse.staff.name == 'Rick Berman'
 		staffV2FullResponse.staff.storyAuthoredMovies.size() == 4
 		staffV2FullResponse.staff.producedMovies.size() == 4
-		staffV2FullResponse.staff.movies.size() == 4
+		staffV2FullResponse.staff.movies.empty
+	}
+
+	@Requires({
+		StaticJobCompletenessDecider.isStepCompleted(StepName.CREATE_MOVIES)
+	})
+	void "gets staff who worked on movies without being their writer, director or producer by UID"() {
+		when:
+		StaffV2FullResponse staffV2FullResponse = stapiRestClient.staff.getV2('STMA0000014573')
+
+		then:
+		staffV2FullResponse.staff.name == 'John Eaves'
+		staffV2FullResponse.staff.producedMovies.empty
+		staffV2FullResponse.staff.movies.size() == 7
 	}
 
 	void "gets first page of staff"() {

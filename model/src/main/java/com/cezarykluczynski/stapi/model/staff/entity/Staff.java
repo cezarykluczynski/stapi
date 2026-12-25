@@ -192,7 +192,7 @@ public class Staff extends RealWorldPerson implements PageAware {
 	@ManyToMany(mappedBy = "producers", targetEntity = Movie.class)
 	private Set<Movie> producedMovies;
 
-	@ManyToMany(mappedBy = "producers", targetEntity = Movie.class)
+	@ManyToMany(mappedBy = "staff", targetEntity = Movie.class)
 	private Set<Movie> movies;
 
 	@ManyToMany(fetch = FetchType.LAZY, cascade = CascadeType.ALL)
