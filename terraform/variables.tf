@@ -38,3 +38,8 @@ variable "etl_disk" {
   type        = number
   default     = 40
 }
+
+variable "docker_hub_user" {
+  type    = string
+  default = "cezarykluczynski"
+}

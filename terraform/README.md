@@ -24,6 +24,7 @@ Needs Terraform 1.11 or newer, the AWS CLI and an existing S3 bucket. The Terraf
    | `/stapi/etl-bucket` | String | name of the bucket |
    | `/stapi/genderize-api-key` | SecureString | genderize.io API key |
    | `/stapi/alert-email` | String | email address that is told how each run ended |
+   | `/stapi/docker-hub-token` | SecureString | Docker Hub personal access token with read and write access |
 
 3. Create the resources. The name of the bucket is needed only for `init`:
 
@@ -47,6 +48,16 @@ task is interrupted, for example because it was killed or could not start, it is
 after the last checkpoint, up to 3 times. When a step fails, the run stops, as it would most likely fail again; push a fix, then
 resume the run with the same `RUN_ID`.
 
-Logs are in the CloudWatch log group `/stapi/etl`; checkpoints and step reports in the bucket under `etl-runs/RUN_ID/`. The
-exit code of the container is the one of the headless ETL (see `etl.headless` in `application.properties`). Do not run the ETL
-locally with the same page cache while a task is running.
+After the last step, the state machine builds the Docker image of the API for x64 and arm64 on CodeBuild
+(`docker/image/build.sh`): it takes the data from the last checkpoint, checks that every search endpoint of both images returns
+something, and stores the image in the bucket under `images/`. Nothing is published until the maintainer runs:
+
+```bash
+./publish-image.sh test-1  # pushes the tested image to Docker Hub, tagged with the data version (yyyy-MM) and latest
+```
+
+If only the image build failed, `./run-etl.sh RUN_ID` repeats it, as there are no ETL steps left to run.
+
+Logs are in the CloudWatch log groups `/stapi/etl` and `/stapi/image`; checkpoints and step reports in the bucket under
+`etl-runs/RUN_ID/`. The exit code of the container is the one of the headless ETL (see `etl.headless` in
+`application.properties`). Do not run the ETL locally with the same page cache while a task is running.

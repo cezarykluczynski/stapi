@@ -1,4 +1,4 @@
-# Runs the ETL task, resumes it after interruptions, and sends an email when the run ends. Started by run-etl.sh with input
+# Runs the ETL task, resumes it after interruptions, builds the image, and sends an email. Started by run-etl.sh with input
 # {"runId": "...", "maxSteps": "..."}; without a runId, the run is named after the current day.
 
 locals {
@@ -51,10 +51,18 @@ data "aws_iam_policy_document" "etl_state_machine" {
     }
   }
 
-  # rule managed by Step Functions, which tells it that the task has stopped
   statement {
-    actions   = ["events:DescribeRule", "events:PutRule", "events:PutTargets"]
-    resources = ["arn:aws:events:${var.region}:${data.aws_caller_identity.current.account_id}:rule/StepFunctionsGetEventsForECSTaskRule"]
+    actions   = ["codebuild:BatchGetBuilds", "codebuild:StartBuild", "codebuild:StopBuild"]
+    resources = [aws_codebuild_project.image_build.arn]
+  }
+
+  # rules managed by Step Functions, which tell it that the task or the build has stopped
+  statement {
+    actions = ["events:DescribeRule", "events:PutRule", "events:PutTargets"]
+    resources = [
+      "arn:aws:events:${var.region}:${data.aws_caller_identity.current.account_id}:rule/StepFunctionsGetEventsForECSTaskRule",
+      "arn:aws:events:${var.region}:${data.aws_caller_identity.current.account_id}:rule/StepFunctionsGetEventForCodeBuildStartBuildRule",
+    ]
   }
 
   statement {
@@ -101,6 +109,7 @@ resource "aws_sfn_state_machine" "etl" {
           runId    = "{% $exists($states.input.runId) ? $states.input.runId : $substring($states.context.Execution.StartTime, 0, 10) %}"
           maxSteps = "{% $exists($states.input.maxSteps) ? $states.input.maxSteps : '' %}"
           resumes  = 0
+          image    = "not built"
         }
         Next = "CountRunningExecutions"
       }
@@ -199,11 +208,14 @@ resource "aws_sfn_state_machine" "etl" {
 
       IsInterrupted = {
         Type = "Choice"
-        Choices = [{
-          Condition = "{% $not($exists($lookup(${local.outcomes}, $string($exitCode)))) and $resumes < ${local.max_resumes} %}"
-          Assign    = { resumes = "{% $resumes + 1 %}" }
-          Next      = "WaitBeforeResume"
-        }]
+        Choices = [
+          {
+            Condition = "{% $not($exists($lookup(${local.outcomes}, $string($exitCode)))) and $resumes < ${local.max_resumes} %}"
+            Assign    = { resumes = "{% $resumes + 1 %}" }
+            Next      = "WaitBeforeResume"
+          },
+          { Condition = "{% $exitCode = 0 %}", Next = "BuildImage" },
+        ]
         Default = "SendEmail"
       }
 
@@ -213,12 +225,29 @@ resource "aws_sfn_state_machine" "etl" {
         Next    = "RunEtl"
       }
 
+      BuildImage = {
+        Type           = "Task"
+        Resource       = "arn:aws:states:::codebuild:startBuild.sync"
+        TimeoutSeconds = 3 * 3600
+        Arguments = {
+          ProjectName                  = aws_codebuild_project.image_build.name
+          EnvironmentVariablesOverride = [{ Name = "STAPI_ETL_RUN_ID", Value = "{% $runId %}" }]
+        }
+        Assign = { image = "built" }
+        Catch = [{
+          ErrorEquals = ["States.ALL"]
+          Assign      = { image = "failed" }
+          Next        = "SendEmail"
+        }]
+        Next = "SendEmail"
+      }
+
       SendEmail = {
         Type     = "Task"
         Resource = "arn:aws:states:::sns:publish"
         Arguments = {
           TopicArn = aws_sns_topic.alerts.arn
-          Subject  = "{% ($outcome := $lookup(${local.outcomes}, $string($exitCode)); 'STAPI ETL ' & ($exists($outcome) ? $outcome : 'interrupted')) %}"
+          Subject  = "{% ($outcome := $lookup(${local.outcomes}, $string($exitCode)); 'STAPI ETL ' & ($exists($outcome) ? $outcome : 'interrupted') & ($image = 'failed' ? ', but the image build failed' : '')) %}"
           Message = join("", [
             "{% 'Run: ' & $runId",
             " & '\\nLast step with a checkpoint: ' & $lastStep",
@@ -226,7 +255,8 @@ resource "aws_sfn_state_machine" "etl" {
             " & ($reason = '' ? '' : '\\nReason: ' & $reason)",
             " & '\\nAutomatic resumes: ' & $string($resumes)",
             " & ($taskId = '' ? '' : '\\nLogs: ${local.logs_url}' & $taskId)",
-            " & ($exitCode = 0 ? '' : '\\n\\nTo resume: run-etl.sh ' & $runId) %}",
+            " & ($image = 'failed' ? '\\nImage: failed, see the log group ${aws_cloudwatch_log_group.image.name}' : '')",
+            " & ($image = 'built' ? '\\n\\nThe image is built and tested. To publish it: publish-image.sh ' & $runId : '\\n\\nTo resume: run-etl.sh ' & $runId) %}",
           ])
         }
         Next = "IsSuccessful"
@@ -234,7 +264,7 @@ resource "aws_sfn_state_machine" "etl" {
 
       IsSuccessful = {
         Type    = "Choice"
-        Choices = [{ Condition = "{% $exitCode in [0, 4] %}", Next = "Finished" }]
+        Choices = [{ Condition = "{% $exitCode in [0, 4] and $image != 'failed' %}", Next = "Finished" }]
         Default = "Stopped"
       }
 

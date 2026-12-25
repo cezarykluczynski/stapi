@@ -81,7 +81,7 @@
       "Effect": "Allow",
       "Action": "iam:PassRole",
       "Resource": "arn:aws:iam::*:role/stapi-*",
-      "Condition": { "StringEquals": { "iam:PassedToService": ["ecs-tasks.amazonaws.com", "states.amazonaws.com"] } }
+      "Condition": { "StringEquals": { "iam:PassedToService": ["codebuild.amazonaws.com", "ecs-tasks.amazonaws.com", "states.amazonaws.com"] } }
     },
     {
       "Sid": "FirstEcsCluster",
@@ -141,6 +141,21 @@
       "Effect": "Allow",
       "Action": "states:ValidateStateMachineDefinition",
       "Resource": "*"
+    },
+    {
+      "Sid": "ImageBuilds",
+      "Effect": "Allow",
+      "Action": [
+        "codebuild:CreateProject",
+        "codebuild:UpdateProject",
+        "codebuild:DeleteProject",
+        "codebuild:BatchGetProjects",
+        "codebuild:StartBuild",
+        "codebuild:StopBuild",
+        "codebuild:BatchGetBuilds",
+        "codebuild:ListBuildsForProject"
+      ],
+      "Resource": "arn:aws:codebuild:eu-central-1:*:project/stapi-*"
     },
     {
       "Sid": "Alerts",
