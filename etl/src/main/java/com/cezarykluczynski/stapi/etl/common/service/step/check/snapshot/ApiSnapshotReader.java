@@ -8,11 +8,14 @@ import org.apache.commons.lang3.Strings;
 import org.springframework.stereotype.Service;
 import tools.jackson.databind.JsonNode;
 
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.ExecutorService;
@@ -41,6 +44,14 @@ public class ApiSnapshotReader {
 		Map<String, JsonNode> records = readRecords(apiUrl, entityType, uids);
 		log.info("Read {} records of type {} from {} in {} seconds.", records.size(), entityType, apiUrl, stopwatch.elapsed(TimeUnit.SECONDS));
 		return new ApiSnapshot(entityType, records);
+	}
+
+	/**
+	 * @return full record, if the API has it
+	 */
+	public Optional<JsonNode> readRecord(String apiUrl, EntityType entityType, String uid) {
+		JsonNode response = apiConnector.get(createRecordUrl(apiUrl, entityType) + URLEncoder.encode(uid, StandardCharsets.UTF_8));
+		return response.valueStream().filter(JsonNode::isObject).findFirst();
 	}
 
 	private Set<String> readUids(String apiUrl, EntityType entityType) {
@@ -77,7 +88,7 @@ public class ApiSnapshotReader {
 	}
 
 	private Map<String, JsonNode> readRecords(String apiUrl, EntityType entityType, Set<String> uids) {
-		String url = endpoint(apiUrl, entityType.getFullVersion(), entityType) + "?uid=";
+		String url = createRecordUrl(apiUrl, entityType);
 		Map<String, JsonNode> records = new LinkedHashMap<>();
 		try (ExecutorService executorService = Executors.newFixedThreadPool(stepCheckProperties.getParallelRequests())) {
 			List<Future<JsonNode>> responses = new ArrayList<>();
@@ -101,6 +112,10 @@ public class ApiSnapshotReader {
 			throw new ApiSnapshotException(String.format("Records of type %s from %s do not match their search pages.", entityType, apiUrl));
 		}
 		return records;
+	}
+
+	private static String createRecordUrl(String apiUrl, EntityType entityType) {
+		return endpoint(apiUrl, entityType.getFullVersion(), entityType) + "?uid=";
 	}
 
 	private static String endpoint(String apiUrl, int version, EntityType entityType) {

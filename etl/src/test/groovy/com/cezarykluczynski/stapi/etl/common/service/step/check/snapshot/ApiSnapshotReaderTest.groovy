@@ -32,6 +32,21 @@ class ApiSnapshotReaderTest extends Specification {
 		apiSnapshot.records()['B'].path('name').asString() == 'Name B'
 	}
 
+	void "reads one full record"() {
+		when:
+		Optional<JsonNode> record = apiSnapshotReader.readRecord('https://stapi.co', EntityType.SPACECRAFT_CLASS, uid)
+
+		then:
+		1 * apiConnectorMock.get(FULL_URL + encodedUid) >> response
+		0 * _
+		record.present == present
+
+		where:
+		uid   | encodedUid | response                                                             | present
+		'A'   | 'A'        | JsonMapper.builder().build().readTree('{"spacecraftClass": {"uid": "A"}}') | true
+		'A&b' | 'A%26b'    | JsonMapper.builder().build().readTree('{"spacecraftClass": null}')   | false
+	}
+
 	void "reads an empty list"() {
 		when:
 		ApiSnapshot apiSnapshot = apiSnapshotReader.read('https://stapi.co', EntityType.SPACECRAFT_CLASS)

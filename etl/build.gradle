@@ -22,6 +22,7 @@ dependencies {
 	}
 	implementation libs.jsoup
 	implementation libs.hklib
+	implementation libs.anthropic.java
 	implementation libs.aws.sdk.s3
 	implementation libs.aws.sdk.url.connection.client
 	// lets the default credential chain read AWS SSO profiles (local runs with AWS_PROFILE)

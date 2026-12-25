@@ -1,0 +1,334 @@
+[
+	{
+		"name": "list_differences",
+		"description": "Returns the records of one group of differences, 50 at a time: title, uid, old value, new value, and for links the uid of the linked record. The values are complete here, while the message shortens long ones.",
+		"input_schema": {
+			"type": "object",
+			"properties": {
+				"group": {
+					"type": "string",
+					"description": "Id of the group, for example D1"
+				},
+				"offset": {
+					"type": "integer",
+					"description": "How many records to skip, 0 by default"
+				}
+			},
+			"required": [
+				"group"
+			]
+		}
+	},
+	{
+		"name": "get_record",
+		"description": "Returns one full record as JSON, as the API serves it. A record that does not exist on that side returns \"not found\", which is not an error.",
+		"input_schema": {
+			"type": "object",
+			"properties": {
+				"entity_type": {
+					"type": "string",
+					"description": "Type of the record",
+					"enum": [
+						"COMPANY",
+						"SERIES",
+						"SEASON",
+						"PERFORMER",
+						"STAFF",
+						"ASTRONOMICAL_OBJECT",
+						"SPECIES",
+						"ORGANIZATION",
+						"TITLE",
+						"OCCUPATION",
+						"CHARACTER",
+						"EPISODE",
+						"MOVIE",
+						"COMIC_SERIES",
+						"COMICS",
+						"COMIC_STRIP",
+						"COMIC_COLLECTION",
+						"FOOD",
+						"LOCATION",
+						"BOOK_SERIES",
+						"BOOK",
+						"BOOK_COLLECTION",
+						"MAGAZINE_SERIES",
+						"MAGAZINE",
+						"LITERATURE",
+						"VIDEO_RELEASE",
+						"TRADING_CARD_SET",
+						"TRADING_CARD_DECK",
+						"TRADING_CARD",
+						"VIDEO_GAME",
+						"SOUNDTRACK",
+						"WEAPON",
+						"TECHNOLOGY",
+						"SPACECRAFT_CLASS",
+						"SPACECRAFT",
+						"MATERIAL",
+						"CONFLICT",
+						"ANIMAL",
+						"ELEMENT",
+						"MEDICAL_CONDITION"
+					]
+				},
+				"uid": {
+					"type": "string",
+					"description": "Uid of the record"
+				},
+				"side": {
+					"type": "string",
+					"description": "release for the published data, current for the data of this run",
+					"enum": [
+						"release",
+						"current"
+					]
+				}
+			},
+			"required": [
+				"entity_type",
+				"uid",
+				"side"
+			]
+		}
+	},
+	{
+		"name": "query_database",
+		"description": "Runs one SELECT on the PostgreSQL database of the current run, schema stapi, which holds the data of all steps finished so far. It also has what the API leaves out: wiki page ids and titles (table page), external links and companion series. The tables are in information_schema.tables. Returns at most 200 rows and stops after 30 seconds. There is no database of the release.",
+		"input_schema": {
+			"type": "object",
+			"properties": {
+				"sql": {
+					"type": "string",
+					"description": "The SELECT, with table names like stapi.magazine"
+				}
+			},
+			"required": [
+				"sql"
+			]
+		}
+	},
+	{
+		"name": "read_wiki_page",
+		"description": "Returns the wikitext of one page, with its revision, date and categories. Without a revision it returns the newest one, which can be newer than what this run read; the date shows it. Redirects are followed and named. Templates are not expanded. Wiki requests are limited to 40 for the whole check: this tool uses 1, read_wiki_history uses 2.",
+		"input_schema": {
+			"type": "object",
+			"properties": {
+				"wiki": {
+					"type": "string",
+					"description": "MA for Memory Alpha, MB for Memory Beta",
+					"enum": [
+						"MA",
+						"MB"
+					]
+				},
+				"title": {
+					"type": "string",
+					"description": "Title of the page, for example \"Trek\" or \"Template:Sidebar magazine\""
+				},
+				"revision": {
+					"type": "integer",
+					"description": "Id of an older revision"
+				}
+			},
+			"required": [
+				"wiki",
+				"title"
+			]
+		}
+	},
+	{
+		"name": "read_wiki_history",
+		"description": "Returns the revisions of one page since a day: id, date, size and edit summary, and the lines that all of them together removed (-) and added (+). When there are none, the page has not changed. A category that is set by a template does not appear in the history of the page, but in that of the template. Uses 2 of the 40 wiki requests.",
+		"input_schema": {
+			"type": "object",
+			"properties": {
+				"wiki": {
+					"type": "string",
+					"description": "MA for Memory Alpha, MB for Memory Beta",
+					"enum": [
+						"MA",
+						"MB"
+					]
+				},
+				"title": {
+					"type": "string",
+					"description": "Title of the page"
+				},
+				"since": {
+					"type": "string",
+					"description": "First day, for example 2026-12-20"
+				}
+			},
+			"required": [
+				"wiki",
+				"title",
+				"since"
+			]
+		}
+	},
+	{
+		"name": "search_log",
+		"description": "Searches the log of this run with a regular expression, all levels, including the steps that ran before in the same process. Returns the number of lines found, and the first 100. Skipped pages are usually logged as INFO, in the step that skipped them.",
+		"input_schema": {
+			"type": "object",
+			"properties": {
+				"pattern": {
+					"type": "string",
+					"description": "Java regular expression"
+				}
+			},
+			"required": [
+				"pattern"
+			]
+		}
+	},
+	{
+		"name": "search_code",
+		"description": "Searches the files of the repository with a regular expression. Returns the number of lines found, and the first 100, each with its file and line number.",
+		"input_schema": {
+			"type": "object",
+			"properties": {
+				"pattern": {
+					"type": "string",
+					"description": "POSIX extended regular expression"
+				},
+				"path": {
+					"type": "string",
+					"description": "File or folder to search in, for example etl/src/main; all by default"
+				}
+			},
+			"required": [
+				"pattern"
+			]
+		}
+	},
+	{
+		"name": "read_code",
+		"description": "Returns one file of the repository with line numbers, at most 500 lines at a time.",
+		"input_schema": {
+			"type": "object",
+			"properties": {
+				"file": {
+					"type": "string",
+					"description": "Path of the file from the top of the repository"
+				},
+				"from_line": {
+					"type": "integer",
+					"description": "First line, 1 by default"
+				},
+				"to_line": {
+					"type": "integer",
+					"description": "Last line"
+				}
+			},
+			"required": [
+				"file"
+			]
+		}
+	},
+	{
+		"name": "read_code_history",
+		"description": "Returns the commits since a day. With a path, only those that changed that file or folder, with their changes; without one, all commits, without changes.",
+		"input_schema": {
+			"type": "object",
+			"properties": {
+				"since": {
+					"type": "string",
+					"description": "First day, for example 2026-12-20"
+				},
+				"path": {
+					"type": "string",
+					"description": "File or folder"
+				}
+			},
+			"required": [
+				"since"
+			]
+		}
+	},
+	{
+		"name": "submit_report",
+		"description": "Submits the report and ends the check. When a group has no finding, or fields contradict each other, it returns what is wrong; correct that and submit again.",
+		"input_schema": {
+			"type": "object",
+			"properties": {
+				"summary": {
+					"type": "string",
+					"description": "One or two sentences: what the maintainer needs most"
+				},
+				"verdict": {
+					"type": "string",
+					"description": "Verdict, as in your instructions",
+					"enum": [
+						"OK",
+						"ATTENTION",
+						"SERIOUS"
+					]
+				},
+				"findings": {
+					"type": "array",
+					"description": "Findings that together cover all D and L groups; empty only when there are none",
+					"items": {
+						"type": "object",
+						"properties": {
+							"groups": {
+								"type": "array",
+								"items": {
+									"type": "string"
+								},
+								"description": "Ids of the groups that this finding explains, for example [\"D1\", \"L2\"]"
+							},
+							"cause": {
+								"type": "string",
+								"description": "Cause, as in your instructions",
+								"enum": [
+									"WIKI_EDIT",
+									"WIKI_STRUCTURE",
+									"CODE_CHANGE",
+									"CODE_PROBLEM",
+									"RELEASE_PROBLEM",
+									"SOURCE_PROBLEM",
+									"UNEXPLAINED"
+								]
+							},
+							"data": {
+								"type": "string",
+								"description": "Whether the new data of these groups is right",
+								"enum": [
+									"RIGHT",
+									"WRONG",
+									"UNKNOWN"
+								]
+							},
+							"code_change": {
+								"type": "boolean",
+								"description": "Whether a change in our code would correct the data; false when the data is right"
+							},
+							"explanation": {
+								"type": "string",
+								"description": "The cause and the evidence"
+							},
+							"records_checked": {
+								"type": "integer",
+								"description": "How many records of these groups you opened"
+							}
+						},
+						"required": [
+							"groups",
+							"cause",
+							"data",
+							"code_change",
+							"explanation",
+							"records_checked"
+						]
+					}
+				}
+			},
+			"required": [
+				"summary",
+				"verdict",
+				"findings"
+			]
+		}
+	}
+]
