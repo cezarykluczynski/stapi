@@ -67,13 +67,13 @@ public class MagazineSeriesTemplatePageProcessor implements ItemProcessor<Page, 
 				log.error("Inconsistent magazine template findings for page \"{}\".", title);
 			}
 			// continue
-		} else if (sidebarReferenceBookTemplateIsPresent || sidebarMagazineTemplateIsPresent) {
+		} else {
+			if (!sidebarReferenceBookTemplateIsPresent && !sidebarMagazineTemplateIsPresent) {
+				log.info("No template {} found in magazine series page candidate \"{}\", and no entry in detector, so it is a magazine candidate.",
+						TemplateTitle.SIDEBAR_MAGAZINE, title);
+			}
 			pageCacheStorage.put(item);
 			magazineCandidatePageGatheringService.addCandidate(item);
-			return null;
-		} else {
-			log.info("No template {} found in magazine series page candidate \"{}\", and no entry in detector, skipping.",
-					TemplateTitle.SIDEBAR_MAGAZINE, title);
 			return null;
 		}
 

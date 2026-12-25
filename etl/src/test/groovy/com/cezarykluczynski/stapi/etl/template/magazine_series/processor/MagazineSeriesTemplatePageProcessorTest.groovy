@@ -120,6 +120,27 @@ class MagazineSeriesTemplatePageProcessorTest extends Specification {
 		magazineSeriesTemplate == null
 	}
 
+	@SuppressWarnings('BracesForMethod')
+	void """returns null when no templates are found, and MagazineSeriesDetector does not detect magazine series, and adds page
+			to MagazineCandidatePageGatheringService, and to PageCacheStorage"""() {
+		given:
+		Page page = new Page(title: TITLE)
+
+		when:
+		MagazineSeriesTemplate magazineSeriesTemplate = magazineSeriesTemplatePageProcessor.process(page)
+
+		then:
+		1 * magazineSeriesPageFilterMock.shouldBeFilteredOut(page) >> false
+		1 * templateFinderMock.findTemplate(page, TemplateTitle.SIDEBAR_MAGAZINE_SERIES) >> Optional.empty()
+		1 * templateFinderMock.findTemplate(page, TemplateTitle.SIDEBAR_MAGAZINE) >> Optional.empty()
+		1 * templateFinderMock.findTemplate(page, TemplateTitle.SIDEBAR_REFERENCE_BOOK) >> Optional.empty()
+		1 * magazineSeriesDetectorMock.isMagazineSeries(page) >> false
+		1 * magazineCandidatePageGatheringServiceMock.addCandidate(page)
+		1 * pageCacheStorageMock.put(page)
+		0 * _
+		magazineSeriesTemplate == null
+	}
+
 	void "does not return null when no templates are found, but MagazineSeriesDetector does detect magazine series"() {
 		given:
 		Page page = new Page(title: TITLE)
