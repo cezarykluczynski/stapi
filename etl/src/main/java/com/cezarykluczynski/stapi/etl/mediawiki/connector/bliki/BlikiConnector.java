@@ -294,7 +294,8 @@ public class BlikiConnector {
 		} catch (ExecutionException | InterruptedException e) {
 			throw new StapiRuntimeException(e);
 		} finally {
-			future.cancel(true);
+			// interrupts the request if it still runs, and ends the threads, which would otherwise stay until the application stops
+			executor.shutdownNow();
 		}
 	}
 
