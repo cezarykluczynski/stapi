@@ -21,6 +21,15 @@ aws s3 cp --only-show-errors "$runs_url$checkpoint" "$build_dir/checkpoint.sql"
 data_version=${finished_on%-*}
 echo "Data version is $data_version, from $checkpoint."
 
+echo "Downloading the legal pages."
+# they are not in the repository; the frontend build reads their paths from this file, and would leave missing ones blank
+mkdir "$build_dir/legal"
+for page in termsOfService termsOfServiceTranslation privacyPolicy privacyPolicyTranslation; do
+  aws s3 cp --only-show-errors "s3://$STAPI_ETL_BUCKET/legal/$page.html" "$build_dir/legal/$page.html" && [[ -s $build_dir/legal/$page.html ]] ||
+    { echo "legal/$page.html is missing or empty in the bucket." >&2; exit 1; }
+  echo "legal.$page=/legal/$page.html"
+done > server/src/main/resources/application-stapi-custom.properties
+
 echo "Preparing the database dump."
 # the API does not use tables of Spring Batch
 docker run -d --quiet --name stapi-dump -e POSTGRES_PASSWORD=stapi -e POSTGRES_DB=stapi "$registry/docker/library/$postgres_image" > /dev/null
@@ -36,7 +45,7 @@ docker rm -fv stapi-dump > /dev/null
 
 echo "Building the application."
 # in a container without AWS credentials, as this runs code of all dependencies
-docker run --rm --quiet -v "$PWD:/stapi" -w /stapi "$registry/docker/library/node:24-trixie" bash -euc '
+docker run --rm --quiet -v "$PWD:/stapi" -v "$build_dir/legal:/legal:ro" -w /stapi "$registry/docker/library/node:24-trixie" bash -euc '
   apt-get update -qq
   DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends openjdk-25-jdk-headless > /dev/null
   (cd server/src/main/web && npm ci --no-audit --no-fund)

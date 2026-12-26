@@ -46,7 +46,7 @@ data "aws_iam_policy_document" "image_build" {
 
   statement {
     actions   = ["s3:GetObject"]
-    resources = ["${local.bucket_arn}/etl-runs/*"]
+    resources = ["${local.bucket_arn}/etl-runs/*", "${local.bucket_arn}/legal/*"]
   }
 
   statement {

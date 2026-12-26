@@ -34,7 +34,11 @@ Needs Terraform 1.11 or newer, the AWS CLI and an existing S3 bucket. The Terraf
    terraform apply
    ```
 
-4. Click the link in the email from AWS that asks to confirm the subscription. No other emails are sent until then.
+4. Upload the legal pages of stapi.co to the bucket, as `legal/termsOfService.html`, `legal/termsOfServiceTranslation.html`,
+   `legal/privacyPolicy.html` and `legal/privacyPolicyTranslation.html`. They become part of the published image; without them, it
+   is not built.
+
+5. Click the link in the email from AWS that asks to confirm the subscription. No other emails are sent until then.
 
 ## Running
 
@@ -50,7 +54,8 @@ resume the run with the same `RUN_ID`.
 
 After the last step, the state machine builds the Docker image of the API for x64 and arm64 on CodeBuild
 (`docker/image/build.sh`): it takes the data from the last checkpoint, checks that every search endpoint of both images returns
-something, and stores the image in the bucket under `images/`. Nothing is published until the maintainer runs:
+something and that the legal pages are not blank, and stores the image in the bucket under `images/`. Nothing is published until
+the maintainer runs:
 
 ```bash
 ./publish-image.sh test-1  # pushes the tested image to Docker Hub, tagged with the data version (yyyy-MM) and latest
