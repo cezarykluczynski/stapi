@@ -1,0 +1,161 @@
+[
+	{
+		"name": "edit_file",
+		"description": "Replaces one passage in a file of your clone. The old text must be in the file exactly once, with the same tabs and line breaks as in the file, so include enough of its surroundings; read_code shows line numbers and a tab before each line, which are not part of the file. Source files of the modules etl, model and util can be changed, except the checks and the limits of the validation. The other tools see the change at once.",
+		"input_schema": {
+			"type": "object",
+			"properties": {
+				"file": {
+					"type": "string",
+					"description": "Path of the file from the top of the repository"
+				},
+				"old_text": {
+					"type": "string",
+					"description": "Text to replace"
+				},
+				"new_text": {
+					"type": "string",
+					"description": "Text to put in its place, empty to remove the old text"
+				}
+			},
+			"required": [
+				"file",
+				"old_text",
+				"new_text"
+			]
+		}
+	},
+	{
+		"name": "create_file",
+		"description": "Creates a file in your clone with the given content, or replaces one that you created before. A file that was in the repository already can only be changed with edit_file. Source files of the modules etl, model and util can be created.",
+		"input_schema": {
+			"type": "object",
+			"properties": {
+				"file": {
+					"type": "string",
+					"description": "Path of the file from the top of the repository"
+				},
+				"content": {
+					"type": "string",
+					"description": "Whole content of the file"
+				}
+			},
+			"required": [
+				"file",
+				"content"
+			]
+		}
+	},
+	{
+		"name": "run_tests",
+		"description": "Compiles a module with your changes, and runs some of its tests. Returns the failures, or errors of the compiler. All tests of the changed modules run when you submit, so run only the ones that matter for your change here.",
+		"input_schema": {
+			"type": "object",
+			"properties": {
+				"module": {
+					"type": "string",
+					"description": "Module of the repository",
+					"enum": [
+						"etl",
+						"model",
+						"util"
+					]
+				},
+				"tests": {
+					"type": "array",
+					"items": {
+						"type": "string"
+					},
+					"description": "Patterns for names of test classes, for example \"*SeasonNumberProcessorTest\""
+				}
+			},
+			"required": [
+				"module",
+				"tests"
+			]
+		}
+	},
+	{
+		"name": "run_static_checks",
+		"description": "Runs Checkstyle, SpotBugs and CodeNarc on a module with your changes, and returns their findings. They have to pass before a change is accepted, and also run when you submit.",
+		"input_schema": {
+			"type": "object",
+			"properties": {
+				"module": {
+					"type": "string",
+					"description": "Module of the repository",
+					"enum": [
+						"etl",
+						"model",
+						"util"
+					]
+				}
+			},
+			"required": [
+				"module"
+			]
+		}
+	},
+	{
+		"name": "submit_fix",
+		"description": "Submits your change. It is then proven, which can take from some minutes to a few hours: static checks, all tests of the changed modules, and the step repeated without and with your change. When the proof succeeds, your work is done. Otherwise you get the reasons, and the data and log of the repeated step stay available in the tools. You can submit 3 times.",
+		"input_schema": {
+			"type": "object",
+			"properties": {
+				"title": {
+					"type": "string",
+					"description": "Title of the pull request"
+				},
+				"description": {
+					"type": "string",
+					"description": "Description of the pull request, in Markdown"
+				},
+				"first_step": {
+					"type": "string",
+					"description": "Step with which the proof starts, for example CREATE_BOOKS. Only needed when the problem depends on an earlier step in the same process; the stopped step by default"
+				},
+				"not_corrected": {
+					"type": "array",
+					"description": "Findings to correct that your change leaves as they are",
+					"items": {
+						"type": "object",
+						"properties": {
+							"group": {
+								"type": "string",
+								"description": "Id of the group, for example D2"
+							},
+							"reason": {
+								"type": "string",
+								"description": "Why it is left"
+							}
+						},
+						"required": [
+							"group",
+							"reason"
+						]
+					}
+				}
+			},
+			"required": [
+				"title",
+				"description"
+			]
+		}
+	},
+	{
+		"name": "report_no_fix",
+		"description": "Ends the work without a change, because none to our code is right, or because the cause could not be shown.",
+		"input_schema": {
+			"type": "object",
+			"properties": {
+				"reason": {
+					"type": "string",
+					"description": "What the maintainer needs to know: what you checked, what you found, and what you suggest"
+				}
+			},
+			"required": [
+				"reason"
+			]
+		}
+	}
+]

@@ -24,6 +24,11 @@ public record StepInvestigation(String stepName, int stepOrder, int stepCount, S
 		log = List.copyOf(log);
 	}
 
+	public StepInvestigation withLog(List<String> newLog) {
+		return new StepInvestigation(stepName, stepOrder, stepCount, firstStepOfProcess, commit, releaseVersion, releaseDate, readCount, writeCount,
+				releaseCount, validationOutcome, differenceGroups, setAsideCount, logMessages, newLog);
+	}
+
 	/**
 	 * Warning or error that the previous run did not have, or had much less often.
 	 *

@@ -56,6 +56,12 @@ by hand.
   leave out what was already reported, the next run to tell which warnings are new. `etl.step-check.accepted-step` lets a step
   pass whose check stopped the run although the data is right (`AcceptedChecks`). A check that fails itself never stops the
   ETL. Every investigated step costs money. The API does not cache records while checks are enabled (`EntitiesCacheService`).
+- Corrections (`etl.step-fix.enabled`, `common/service/step/fix`, off by default, only in headless mode with checks): instead of running
+  steps, `StepFixExecutor` takes the check that stopped the run, repeats the step without changes, and lets Claude correct the code in a clone
+  of the repository (`FixWorkspace`). `FixProver`, not Claude, decides whether the change is good: static checks and tests pass, the reported
+  differences appear without the change and are gone with it, and nothing else is lost. The result is `fixes/<step>/<number>/fix.json` and
+  `fix.patch` in the folder of the run; exit code 0 with a change, 7 without. Nothing is pushed from here. Code of the changed clone runs only
+  through `Sandbox`, as another user without the environment of the application (keys, AWS); keep it that way. See `docker/etl/run.sh`.
 - A step whose diff is unavailable (stapi.co or the local API cannot be read) is handled like one that failed validation.
 - genderize.io (profile `genderize`, key in `STAPI_GENDERIZE_API_KEY`) has a small quota counted in names. With
   `source.genderize.answers.s3.enabled` (`S3GenderizeAnswersStore`) answers are kept in one JSON object in S3, shared by

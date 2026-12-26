@@ -29,29 +29,37 @@ public class ClaudeConversationFactory {
 	private final StepCheckResources stepCheckResources;
 	private final ObjectMapper objectMapper;
 
+	/**
+	 * Creates a conversation for the check of a step.
+	 */
 	public ClaudeConversation create(String firstMessage) {
+		return create(new ClaudeInstructions(stepCheckResources.getSystemPrompt(), stepCheckResources.getTools().valueStream().toList(),
+				stepCheckProperties.getClaude().getEffort()), firstMessage);
+	}
+
+	public ClaudeConversation create(ClaudeInstructions claudeInstructions, String firstMessage) {
 		StepCheckProperties.Claude claudeProperties = stepCheckProperties.getClaude();
 		if (StringUtils.isBlank(claudeProperties.getApiKey())) {
 			throw new IllegalStateException("etl.step-check.claude.api-key is not set.");
 		}
 		AnthropicClient anthropicClient = AnthropicOkHttpClient.builder().apiKey(claudeProperties.getApiKey()).build();
-		return new ClaudeConversation(anthropicClient, claudeProperties, objectMapper, createFirstRequest(firstMessage));
+		return new ClaudeConversation(anthropicClient, claudeProperties, objectMapper, createFirstRequest(claudeInstructions, firstMessage));
 	}
 
-	MessageCreateParams createFirstRequest(String firstMessage) {
+	MessageCreateParams createFirstRequest(ClaudeInstructions claudeInstructions, String firstMessage) {
 		StepCheckProperties.Claude claudeProperties = stepCheckProperties.getClaude();
 		MessageCreateParams.Builder builder = MessageCreateParams.builder()
 				.model(claudeProperties.getModel())
 				.maxTokens(claudeProperties.getMaxTokens())
-				.outputConfig(BetaOutputConfig.builder().effort(BetaOutputConfig.Effort.of(claudeProperties.getEffort())).build())
+				.outputConfig(BetaOutputConfig.builder().effort(BetaOutputConfig.Effort.of(claudeInstructions.effort())).build())
 				// caches everything sent so far, as the whole conversation is sent again with every answer
 				.cacheControl(BetaCacheControlEphemeral.builder().build())
 				// another model answers when the safety classifiers of this one decline a request
 				.addBeta(AnthropicBeta.SERVER_SIDE_FALLBACK_2026_07_01)
 				.fallbacksDefault()
-				.system(stepCheckResources.getSystemPrompt())
+				.system(claudeInstructions.systemPrompt())
 				.addUserMessage(firstMessage);
-		stepCheckResources.getTools().forEach(tool -> builder.addTool(toBetaTool(tool)));
+		claudeInstructions.tools().forEach(tool -> builder.addTool(toBetaTool(tool)));
 		return builder.build();
 	}
 

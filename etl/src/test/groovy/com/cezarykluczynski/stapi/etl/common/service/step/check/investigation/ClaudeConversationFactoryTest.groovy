@@ -14,13 +14,18 @@ class ClaudeConversationFactoryTest extends Specification {
 			jsonMapper)
 
 	void "creates the first request"() {
+		given:
+		StepCheckResources stepCheckResources = new StepCheckResources(jsonMapper)
+		ClaudeInstructions claudeInstructions = new ClaudeInstructions('System', stepCheckResources.tools.valueStream().toList(), 'high')
+
 		when:
-		MessageCreateParams request = claudeConversationFactory.createFirstRequest('Hello')
+		MessageCreateParams request = claudeConversationFactory.createFirstRequest(claudeInstructions, 'Hello')
 
 		then:
 		request.model().toString() == 'claude-opus-5-6'
 		request.maxTokens() == 20000
-		request.outputConfig().get().effort().get() == BetaOutputConfig.Effort.MEDIUM
+		request.outputConfig().get().effort().get() == BetaOutputConfig.Effort.HIGH
+		request.system().get().asString() == 'System'
 		request.cacheControl().present
 		request.fallbacks().present
 		request.messages().size() == 1

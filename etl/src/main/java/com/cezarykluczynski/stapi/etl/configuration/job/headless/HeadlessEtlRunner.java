@@ -31,6 +31,7 @@ import java.util.Comparator;
 @Service
 @RequiredArgsConstructor
 @ConditionalOnProperty(value = "etl.headless.enabled", havingValue = "true")
+@ConditionalOnProperty(value = "etl.step-fix.enabled", havingValue = "false", matchIfMissing = true)
 public class HeadlessEtlRunner implements ApplicationRunner, ExitCodeGenerator {
 
 	public static final int EXIT_CODE_COMPLETED = 0;

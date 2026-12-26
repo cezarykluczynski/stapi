@@ -16,7 +16,7 @@ class GitRepositoryTest extends Specification {
 	GitRepository gitRepository
 
 	void setup() {
-		gitRepository = new GitRepository(new StepCheckProperties(repositoryDirectory: directory.toString()))
+		gitRepository = new GitRepository(new StepCheckProperties(repositoryDirectory: directory.toString()), new GitCommandRunner())
 		git('init', '--quiet')
 		commit('First', 'one\ntwo\n')
 		commit('Second', 'one\nthree\n')

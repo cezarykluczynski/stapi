@@ -1,0 +1,14 @@
+// Used by SandboxBuild, so that Claude sees why a test failed, and no warnings about code that it did not change
+allprojects {
+	tasks.withType(Test).configureEach {
+		testLogging {
+			events 'failed'
+			exceptionFormat 'full'
+			showStackTraces false
+			showStandardStreams false
+		}
+	}
+	tasks.withType(JavaCompile).configureEach {
+		options.compilerArgs.addAll(['-Xlint:none', '-Xlint:-removal', '-Xlint:-deprecation', '-Xlint:-unchecked'])
+	}
+}
