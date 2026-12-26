@@ -1,5 +1,5 @@
 # Runs the ETL task, resumes it after interruptions, builds the image, and sends an email. Started by run-etl.sh with input
-# {"runId": "...", "maxSteps": "..."}; without a runId, the run is named after the current day.
+# {"runId": "...", "maxSteps": "...", "acceptedStep": "..."}; without a runId, the run is named after the current day.
 
 locals {
   # exit codes of docker/etl/run.sh (see HeadlessEtlRunner), and 124 for a timeout; after any other one the run is resumed
@@ -111,11 +111,12 @@ resource "aws_sfn_state_machine" "etl" {
       Prepare = {
         Type = "Pass"
         Assign = {
-          runId    = "{% $exists($states.input.runId) ? $states.input.runId : $substring($states.context.Execution.StartTime, 0, 10) %}"
-          maxSteps = "{% $exists($states.input.maxSteps) ? $states.input.maxSteps : '' %}"
-          resumes  = 0
-          image    = "not built"
-          problem  = ""
+          runId        = "{% $exists($states.input.runId) ? $states.input.runId : $substring($states.context.Execution.StartTime, 0, 10) %}"
+          maxSteps     = "{% $exists($states.input.maxSteps) ? $states.input.maxSteps : '' %}"
+          acceptedStep = "{% $exists($states.input.acceptedStep) ? $states.input.acceptedStep : '' %}"
+          resumes      = 0
+          image        = "not built"
+          problem      = ""
         }
         Next = "CountRunningExecutions"
       }
@@ -165,6 +166,7 @@ resource "aws_sfn_state_machine" "etl" {
               Environment = [
                 { Name = "STAPI_ETL_RUN_ID", Value = "{% $runId %}" },
                 { Name = "STAPI_ETL_MAX_STEPS", Value = "{% $maxSteps %}" },
+                { Name = "STAPI_ETL_ACCEPTED_STEP", Value = "{% $acceptedStep %}" },
               ]
             }]
           }

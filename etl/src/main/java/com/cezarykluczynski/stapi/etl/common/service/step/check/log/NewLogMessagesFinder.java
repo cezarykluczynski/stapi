@@ -1,5 +1,6 @@
 package com.cezarykluczynski.stapi.etl.common.service.step.check.log;
 
+import com.cezarykluczynski.stapi.etl.common.service.step.check.AcceptedChecks;
 import com.cezarykluczynski.stapi.etl.common.service.step.check.StepCheckResult;
 import com.cezarykluczynski.stapi.etl.common.service.step.check.StepCheckStore;
 import com.cezarykluczynski.stapi.etl.common.service.step.check.investigation.StepInvestigation;
@@ -9,11 +10,12 @@ import tools.jackson.databind.ObjectMapper;
 
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
 /**
- * Finds warnings and errors that the same step of the previous run did not have, or had much less often.
+ * Finds warnings and errors that the same step of the previous run did not have, or had much less often, and that were not accepted.
  */
 @Service
 @RequiredArgsConstructor
@@ -25,12 +27,16 @@ public class NewLogMessagesFinder {
 	private static final String WARN = "WARN";
 
 	private final StepCheckStore stepCheckStore;
+	private final AcceptedChecks acceptedChecks;
 	private final ObjectMapper objectMapper;
 
 	public List<StepInvestigation.LogMessage> find(int stepOrder, String stepName, Map<String, Integer> patterns) {
-		Map<String, Integer> previousPatterns = stepCheckStore.findInPreviousRun(StepCheckResult.createFileName(stepOrder, stepName))
-				.map(content -> objectMapper.readValue(content, StepCheckResult.class).logPatterns())
-				.orElse(Map.of());
+		Map<String, Integer> previousPatterns = new HashMap<>();
+		stepCheckStore.findInPreviousRun(StepCheckResult.createFileName(stepOrder, stepName))
+				.map(content -> objectMapper.readValue(content, StepCheckResult.class))
+				.ifPresent(previousCheck -> previousPatterns.putAll(previousCheck.logPatterns()));
+		acceptedChecks.find(stepOrder, stepName).ifPresent(acceptedCheck -> acceptedCheck.logPatterns()
+				.forEach((logPattern, count) -> previousPatterns.merge(logPattern, count, Math::max)));
 		List<Map.Entry<String, Integer>> newPatterns = patterns.entrySet().stream()
 				.filter(pattern -> isNew(pattern.getValue(), previousPatterns.getOrDefault(pattern.getKey(), 0)))
 				// errors first, then the most frequent ones

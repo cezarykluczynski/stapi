@@ -1,6 +1,7 @@
 package com.cezarykluczynski.stapi.etl.genderize.client;
 
 import com.cezarykluczynski.stapi.etl.genderize.dto.NameGenderDTO;
+import com.cezarykluczynski.stapi.etl.genderize.store.RunGenderizeAnswersStore;
 import com.cezarykluczynski.stapi.etl.genderize.store.S3GenderizeAnswersStore;
 import com.cezarykluczynski.stapi.util.constant.SpringProfile;
 import com.google.common.base.Preconditions;
@@ -29,7 +30,7 @@ import java.util.Map;
  * (source.genderize.apiKey, by default from the environment variable STAPI_GENDERIZE_API_KEY). Once it is used up, no calls are
  * made until it resets. Errors are logged, and never stop the ETL. When S3GenderizeAnswersStore is enabled, answers are kept between
  * runs, both those certain enough to be used, and those too uncertain to ever be. Names with answers in between are asked for again
- * in each run, because genderize.io can still become more certain about them.
+ * in each run, because genderize.io can still become more certain about them, but only once, when RunGenderizeAnswersStore is enabled.
  */
 @Service
 @Slf4j
@@ -51,6 +52,8 @@ public class GenderizeClientConnectableImpl implements GenderizeClient, Initiali
 
 	private final ObjectProvider<S3GenderizeAnswersStore> s3GenderizeAnswersStoreProvider;
 
+	private final ObjectProvider<RunGenderizeAnswersStore> runGenderizeAnswersStoreProvider;
+
 	private int callsCount;
 
 	private long lastCallTime;
@@ -59,16 +62,19 @@ public class GenderizeClientConnectableImpl implements GenderizeClient, Initiali
 
 	@SuppressFBWarnings("EI_EXPOSE_REP2")
 	public GenderizeClientConnectableImpl(@Value("${source.genderize.apiUrl}") String apiUrl, @Value("${source.genderize.apiKey:}") String apiKey,
-			RestTemplate restTemplate, ObjectProvider<S3GenderizeAnswersStore> s3GenderizeAnswersStoreProvider) {
+			RestTemplate restTemplate, ObjectProvider<S3GenderizeAnswersStore> s3GenderizeAnswersStoreProvider,
+			ObjectProvider<RunGenderizeAnswersStore> runGenderizeAnswersStoreProvider) {
 		Preconditions.checkNotNull(apiUrl);
 		this.apiUrl = apiUrl;
 		this.apiKey = apiKey;
 		this.restTemplate = restTemplate;
 		this.s3GenderizeAnswersStoreProvider = s3GenderizeAnswersStoreProvider;
+		this.runGenderizeAnswersStoreProvider = runGenderizeAnswersStoreProvider;
 	}
 
 	@Override
 	public void afterPropertiesSet() {
+		runGenderizeAnswersStoreProvider.ifAvailable(runGenderizeAnswersStore -> nameGenderCache.putAll(runGenderizeAnswersStore.getAnswers()));
 		s3GenderizeAnswersStoreProvider.ifAvailable(s3GenderizeAnswersStore -> nameGenderCache.putAll(s3GenderizeAnswersStore.getAnswers()));
 	}
 
@@ -84,6 +90,8 @@ public class GenderizeClientConnectableImpl implements GenderizeClient, Initiali
 			nameGenderCache.put(name, nameGenderDTO);
 			if (isFinal(nameGenderDTO)) {
 				s3GenderizeAnswersStoreProvider.ifAvailable(s3GenderizeAnswersStore -> s3GenderizeAnswersStore.save(name, nameGenderDTO));
+			} else {
+				runGenderizeAnswersStoreProvider.ifAvailable(runGenderizeAnswersStore -> runGenderizeAnswersStore.save(name, nameGenderDTO));
 			}
 		}
 

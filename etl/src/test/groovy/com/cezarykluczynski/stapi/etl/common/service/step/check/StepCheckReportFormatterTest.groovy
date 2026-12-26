@@ -1,11 +1,12 @@
 package com.cezarykluczynski.stapi.etl.common.service.step.check
 
+import com.cezarykluczynski.stapi.etl.common.checkpoint.CheckpointProperties
 import com.cezarykluczynski.stapi.etl.common.service.step.check.investigation.InvestigationReport
 import spock.lang.Specification
 
 class StepCheckReportFormatterTest extends Specification {
 
-	StepCheckReportFormatter stepCheckReportFormatter = new StepCheckReportFormatter()
+	StepCheckReportFormatter stepCheckReportFormatter = new StepCheckReportFormatter(new CheckpointProperties(runId: '2027-01'))
 
 	void "writes findings, first those that need a change in the code"() {
 		given:
@@ -25,7 +26,8 @@ class StepCheckReportFormatterTest extends Specification {
 				Other findings:
 				- WIKI_EDIT, data RIGHT: Page was edited.
 
-				All differences: step_28_CREATE_MAGAZINES.check.json'''.stripIndent()
+				All differences: step_28_CREATE_MAGAZINES.check.json
+				To accept the data as it is: run-etl.sh 2027-01 --accept CREATE_MAGAZINES'''.stripIndent()
 	}
 
 	void "leaves out titles without findings"() {
@@ -35,7 +37,8 @@ class StepCheckReportFormatterTest extends Specification {
 
 				Summary.
 
-				All differences: step_28_CREATE_MAGAZINES.check.json'''.stripIndent()
+				All differences: step_28_CREATE_MAGAZINES.check.json
+				To accept the data as it is: run-etl.sh 2027-01 --accept CREATE_MAGAZINES'''.stripIndent()
 	}
 
 	private static StepCheckResult result(InvestigationReport investigationReport) {

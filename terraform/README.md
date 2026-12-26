@@ -46,6 +46,7 @@ Needs Terraform 1.11 or newer, the AWS CLI and an existing S3 bucket. The Terraf
 ```bash
 ./run-etl.sh test-1 1      # one step
 ./run-etl.sh test-1        # resume the same run after its last checkpoint, all remaining steps
+./run-etl.sh test-1 --accept CREATE_MAGAZINES  # the same, after the check of this step stopped the run, but its data is right
 ```
 
 The script starts the state machine in `state-machine.tf`, which runs the task and sends an email when the run ends. When the
@@ -55,8 +56,9 @@ resume the run with the same `RUN_ID`.
 
 After each step, Claude checks the data against stapi.co (see "Step checks" in `etl/CLAUDE.md`), which costs money; the variable
 `etl_step_check` turns this off. When it finds something that a change in the code would correct, the run stops before the
-checkpoint of that step, and the report is in the email. Push a fix and resume the run: the step runs again. The variable
-`etl_previous_run_id` names the run whose data stapi.co serves.
+checkpoint of that step, and the report is in the email. Push a fix and resume the run: the step runs again. If the data is right as
+it is, resume the run with `--accept` and the name of the step: its check then stops the run only for something that was not in the
+report. The variable `etl_previous_run_id` names the run whose data stapi.co serves.
 
 After the last step, the state machine builds the Docker image of the API for x64 and arm64 on CodeBuild
 (`docker/image/build.sh`): it takes the data from the last checkpoint, checks that every search endpoint of both images returns

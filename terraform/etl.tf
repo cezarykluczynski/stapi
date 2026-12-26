@@ -125,7 +125,7 @@ resource "aws_ecs_task_definition" "etl" {
       , "etl"
     ]
 
-    # STAPI_ETL_RUN_ID, and optionally STAPI_ETL_MAX_STEPS, are given when the task is started
+    # STAPI_ETL_RUN_ID, and optionally STAPI_ETL_MAX_STEPS and STAPI_ETL_ACCEPTED_STEP, are given when the task is started
     environment = [
       { name = "STAPI_ETL_BUCKET", value = local.bucket },
       { name = "STAPI_GIT_REF", value = var.etl_git_ref },

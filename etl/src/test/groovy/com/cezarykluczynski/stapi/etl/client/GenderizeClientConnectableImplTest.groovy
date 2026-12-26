@@ -2,6 +2,7 @@ package com.cezarykluczynski.stapi.etl.client
 
 import com.cezarykluczynski.stapi.etl.genderize.client.GenderizeClientConnectableImpl
 import com.cezarykluczynski.stapi.etl.genderize.dto.NameGenderDTO
+import com.cezarykluczynski.stapi.etl.genderize.store.RunGenderizeAnswersStore
 import com.cezarykluczynski.stapi.etl.genderize.store.S3GenderizeAnswersStore
 import org.springframework.beans.factory.ObjectProvider
 import org.springframework.http.HttpHeaders
@@ -28,12 +29,16 @@ class GenderizeClientConnectableImplTest extends Specification {
 
 	private ObjectProvider<S3GenderizeAnswersStore> s3GenderizeAnswersStoreProviderMock
 
+	private ObjectProvider<RunGenderizeAnswersStore> runGenderizeAnswersStoreProviderMock
+
 	private GenderizeClientConnectableImpl genderizeClientConnectableImpl
 
 	void setup() {
 		restTemplateMock = Mock()
 		s3GenderizeAnswersStoreProviderMock = Mock()
-		genderizeClientConnectableImpl = new GenderizeClientConnectableImpl(URL, '', restTemplateMock, s3GenderizeAnswersStoreProviderMock)
+		runGenderizeAnswersStoreProviderMock = Mock()
+		genderizeClientConnectableImpl = new GenderizeClientConnectableImpl(URL, '', restTemplateMock, s3GenderizeAnswersStoreProviderMock,
+				runGenderizeAnswersStoreProviderMock)
 	}
 
 	void "returns NameGender when response was valid, then returns cache response"() {
@@ -63,6 +68,7 @@ class GenderizeClientConnectableImplTest extends Specification {
 		then:
 		1 * restTemplateMock.getForEntity(REQUEST_URL, NameGenderDTO, NAME_PRODUCING_NULL_GENDER) >> ResponseEntity
 				.ok(new NameGenderDTO(name: NAME_PRODUCING_NULL_GENDER, gender: null, probability: 1.0))
+		1 * runGenderizeAnswersStoreProviderMock.ifAvailable(_ as Consumer)
 		0 * _
 		nameGender == null
 
@@ -81,6 +87,7 @@ class GenderizeClientConnectableImplTest extends Specification {
 		then:
 		1 * restTemplateMock.getForEntity(REQUEST_URL, NameGenderDTO, NAME_PRODUCING_NULL_GENDER) >> ResponseEntity
 				.ok(new NameGenderDTO(name: NAME_PRODUCING_NULL_GENDER, gender: GENDER, probability: null))
+		1 * runGenderizeAnswersStoreProviderMock.ifAvailable(_ as Consumer)
 		0 * _
 		nameGender == null
 
@@ -103,7 +110,8 @@ class GenderizeClientConnectableImplTest extends Specification {
 
 	void "passes API key when it is set"() {
 		given:
-		genderizeClientConnectableImpl = new GenderizeClientConnectableImpl(URL, API_KEY, restTemplateMock, s3GenderizeAnswersStoreProviderMock)
+		genderizeClientConnectableImpl = new GenderizeClientConnectableImpl(URL, API_KEY, restTemplateMock, s3GenderizeAnswersStoreProviderMock,
+				runGenderizeAnswersStoreProviderMock)
 
 		when:
 		NameGenderDTO nameGender = genderizeClientConnectableImpl.getNameGender(NAME)
@@ -162,9 +170,10 @@ class GenderizeClientConnectableImplTest extends Specification {
 		error << [HttpClientErrorException.create(HttpStatus.UNAUTHORIZED, '', new HttpHeaders(), null, null), new ResourceAccessException('timeout')]
 	}
 
-	void "saves only answers that are certain enough, or too uncertain to ever be"() {
+	void "saves answers for all runs when they are certain enough, or too uncertain to ever be, and others for this run"() {
 		given:
 		S3GenderizeAnswersStore s3GenderizeAnswersStoreMock = Mock()
+		RunGenderizeAnswersStore runGenderizeAnswersStoreMock = Mock()
 		NameGenderDTO nameGender = new NameGenderDTO(name: NAME, gender: gender, probability: probability)
 
 		when:
@@ -174,6 +183,10 @@ class GenderizeClientConnectableImplTest extends Specification {
 		1 * restTemplateMock.getForEntity(REQUEST_URL, NameGenderDTO, NAME) >> ResponseEntity.ok(nameGender)
 		saves * s3GenderizeAnswersStoreProviderMock.ifAvailable(_ as Consumer) >> { Consumer consumer -> consumer.accept(s3GenderizeAnswersStoreMock) }
 		saves * s3GenderizeAnswersStoreMock.save(NAME, nameGender)
+		(1 - saves) * runGenderizeAnswersStoreProviderMock.ifAvailable(_ as Consumer) >> { Consumer consumer ->
+			consumer.accept(runGenderizeAnswersStoreMock)
+		}
+		(1 - saves) * runGenderizeAnswersStoreMock.save(NAME, nameGender)
 		0 * _
 
 		where:
@@ -190,17 +203,23 @@ class GenderizeClientConnectableImplTest extends Specification {
 	void "does not call API for saved answers"() {
 		given:
 		S3GenderizeAnswersStore s3GenderizeAnswersStoreMock = Mock()
+		RunGenderizeAnswersStore runGenderizeAnswersStoreMock = Mock()
+		NameGenderDTO runNameGender = new NameGenderDTO(name: 'Robin', gender: GENDER, probability: 0.92f)
 		NameGenderDTO savedNameGender = new NameGenderDTO(name: NAME, gender: GENDER, probability: 1.0)
 
 		when:
 		genderizeClientConnectableImpl.afterPropertiesSet()
 		NameGenderDTO nameGender = genderizeClientConnectableImpl.getNameGender(NAME)
+		NameGenderDTO otherNameGender = genderizeClientConnectableImpl.getNameGender('Robin')
 
 		then:
 		1 * s3GenderizeAnswersStoreProviderMock.ifAvailable(_ as Consumer) >> { Consumer consumer -> consumer.accept(s3GenderizeAnswersStoreMock) }
 		1 * s3GenderizeAnswersStoreMock.answers >> [(NAME): savedNameGender]
+		1 * runGenderizeAnswersStoreProviderMock.ifAvailable(_ as Consumer) >> { Consumer consumer -> consumer.accept(runGenderizeAnswersStoreMock) }
+		1 * runGenderizeAnswersStoreMock.answers >> [(NAME): runNameGender, Robin: runNameGender]
 		0 * _
 		nameGender == savedNameGender
+		otherNameGender == runNameGender
 	}
 
 	void "another call to API is postponed"() {

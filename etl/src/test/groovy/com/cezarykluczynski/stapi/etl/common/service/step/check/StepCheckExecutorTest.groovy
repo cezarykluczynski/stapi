@@ -36,6 +36,7 @@ class StepCheckExecutorTest extends Specification {
 	StepLogCollector stepLogCollectorMock
 	StepCheckReportFormatter stepCheckReportFormatterMock
 	StepCheckStore stepCheckStoreMock
+	StepCheckCosts stepCheckCostsMock
 	StepExecution stepExecution
 	StepDifferences stepDifferences
 	JsonMapper jsonMapper
@@ -53,6 +54,7 @@ class StepCheckExecutorTest extends Specification {
 		}
 		stepCheckReportFormatterMock = Mock()
 		stepCheckStoreMock = Mock()
+		stepCheckCostsMock = Mock()
 		stepExecution = Stub(StepExecution) {
 			getStepName() >> STEP_NAME
 		}
@@ -60,7 +62,7 @@ class StepCheckExecutorTest extends Specification {
 		jsonMapper = JsonMapper.builder().build()
 		stepCheckExecutor = new StepCheckExecutor(stepCheckProperties, releaseSnapshotProviderMock, stepDifferencesFinderMock,
 				stepInvestigationFactoryMock, stepInvestigatorMock, stepLogCollectorMock, stepToStepPropertiesProviderStub, stepCheckReportFormatterMock,
-				stepCheckStoreMock, jsonMapper)
+				stepCheckStoreMock, stepCheckCostsMock, jsonMapper)
 	}
 
 	void "does nothing when disabled"() {
@@ -89,6 +91,8 @@ class StepCheckExecutorTest extends Specification {
 		1 * stepDifferencesFinderMock.find(STEP_NAME, VERSION) >> stepDifferences
 		1 * stepInvestigationFactoryMock.create(stepExecution, STEP_NAME, VERSION, stepDifferences) >> stepInvestigation
 		1 * stepInvestigatorMock.investigate(stepInvestigation) >> new InvestigationResult(investigationReport, null, 5, 0.36d)
+		2 * stepCheckCostsMock.total >> 0 >> 0.36d
+		1 * stepCheckCostsMock.add(0.36d)
 		1 * stepLogCollectorMock.patterns >> ['WARN A: #': 2]
 		1 * stepDifferencesFinderMock.markReported(stepDifferences)
 		1 * stepLogCollectorMock.reset()
@@ -135,7 +139,9 @@ class StepCheckExecutorTest extends Specification {
 		boolean secondContinues = stepCheckExecutor.execute(stepExecution)
 
 		then:
+		2 * stepCheckCostsMock.total >> 0 >> 1.2d
 		1 * stepInvestigatorMock.investigate(_ as StepInvestigation) >> InvestigationResult.ofFailure('No answer', 3, 1.2d)
+		1 * stepCheckCostsMock.add(1.2d)
 		0 * stepDifferencesFinderMock.markReported(_)
 		0 * stepLogCollectorMock.reset()
 		2 * stepCheckStoreMock.save(FILE_NAME, _ as byte[]) >> { String name, byte[] content ->

@@ -39,10 +39,10 @@ public class StepCheckExecutor {
 	private final StepToStepPropertiesProvider stepToStepPropertiesProvider;
 	private final StepCheckReportFormatter stepCheckReportFormatter;
 	private final StepCheckStore stepCheckStore;
+	private final StepCheckCosts stepCheckCosts;
 	private final ObjectMapper objectMapper;
 
 	private String firstStepOfProcess;
-	private double totalCost;
 
 	/**
 	 * @return false when the ETL has to stop, because the data has a problem that a change in the code would correct, or a serious one
@@ -75,11 +75,11 @@ public class StepCheckExecutor {
 		InvestigationResult investigationResult;
 		if (stepInvestigation.differenceGroups().isEmpty() && stepInvestigation.logMessages().isEmpty()) {
 			investigationResult = new InvestigationResult(null, null, 0, 0);
-		} else if (totalCost >= stepCheckProperties.getClaude().getMaxTotalCost()) {
+		} else if (stepCheckCosts.getTotal() >= stepCheckProperties.getClaude().getMaxTotalCost()) {
 			investigationResult = InvestigationResult.ofFailure("The cost limit of all checks is reached", 0, 0);
 		} else {
 			investigationResult = stepInvestigator.investigate(stepInvestigation);
-			totalCost += investigationResult.cost();
+			stepCheckCosts.add(investigationResult.cost());
 		}
 		StepCheckResult stepCheckResult = createResult(stepName, stepDifferences, investigationResult);
 		if (stepCheckResult.failure() == null) {
@@ -117,8 +117,8 @@ public class StepCheckExecutor {
 			log.info("Check of step {}: no new differences or messages.", stepName);
 		} else {
 			log.info(String.format("Check of step %s: %s, %d new differences, %.2f USD, %.2f USD in total. %s", stepName,
-					stepCheckResult.report().verdict(), stepCheckResult.differences().size(), stepCheckResult.cost(), totalCost,
-					stepCheckResult.report().summary()));
+					stepCheckResult.report().verdict(), stepCheckResult.differences().size(), stepCheckResult.cost(),
+					stepCheckCosts.getTotal(), stepCheckResult.report().summary()));
 		}
 	}
 

@@ -1,6 +1,8 @@
 package com.cezarykluczynski.stapi.etl.common.service.step.check;
 
+import com.cezarykluczynski.stapi.etl.common.checkpoint.CheckpointProperties;
 import com.cezarykluczynski.stapi.etl.common.service.step.check.investigation.InvestigationReport;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -9,10 +11,13 @@ import java.util.List;
  * Writes the report of a check as text for people, who get it by email.
  */
 @Service
+@RequiredArgsConstructor
 public class StepCheckReportFormatter {
 
 	private static final String PARAGRAPH = "\n\n";
 	private static final String COLON = ": ";
+
+	private final CheckpointProperties checkpointProperties;
 
 	public String format(StepCheckResult stepCheckResult) {
 		InvestigationReport report = stepCheckResult.report();
@@ -23,7 +28,9 @@ public class StepCheckReportFormatter {
 		appendFindings(text, "Needs a change in the code:", report.findings().stream().filter(InvestigationReport.Finding::needsCodeChange).toList());
 		appendFindings(text, "Other findings:", report.findings().stream().filter(finding -> !finding.needsCodeChange()).toList());
 		return text.append(PARAGRAPH).append("All differences: ")
-				.append(StepCheckResult.createFileName(stepCheckResult.stepOrder(), stepCheckResult.stepName())).toString();
+				.append(StepCheckResult.createFileName(stepCheckResult.stepOrder(), stepCheckResult.stepName()))
+				.append("\nTo accept the data as it is: run-etl.sh ").append(checkpointProperties.getRunId()).append(" --accept ")
+				.append(stepCheckResult.stepName()).toString();
 	}
 
 	private static void appendFindings(StringBuilder text, String title, List<InvestigationReport.Finding> findings) {

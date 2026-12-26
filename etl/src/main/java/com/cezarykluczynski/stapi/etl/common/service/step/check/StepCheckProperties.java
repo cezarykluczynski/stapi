@@ -20,6 +20,11 @@ public class StepCheckProperties {
 	private String previousRunId;
 
 	/**
+	 * Step whose check stopped the run, although its data is right: when it runs again, what that check found is not a problem any more.
+	 */
+	private String acceptedStep;
+
+	/**
 	 * For runs without checkpoints in S3: directory in which checks and the records of the release are kept, by run id.
 	 */
 	private String directory;
@@ -91,7 +96,7 @@ public class StepCheckProperties {
 		private double maxCost = 3;
 
 		/**
-		 * USD for all checks of one process; steps after that are not investigated.
+		 * USD for all checks of one run, also when it is resumed; steps after that are not investigated.
 		 */
 		private double maxTotalCost = 60;
 

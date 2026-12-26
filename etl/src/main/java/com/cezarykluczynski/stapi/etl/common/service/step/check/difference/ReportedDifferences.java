@@ -1,5 +1,6 @@
 package com.cezarykluczynski.stapi.etl.common.service.step.check.difference;
 
+import com.cezarykluczynski.stapi.etl.common.service.step.check.AcceptedChecks;
 import com.cezarykluczynski.stapi.etl.common.service.step.check.StepCheckResult;
 import com.cezarykluczynski.stapi.etl.common.service.step.check.StepCheckStore;
 import com.cezarykluczynski.stapi.etl.common.service.step.check.compare.Difference;
@@ -22,6 +23,7 @@ import java.util.Set;
 public class ReportedDifferences {
 
 	private final StepCheckStore stepCheckStore;
+	private final AcceptedChecks acceptedChecks;
 	private final StepToStepPropertiesProvider stepToStepPropertiesProvider;
 	private final ObjectMapper objectMapper;
 
@@ -43,6 +45,10 @@ public class ReportedDifferences {
 	private Set<Difference> load(int stepOrder) {
 		Set<Difference> loadedDifferences = new HashSet<>();
 		stepToStepPropertiesProvider.provide().forEach((stepName, stepProperties) -> {
+			if (stepProperties.getOrder() <= stepOrder) {
+				acceptedChecks.find(stepProperties.getOrder(), stepName)
+						.ifPresent(acceptedCheck -> loadedDifferences.addAll(acceptedCheck.differences()));
+			}
 			if (stepProperties.getOrder() < stepOrder) {
 				stepCheckStore.find(StepCheckResult.createFileName(stepProperties.getOrder(), stepName))
 						.map(content -> objectMapper.readValue(content, StepCheckResult.class))
