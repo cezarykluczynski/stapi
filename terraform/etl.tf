@@ -5,6 +5,7 @@ locals {
   bucket                = data.aws_ssm_parameter.etl_bucket.insecure_value
   bucket_arn            = "arn:aws:s3:::${local.bucket}"
   genderize_api_key_arn = "arn:aws:ssm:${var.region}:${data.aws_caller_identity.current.account_id}:parameter/${var.name}/genderize-api-key"
+  anthropic_api_key_arn = "arn:aws:ssm:${var.region}:${data.aws_caller_identity.current.account_id}:parameter/${var.name}/anthropic-api-key"
 }
 
 data "aws_caller_identity" "current" {}
@@ -48,7 +49,7 @@ data "aws_iam_policy_document" "etl_execution" {
 
   statement {
     actions   = ["ssm:GetParameters"]
-    resources = [local.genderize_api_key_arn]
+    resources = [local.genderize_api_key_arn, local.anthropic_api_key_arn]
   }
 }
 
@@ -117,7 +118,7 @@ resource "aws_ecs_task_definition" "etl" {
     entryPoint = ["bash", "-euc", <<-EOT
       apt-get update -qq
       apt-get install -y -qq --no-install-recommends ca-certificates git > /dev/null
-      git clone --quiet --depth 1 --branch "$STAPI_GIT_REF" https://github.com/cezarykluczynski/stapi.git /stapi
+      git clone --quiet --single-branch --branch "$STAPI_GIT_REF" https://github.com/cezarykluczynski/stapi.git /stapi
       git -C /stapi log -1 --format='Running commit %H'
       exec bash /stapi/docker/etl/run.sh "$@"
     EOT
@@ -128,10 +129,13 @@ resource "aws_ecs_task_definition" "etl" {
     environment = [
       { name = "STAPI_ETL_BUCKET", value = local.bucket },
       { name = "STAPI_GIT_REF", value = var.etl_git_ref },
+      { name = "STAPI_ETL_STEP_CHECK", value = tostring(var.etl_step_check) },
+      { name = "STAPI_ETL_PREVIOUS_RUN_ID", value = var.etl_previous_run_id },
     ]
 
     secrets = [
       { name = "STAPI_GENDERIZE_API_KEY", valueFrom = local.genderize_api_key_arn },
+      { name = "STAPI_ANTHROPIC_API_KEY", valueFrom = local.anthropic_api_key_arn },
     ]
 
     logConfiguration = {

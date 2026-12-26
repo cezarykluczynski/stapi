@@ -26,6 +26,10 @@ for _ in $(seq 60); do
   sleep 1
 done
 psql -q -h 127.0.0.1 -U postgres -d stapi -c 'CREATE SCHEMA stapi'
+# Claude reads the database as this user; a role, unlike rights to tables, does not end up in checkpoints
+STAPI_READER_PASSWORD=$(od -An -N24 -tx1 /dev/urandom | tr -d ' \n')
+export STAPI_READER_PASSWORD
+psql -q -h 127.0.0.1 -U postgres -d stapi <<< "CREATE ROLE reader LOGIN PASSWORD '$STAPI_READER_PASSWORD' IN ROLE pg_read_all_data"
 
 echo "Starting the ETL."
 # shows in the logs how fast the disk fills up

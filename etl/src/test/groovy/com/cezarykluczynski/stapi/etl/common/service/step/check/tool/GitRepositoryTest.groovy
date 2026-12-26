@@ -30,6 +30,11 @@ class GitRepositoryTest extends Specification {
 		gitRepository.search('two', '') == []
 	}
 
+	void "reads commit"() {
+		expect:
+		gitRepository.readCommit() ==~ /[0-9a-f]{7,}/
+	}
+
 	void "reads committed files"() {
 		expect:
 		gitRepository.readFile('src/A.java') == ['one', 'three']

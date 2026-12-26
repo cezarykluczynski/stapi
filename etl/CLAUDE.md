@@ -32,10 +32,10 @@ by hand.
   (`RestoreBeforeSchemaInitializationPostProcessor`), so changesets merged since are applied on top. It refuses a schema
   that already has tables, and never drops one that is not empty.
 - Headless mode (`etl.headless.enabled=true`, `configuration/job/headless`): instead of chaining jobs asynchronously
-  inside a long-running server, `HeadlessEtlRunner` runs the remaining steps one by one (run, validate, back up; a step that fails validation leaves no checkpoint), then
+  inside a long-running server, `HeadlessEtlRunner` runs the remaining steps one by one (run, validate, check, back up; a step that fails validation or its check leaves no checkpoint), then
   the application exits with 0 (all steps done), 2 (a step failed), 3 (a step failed validation), 4
-  (`etl.headless.max-steps` reached, steps remain) or 5 (backup or upload failed, with
-  `etl.backup-after-step.fail-on-error`). An exception at startup exits with 1. Completed steps are skipped, so starting again resumes at the first unfinished step. The HTTP
+  (`etl.headless.max-steps` reached, steps remain), 5 (backup or upload failed, with
+  `etl.backup-after-step.fail-on-error`) or 6 (the check of a step found a problem). An exception at startup exits with 1. Completed steps are skipped, so starting again resumes at the first unfinished step. The HTTP
   API still starts, because validation reads the current names from it (`StepDiffProvider`).
 - Persistent page cache (`etl.persistent-page-cache.enabled`/`.directory`, `mediawiki/cache/persistent`, off by
   default): keeps `action=parse` responses in a local directory between runs. On first use per wiki, every cached page is
@@ -49,6 +49,12 @@ by hand.
   JSON file with what is also logged (diff, validation outcome and limits, page fetches, failures), written to
   `etl.step-report.directory` and uploaded next to the S3 checkpoint. Field names in `StepReport` are a contract; renaming or
   removing one needs a new `formatVersion`.
+- Step checks (`etl.step-check.enabled`, `common/service/step/check`, off by default, only in headless mode): after each step,
+  `StepCheckExecutor` compares all records that the step could have changed with the release (`etl.step-check.release-url`), and lets
+  Claude investigate the new differences and log messages with read-only tools. The run stops when a change in the code would
+  correct the data. Results are saved as `step_NN_<STEP_NAME>.check.json` in S3 or `etl.step-check.directory`; later steps read them to
+  leave out what was already reported, the next run to tell which warnings are new. A check that fails itself never stops the
+  ETL. Every investigated step costs money. The API does not cache records while checks are enabled (`EntitiesCacheService`).
 - A step whose diff is unavailable (stapi.co or the local API cannot be read) is handled like one that failed validation.
 - genderize.io (profile `genderize`, key in `STAPI_GENDERIZE_API_KEY`) has a small quota counted in names. With
   `source.genderize.answers.s3.enabled` (`S3GenderizeAnswersStore`) answers are kept in one JSON object in S3, shared by

@@ -9,6 +9,22 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 public class StepCheckProperties {
 
 	/**
+	 * Whether the data is compared with the release after each step of a headless run, and the differences are investigated by Claude.
+	 */
+	private boolean enabled;
+
+	/**
+	 * Run that made the release, if its step reports and checks are in the same place: they tell when each page was read, and which
+	 * warnings are not new.
+	 */
+	private String previousRunId;
+
+	/**
+	 * For runs without checkpoints in S3: directory in which checks and the records of the release are kept, by run id.
+	 */
+	private String directory;
+
+	/**
 	 * How many records are read from one API at once. More than 10 made stapi.co slower.
 	 */
 	private int parallelRequests = 10;
@@ -73,6 +89,11 @@ public class StepCheckProperties {
 		 * USD for the check of one step.
 		 */
 		private double maxCost = 3;
+
+		/**
+		 * USD for all checks of one process; steps after that are not investigated.
+		 */
+		private double maxTotalCost = 60;
 
 		private double inputPrice = 4;
 

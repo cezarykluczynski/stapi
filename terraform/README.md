@@ -17,12 +17,13 @@ Needs Terraform 1.11 or newer, the AWS CLI and an existing S3 bucket. The Terraf
    IAM user without console access that has only this policy. Create an access key for the user, and set it in the environment
    variables `STAPI_DEPLOY_AWS_ACCESS_KEY_ID` and `STAPI_DEPLOY_AWS_SECRET_ACCESS_KEY`.
 
-2. In the AWS console, region eu-central-1, create two parameters in Systems Manager, Parameter Store:
+2. In the AWS console, region eu-central-1, create these parameters in Systems Manager, Parameter Store:
 
    | Name | Type | Value |
    |---|---|---|
    | `/stapi/etl-bucket` | String | name of the bucket |
    | `/stapi/genderize-api-key` | SecureString | genderize.io API key |
+   | `/stapi/anthropic-api-key` | SecureString | Claude API key, for the checks after each step |
    | `/stapi/alert-email` | String | email address that is told how each run ended |
    | `/stapi/docker-hub-token` | SecureString | Docker Hub personal access token with read and write access |
 
@@ -51,6 +52,11 @@ The script starts the state machine in `state-machine.tf`, which runs the task a
 task is interrupted, for example because it was killed or could not start, it is started again after 10 minutes and continues
 after the last checkpoint, up to 3 times. When a step fails, the run stops, as it would most likely fail again; push a fix, then
 resume the run with the same `RUN_ID`.
+
+After each step, Claude checks the data against stapi.co (see "Step checks" in `etl/CLAUDE.md`), which costs money; the variable
+`etl_step_check` turns this off. When it finds something that a change in the code would correct, the run stops before the
+checkpoint of that step, and the report is in the email. Push a fix and resume the run: the step runs again. The variable
+`etl_previous_run_id` names the run whose data stapi.co serves.
 
 After the last step, the state machine builds the Docker image of the API for x64 and arm64 on CodeBuild
 (`docker/image/build.sh`): it takes the data from the last checkpoint, checks that every search endpoint of both images returns

@@ -14,6 +14,7 @@ import software.amazon.awssdk.services.s3.S3Client;
 import software.amazon.awssdk.services.s3.model.GetObjectRequest;
 import software.amazon.awssdk.services.s3.model.ListObjectsV2Request;
 import software.amazon.awssdk.services.s3.model.ListObjectsV2Response;
+import software.amazon.awssdk.services.s3.model.NoSuchKeyException;
 import software.amazon.awssdk.services.s3.model.PutObjectRequest;
 import software.amazon.awssdk.services.s3.model.S3Object;
 
@@ -118,6 +119,30 @@ public class S3CheckpointStore {
 		log.info("Checkpoint {} downloaded from S3 in {} seconds.", key, stopwatch.elapsed(TimeUnit.SECONDS));
 	}
 
+	/**
+	 * Uploads any other file of the current run.
+	 */
+	public void uploadFile(String name, byte[] content) {
+		s3Client.putObject(PutObjectRequest.builder()
+				.bucket(checkpointS3Properties.getBucket())
+				.key(createRunPrefix() + name)
+				.build(), RequestBody.fromBytes(content));
+	}
+
+	/**
+	 * @return content of a file that was uploaded in the given run, if it exists
+	 */
+	public Optional<byte[]> downloadFile(String runId, String name) {
+		try {
+			return Optional.of(s3Client.getObjectAsBytes(GetObjectRequest.builder()
+					.bucket(checkpointS3Properties.getBucket())
+					.key(createRunPrefix(runId) + name)
+					.build()).asByteArray());
+		} catch (NoSuchKeyException e) {
+			return Optional.empty();
+		}
+	}
+
 	private String createKey(Integer stepOrder, String stepName, String extension) {
 		String fileName = String.format(FILE_NAME_TEMPLATE, StringUtils.leftPad(String.valueOf(stepOrder), PAD_LENGTH, PAD_CHAR), stepName,
 				extension);
@@ -125,7 +150,11 @@ public class S3CheckpointStore {
 	}
 
 	private String createRunPrefix() {
-		return Stream.of(checkpointS3Properties.getPrefix(), checkpointProperties.getRunId())
+		return createRunPrefix(checkpointProperties.getRunId());
+	}
+
+	private String createRunPrefix(String runId) {
+		return Stream.of(checkpointS3Properties.getPrefix(), runId)
 				.filter(StringUtils::isNotBlank)
 				.map(part -> Strings.CS.removeEnd(Strings.CS.removeStart(part, SEPARATOR), SEPARATOR))
 				.collect(Collectors.joining(SEPARATOR)) + SEPARATOR;

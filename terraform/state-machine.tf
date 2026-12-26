@@ -3,7 +3,7 @@
 
 locals {
   # exit codes of docker/etl/run.sh (see HeadlessEtlRunner), and 124 for a timeout; after any other one the run is resumed
-  outcomes = "{'0': 'finished', '2': 'stopped, a step failed', '3': 'stopped, a step did not pass validation', '4': 'paused after MAX_STEPS steps', '124': 'stopped, it took too long'}"
+  outcomes = "{'0': 'finished', '2': 'stopped, a step failed', '3': 'stopped, a step did not pass validation', '4': 'paused after MAX_STEPS steps', '6': 'stopped, the check of a step found a problem', '124': 'stopped, it took too long'}"
 
   max_resumes  = 3
   log_group_id = replace(aws_cloudwatch_log_group.etl.name, "/", "$252F")
@@ -82,6 +82,11 @@ data "aws_iam_policy_document" "etl_state_machine" {
   }
 
   statement {
+    actions   = ["s3:GetObject"]
+    resources = ["${local.bucket_arn}/etl-runs/*/problem.txt"]
+  }
+
+  statement {
     actions   = ["sns:Publish"]
     resources = [aws_sns_topic.alerts.arn]
   }
@@ -110,6 +115,7 @@ resource "aws_sfn_state_machine" "etl" {
           maxSteps = "{% $exists($states.input.maxSteps) ? $states.input.maxSteps : '' %}"
           resumes  = 0
           image    = "not built"
+          problem  = ""
         }
         Next = "CountRunningExecutions"
       }
@@ -215,6 +221,7 @@ resource "aws_sfn_state_machine" "etl" {
             Next      = "WaitBeforeResume"
           },
           { Condition = "{% $exitCode = 0 %}", Next = "BuildImage" },
+          { Condition = "{% $exitCode = 6 %}", Next = "ReadProblem" },
         ]
         Default = "SendEmail"
       }
@@ -223,6 +230,23 @@ resource "aws_sfn_state_machine" "etl" {
         Type    = "Wait"
         Seconds = 600
         Next    = "RunEtl"
+      }
+
+      # written by the ETL when the check of a step stops it
+      ReadProblem = {
+        Type     = "Task"
+        Resource = "arn:aws:states:::aws-sdk:s3:getObject"
+        Arguments = {
+          Bucket = local.bucket
+          Key    = "{% 'etl-runs/' & $runId & '/problem.txt' %}"
+        }
+        Assign = { problem = "{% $states.result.Body %}" }
+        Catch = [{
+          ErrorEquals = ["States.ALL"]
+          Assign      = { problem = "The report could not be read, see the logs." }
+          Next        = "SendEmail"
+        }]
+        Next = "SendEmail"
       }
 
       BuildImage = {
@@ -256,7 +280,8 @@ resource "aws_sfn_state_machine" "etl" {
             " & '\\nAutomatic resumes: ' & $string($resumes)",
             " & ($taskId = '' ? '' : '\\nLogs: ${local.logs_url}' & $taskId)",
             " & ($image = 'failed' ? '\\nImage: failed, see the log group ${aws_cloudwatch_log_group.image.name}' : '')",
-            " & ($image = 'built' ? '\\n\\nThe image is built and tested. To publish it: publish-image.sh ' & $runId : '\\n\\nTo resume: run-etl.sh ' & $runId) %}",
+            " & ($image = 'built' ? '\\n\\nThe image is built and tested. To publish it: publish-image.sh ' & $runId : '\\n\\nTo resume: run-etl.sh ' & $runId)",
+            " & ($problem = '' ? '' : '\\n\\n' & $problem) %}",
           ])
         }
         Next = "IsSuccessful"

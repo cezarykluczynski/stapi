@@ -21,6 +21,18 @@ variable "etl_git_ref" {
   default     = "master"
 }
 
+variable "etl_step_check" {
+  description = "Whether Claude checks the data after each step. Every checked step costs money."
+  type        = bool
+  default     = true
+}
+
+variable "etl_previous_run_id" {
+  description = "Run that made the data served by stapi.co. The checks take from it which warnings are not new."
+  type        = string
+  default     = "test-1"
+}
+
 variable "etl_cpu" {
   description = "1024 is one vCPU."
   type        = number

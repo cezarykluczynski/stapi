@@ -36,6 +36,10 @@ public class GitRepository {
 				.toList();
 	}
 
+	public String readCommit() {
+		return run(0, List.of("rev-parse", "--short", REVISION)).getFirst();
+	}
+
 	public List<String> readFile(String file) {
 		return run(0, List.of("show", REVISION_PREFIX + file));
 	}

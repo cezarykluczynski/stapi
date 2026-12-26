@@ -2,6 +2,7 @@ package com.cezarykluczynski.stapi.etl.configuration.job.headless;
 
 import com.cezarykluczynski.stapi.etl.common.backup.BackupAfterStepExecutor;
 import com.cezarykluczynski.stapi.etl.common.backup.BackupAfterStepProperties;
+import com.cezarykluczynski.stapi.etl.common.service.step.check.StepCheckExecutor;
 import com.cezarykluczynski.stapi.etl.configuration.job.JobBuilder;
 import com.cezarykluczynski.stapi.etl.configuration.job.success.PreviousStepSuccessValidator;
 import lombok.RequiredArgsConstructor;
@@ -23,7 +24,7 @@ import java.util.Comparator;
 
 /**
  * Runs the remaining ETL steps one after another in the calling thread, and stops at the first step that fails or
- * does not pass validation, or after {@code etl.headless.max-steps} steps. The result is available as the exit code; the
+ * does not pass validation or its check, or after {@code etl.headless.max-steps} steps. The result is available as the exit code; the
  * server's main method exits with it.
  */
 @Slf4j
@@ -37,12 +38,14 @@ public class HeadlessEtlRunner implements ApplicationRunner, ExitCodeGenerator {
 	public static final int EXIT_CODE_VALIDATION_FAILED = 3;
 	public static final int EXIT_CODE_STEPS_REMAINING = 4;
 	public static final int EXIT_CODE_BACKUP_FAILED = 5;
+	public static final int EXIT_CODE_CHECK_FAILED = 6;
 
 	private final JobBuilder jobBuilder;
 	private final JobOperator jobOperator;
 	private final BackupAfterStepExecutor backupAfterStepExecutor;
 	private final BackupAfterStepProperties backupAfterStepProperties;
 	private final PreviousStepSuccessValidator previousStepSuccessValidator;
+	private final StepCheckExecutor stepCheckExecutor;
 	private final HeadlessEtlProperties headlessEtlProperties;
 
 	private int exitCode = EXIT_CODE_STEP_FAILED;
@@ -75,22 +78,34 @@ public class HeadlessEtlRunner implements ApplicationRunner, ExitCodeGenerator {
 				log.error("ETL stopped, because job execution {} ended with status {}.", jobExecution.getId(), jobExecution.getStatus());
 				return EXIT_CODE_STEP_FAILED;
 			}
-			String stepName = stepExecution.getStepName();
-			// validated before the backup, so that a step that failed validation leaves no checkpoint, and a resumed run restores
-			// the previous step and runs this one again
-			if (!previousStepSuccessValidator.wasSuccessful(stepExecution)) {
-				log.error("ETL stopped, because step {} was not considered successful by validation.", stepName);
-				return EXIT_CODE_VALIDATION_FAILED;
+			int stepExitCode = validateAndBackUp(stepExecution);
+			if (stepExitCode != EXIT_CODE_COMPLETED) {
+				return stepExitCode;
 			}
-			if (!backupAfterStepExecutor.execute(stepExecution) && backupAfterStepProperties.isFailOnError()) {
-				log.error("ETL stopped, because the backup after step {} failed, and etl.backup-after-step.fail-on-error is set.", stepName);
-				return EXIT_CODE_BACKUP_FAILED;
-			}
-			log.info("Step {} completed and validated.", stepName);
+			log.info("Step {} completed and validated.", stepExecution.getStepName());
 			stepsRun++;
 			job = jobBuilder.buildNext();
 		}
 		log.info("ETL completed, no steps left to run.");
+		return EXIT_CODE_COMPLETED;
+	}
+
+	private int validateAndBackUp(StepExecution stepExecution) {
+		String stepName = stepExecution.getStepName();
+		// validated before the backup, so that a step that failed validation leaves no checkpoint, and a resumed run restores
+		// the previous step and runs this one again
+		if (!previousStepSuccessValidator.wasSuccessful(stepExecution)) {
+			log.error("ETL stopped, because step {} was not considered successful by validation.", stepName);
+			return EXIT_CODE_VALIDATION_FAILED;
+		}
+		if (!stepCheckExecutor.execute(stepExecution)) {
+			log.error("ETL stopped, because the check of step {} found a problem.", stepName);
+			return EXIT_CODE_CHECK_FAILED;
+		}
+		if (!backupAfterStepExecutor.execute(stepExecution) && backupAfterStepProperties.isFailOnError()) {
+			log.error("ETL stopped, because the backup after step {} failed, and etl.backup-after-step.fail-on-error is set.", stepName);
+			return EXIT_CODE_BACKUP_FAILED;
+		}
 		return EXIT_CODE_COMPLETED;
 	}
 

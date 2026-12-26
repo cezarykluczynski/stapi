@@ -1,12 +1,15 @@
 package com.cezarykluczynski.stapi.etl.common.checkpoint
 
+import software.amazon.awssdk.core.ResponseBytes
 import software.amazon.awssdk.core.exception.SdkClientException
 import software.amazon.awssdk.core.sync.RequestBody
 import software.amazon.awssdk.core.sync.ResponseTransformer
 import software.amazon.awssdk.services.s3.S3Client
 import software.amazon.awssdk.services.s3.model.GetObjectRequest
+import software.amazon.awssdk.services.s3.model.GetObjectResponse
 import software.amazon.awssdk.services.s3.model.ListObjectsV2Request
 import software.amazon.awssdk.services.s3.model.ListObjectsV2Response
+import software.amazon.awssdk.services.s3.model.NoSuchKeyException
 import software.amazon.awssdk.services.s3.model.PutObjectRequest
 import software.amazon.awssdk.services.s3.model.PutObjectResponse
 import software.amazon.awssdk.services.s3.model.S3Object
@@ -129,6 +132,35 @@ class S3CheckpointStoreTest extends Specification {
 		1 * s3ClientMock.putObject(_ as PutObjectRequest, _ as RequestBody) >> { throw SdkClientException.create('network') }
 		0 * _
 		!result
+	}
+
+	void "uploads any file of the run"() {
+		when:
+		s3CheckpointStore.uploadFile('release/STAFF.json.gz', 'content'.bytes)
+
+		then:
+		1 * s3ClientMock.putObject(_ as PutObjectRequest, _ as RequestBody) >> { PutObjectRequest putObjectRequest, RequestBody requestBody ->
+			assert putObjectRequest.key() == '2026-12/release/STAFF.json.gz'
+			assert requestBody.contentStreamProvider().newStream().text == 'content'
+			PutObjectResponse.builder().build()
+		}
+		0 * _
+	}
+
+	void "downloads file of any run, if it exists"() {
+		when:
+		Optional<byte[]> existing = s3CheckpointStore.downloadFile('2026-11', 'file.json')
+		Optional<byte[]> missing = s3CheckpointStore.downloadFile('2026-10', 'file.json')
+
+		then:
+		1 * s3ClientMock.getObjectAsBytes({ GetObjectRequest request -> request.key() == '2026-11/file.json' } as GetObjectRequest) >>
+				ResponseBytes.fromByteArray(GetObjectResponse.builder().build(), 'content'.bytes)
+		1 * s3ClientMock.getObjectAsBytes({ GetObjectRequest request -> request.key() == '2026-10/file.json' } as GetObjectRequest) >> {
+			throw NoSuchKeyException.builder().build()
+		}
+		0 * _
+		new String(existing.get()) == 'content'
+		missing.empty
 	}
 
 	void "finds no checkpoint when the run has none"() {

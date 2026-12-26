@@ -11,7 +11,7 @@ public record InvestigationResult(InvestigationReport report, String failure, in
 		return new InvestigationResult(report, null, requests, cost);
 	}
 
-	static InvestigationResult ofFailure(String failure, int requests, double cost) {
+	public static InvestigationResult ofFailure(String failure, int requests, double cost) {
 		return new InvestigationResult(null, failure, requests, cost);
 	}
 

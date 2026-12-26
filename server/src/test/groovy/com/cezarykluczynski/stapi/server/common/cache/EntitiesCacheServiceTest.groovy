@@ -24,7 +24,8 @@ class EntitiesCacheServiceTest extends Specification {
 		cacheUidExtractorMock = Mock()
 		uidGeneratorMock = Mock()
 		cacheableClassForFullEntitiesSearchProviderMock = Mock()
-		entitiesCacheService = new EntitiesCacheService(cacheUidExtractorMock, uidGeneratorMock, cacheableClassForFullEntitiesSearchProviderMock)
+		entitiesCacheService = new EntitiesCacheService(cacheUidExtractorMock, uidGeneratorMock, cacheableClassForFullEntitiesSearchProviderMock,
+				false)
 	}
 
 	void "response is not cacheable when UID is not present in request"() {
@@ -36,6 +37,19 @@ class EntitiesCacheServiceTest extends Specification {
 
 		then:
 		1 * cacheUidExtractorMock.extractUid(staffRequestDTO) >> Optional.empty()
+		0 * _
+		!cacheable
+	}
+
+	void "response is not cacheable when steps are checked, as records change between checks"() {
+		given:
+		entitiesCacheService = new EntitiesCacheService(cacheUidExtractorMock, uidGeneratorMock, cacheableClassForFullEntitiesSearchProviderMock,
+				true)
+
+		when:
+		boolean cacheable = entitiesCacheService.isCacheable(new TitleRequestDTO(uid: UID))
+
+		then:
 		0 * _
 		!cacheable
 	}
