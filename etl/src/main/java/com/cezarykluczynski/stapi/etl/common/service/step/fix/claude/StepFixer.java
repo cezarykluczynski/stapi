@@ -38,6 +38,7 @@ public class StepFixer {
 	private static final String TOOL_USE = "tool_use";
 	private static final String END_TURN = "end_turn";
 	private static final int MAX_REMINDERS = 2;
+	private static final int MAX_LOGGED_INPUT_LENGTH = 300;
 	private static final int MAX_REASON_LENGTH = 2000;
 	private static final double COST_WARNING_SHARE = 0.75;
 
@@ -76,6 +77,8 @@ public class StepFixer {
 			if (TOOL_USE.equals(claudeReply.stopReason())) {
 				List<ClaudeReply.ToolAnswer> toolAnswers = new ArrayList<>();
 				for (ClaudeReply.ToolCall toolCall : claudeReply.toolCalls()) {
+					log.info("Claude uses {} with {}.", toolCall.name(),
+							StringUtils.abbreviate(String.valueOf(toolCall.input()), MAX_LOGGED_INPUT_LENGTH));
 					toolAnswers.add(switch (toolCall.name()) {
 						case SUBMIT_FIX -> submit(toolCall, fixTask, progress);
 						case REPORT_NO_FIX -> reportNoFix(toolCall, progress);
