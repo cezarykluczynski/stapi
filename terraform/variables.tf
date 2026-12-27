@@ -27,6 +27,12 @@ variable "etl_step_check" {
   default     = true
 }
 
+variable "etl_step_fix" {
+  description = "Whether Claude writes a correction after a check stopped the run. Every correction costs money."
+  type        = bool
+  default     = true
+}
+
 variable "etl_previous_run_id" {
   description = "Run that made the data served by stapi.co. The checks take from it which warnings are not new."
   type        = string

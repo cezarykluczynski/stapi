@@ -30,7 +30,7 @@ import java.util.SortedMap;
 @ConditionalOnProperty(value = "etl.checkpoint.s3.enabled", havingValue = "true")
 public class RunGenderizeAnswersStore implements InitializingBean {
 
-	private static final String FILE_NAME = "genderize-answers.json";
+	public static final String FILE_NAME = "genderize-answers.json";
 	private static final TypeReference<Map<String, NameGenderDTO>> ANSWERS_TYPE = new TypeReference<>() {
 	};
 

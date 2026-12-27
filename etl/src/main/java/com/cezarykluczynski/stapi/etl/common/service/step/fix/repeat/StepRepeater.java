@@ -34,6 +34,7 @@ public class StepRepeater {
 	private final StepToStepPropertiesProvider stepToStepPropertiesProvider;
 	private final SandboxBuild sandboxBuild;
 	private final SandboxDatabase sandboxDatabase;
+	private final SandboxSourceData sandboxSourceData;
 	private final SandboxApplication sandboxApplication;
 	private final StepDifferencesFinder stepDifferencesFinder;
 	private final ReleaseSnapshotProvider releaseSnapshotProvider;
@@ -78,6 +79,7 @@ public class StepRepeater {
 		log.info("Repeating {} to {} with {}.", firstStep, stepName, applicationFile);
 		sandboxApplication.stopServer();
 		sandboxDatabase.restoreBefore(firstStepOrder);
+		sandboxSourceData.restore();
 		SandboxResult sandboxResult = sandboxApplication.runSteps(applicationFile, fixTask.check().stepOrder() - firstStepOrder + 1);
 		if (sandboxResult.exitCode() == null || !SUCCESSFUL.contains(sandboxResult.exitCode())) {
 			return createFailure(firstStep, describeFailure(sandboxResult), sandboxResult.output());

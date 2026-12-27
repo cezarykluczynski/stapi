@@ -128,6 +128,10 @@ public class PersistentPageCache implements StepLogger {
 			log.info("Persistent page cache for {} is empty", mediaWikiSource);
 			return manifest;
 		}
+		if (!persistentPageCacheProperties.isValidated()) {
+			log.info("Using {} pages in persistent page cache for {} without validation", manifest.size(), mediaWikiSource);
+			return manifest;
+		}
 		log.info("Validating {} pages in persistent page cache for {}", manifest.size(), mediaWikiSource);
 		Set<String> stale = persistentPageCacheValidator.findStale(mediaWikiSource, manifest);
 		for (String title : stale) {

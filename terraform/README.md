@@ -1,8 +1,8 @@
 # ETL on AWS
 
 Runs all ETL steps in one private Fargate task. The task starts from a public PostgreSQL image, clones and builds this
-repository (`docker/etl/run.sh`), and keeps checkpoints, step reports and cached wiki pages in S3. Nothing runs between ETL
-runs.
+repository (`docker/etl/run.sh`), and keeps checkpoints, step reports and cached wiki pages in S3. When the check of a step stops
+the run, Claude writes a correction, which becomes a pull request. Nothing runs between ETL runs.
 
 This repository is public. The name of the bucket, the account ID and plan output stay out of it. Settings that are not public
 are kept in the SSM Parameter Store of the AWS account, not in local files. Terraform is applied only by the maintainer, from
@@ -23,7 +23,7 @@ Needs Terraform 1.11 or newer, the AWS CLI and an existing S3 bucket. The Terraf
    |---|---|---|
    | `/stapi/etl-bucket` | String | name of the bucket |
    | `/stapi/genderize-api-key` | SecureString | genderize.io API key |
-   | `/stapi/anthropic-api-key` | SecureString | Claude API key, for the checks after each step |
+   | `/stapi/anthropic-api-key` | SecureString | Claude API key, for the checks after each step and for corrections |
    | `/stapi/alert-email` | String | email address that is told how each run ended |
    | `/stapi/docker-hub-token` | SecureString | Docker Hub personal access token with read and write access |
    | `/stapi/github-app-client-id` | String | client ID of the GitHub App, see "GitHub App" |
@@ -84,9 +84,22 @@ resume the run with the same `RUN_ID`.
 
 After each step, Claude checks the data against stapi.co (see "Step checks" in `etl/CLAUDE.md`), which costs money; the variable
 `etl_step_check` turns this off. When it finds something that a change in the code would correct, the run stops before the
-checkpoint of that step, and the report is in the email. Push a fix and resume the run: the step runs again. If the data is right as
-it is, resume the run with `--accept` and the name of the step: its check then stops the run only for something that was not in the
-report. The variable `etl_previous_run_id` names the run whose data stapi.co serves.
+checkpoint of that step, and Claude writes a correction in a second task (`fix.tf`; see "Corrections" in `etl/CLAUDE.md`):
+
+1. Once the correction is proven, it becomes a pull request, and an email has the link and the report. At the top, the pull request lists
+   added lines that use the network, files, settings, keys or other programs. Read the whole change before you merge it: the merged
+   code runs with the keys of the ETL. Do not run it on your own computer before that either, as it could read your keys there.
+2. After the merge, the run goes on by itself within about 15 minutes, with the corrected step.
+3. When you close the pull request without a merge, or do not merge it in 7 days, the run stops, and an email tells so. Until then the
+   execution of the state machine is still running, and no other run can start.
+
+When the second task cannot start, for example because a download failed, it is tried again up to 3 times, like the ETL itself.
+Without a proven correction, the email has the reason. Push a fix and resume the run: the step runs again. One correction costs at
+most about 10 USD, and all of a run about 50 USD (`etl.step-fix.*`); the variable `etl_step_fix` turns them off.
+
+If the data is right as it is, close the pull request if there is one, wait for the email, and resume the run with `--accept` and
+the name of the step: its check then stops the run only for something that was not in the report. The variable
+`etl_previous_run_id` names the run whose data stapi.co serves.
 
 After the last step, the state machine builds the Docker image of the API for x64 and arm64 on CodeBuild
 (`docker/image/build.sh`): it takes the data from the last checkpoint, checks that every search endpoint of both images returns
@@ -99,8 +112,8 @@ the maintainer runs:
 
 If only the image build failed, `./run-etl.sh RUN_ID` repeats it, as there are no ETL steps left to run.
 
-A proven correction (see "Corrections" in `etl/CLAUDE.md`) is in the bucket under `etl-runs/RUN_ID/fixes/`. This opens a pull request with it
-(`docker/fix/publish.sh`), or finds the one that already exists:
+If only opening the pull request failed, this tries it again (`docker/fix/publish.sh`), or finds the one that already exists. The
+correction is in the bucket under `etl-runs/RUN_ID/fixes/`. After the merge, resume the run yourself:
 
 ```bash
 ./publish-fix.sh test-1 step_28_CREATE_MAGAZINES/1

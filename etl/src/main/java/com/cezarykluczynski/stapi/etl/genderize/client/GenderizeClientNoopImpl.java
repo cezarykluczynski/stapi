@@ -6,7 +6,7 @@ import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Service;
 
 @Service
-@Profile(SpringProfile.GENDERIZE_NOT)
+@Profile(SpringProfile.GENDERIZE_AND_REPEAT_NOT)
 public class GenderizeClientNoopImpl implements GenderizeClient {
 
 	@Override

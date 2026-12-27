@@ -1,5 +1,7 @@
-# Opens a pull request on GitHub with a correction that Claude wrote after a check stopped the ETL. This is a separate project,
-# because the task that makes corrections runs code written by Claude, and must not have access to the key of the GitHub App.
+# After a check stopped the ETL, three separate parts, started by the state machine:
+# - a Fargate task in which Claude corrects the code; it runs code written by Claude, so it has no access to the key of the GitHub App,
+# - a CodeBuild project that opens a pull request with the correction, and does not run anything from it,
+# - a function that tells whether the pull request was merged.
 
 locals {
   parameters_arn = "arn:aws:ssm:${var.region}:${data.aws_caller_identity.current.account_id}:parameter/${var.name}"
@@ -8,6 +10,84 @@ locals {
 resource "aws_cloudwatch_log_group" "fix" {
   name              = "/${var.name}/fix"
   retention_in_days = 90
+}
+
+# Used by the task that makes corrections. Unlike the ETL, it cannot change checkpoints and cached pages.
+resource "aws_iam_role" "fix" {
+  name               = "${var.name}-fix"
+  assume_role_policy = data.aws_iam_policy_document.ecs_tasks_assume_role.json
+}
+
+data "aws_iam_policy_document" "fix" {
+  statement {
+    actions   = ["s3:ListBucket"]
+    resources = [local.bucket_arn]
+  }
+
+  statement {
+    actions = ["s3:GetObject"]
+    resources = [
+      "${local.bucket_arn}/etl-runs/*",
+      "${local.bucket_arn}/genderize/*",
+      "${local.bucket_arn}/page-cache/*",
+    ]
+  }
+
+  statement {
+    actions   = ["s3:PutObject"]
+    resources = ["${local.bucket_arn}/etl-runs/*/fixes/*"]
+  }
+}
+
+resource "aws_iam_role_policy" "fix" {
+  name   = "s3"
+  role   = aws_iam_role.fix.id
+  policy = data.aws_iam_policy_document.fix.json
+}
+
+resource "aws_ecs_task_definition" "fix" {
+  family                   = "${var.name}-fix"
+  requires_compatibilities = ["FARGATE"]
+  network_mode             = "awsvpc"
+  cpu                      = var.etl_cpu
+  memory                   = var.etl_memory
+  execution_role_arn       = aws_iam_role.etl_execution.arn
+  task_role_arn            = aws_iam_role.fix.arn
+
+  ephemeral_storage {
+    size_in_gib = var.etl_disk
+  }
+
+  runtime_platform {
+    operating_system_family = "LINUX"
+    cpu_architecture        = "X86_64"
+  }
+
+  container_definitions = jsonencode([{
+    name       = "fix"
+    image      = var.etl_image
+    essential  = true
+    entryPoint = local.container_entry_point
+
+    # STAPI_ETL_RUN_ID is given when the task is started
+    environment = [
+      { name = "STAPI_ETL_FIX", value = "true" },
+      { name = "STAPI_ETL_BUCKET", value = local.bucket },
+      { name = "STAPI_GIT_REF", value = var.etl_git_ref },
+      { name = "STAPI_ETL_PREVIOUS_RUN_ID", value = var.etl_previous_run_id },
+    ]
+
+    secrets = [{ name = "STAPI_ANTHROPIC_API_KEY", valueFrom = local.anthropic_api_key_arn }]
+
+    logConfiguration = {
+      logDriver = "awslogs"
+      options = {
+        awslogs-group         = aws_cloudwatch_log_group.fix.name
+        awslogs-region        = var.region
+        awslogs-stream-prefix = "fix"
+      }
+    }
+  }])
 }
 
 resource "aws_iam_role" "fix_publish" {
@@ -43,7 +123,7 @@ resource "aws_iam_role_policy" "fix_publish" {
   policy = data.aws_iam_policy_document.fix_publish.json
 }
 
-# Started by publish-fix.sh, which gives STAPI_ETL_RUN_ID and STAPI_FIX
+# Started by the state machine or publish-fix.sh, which give STAPI_ETL_RUN_ID and STAPI_FIX
 resource "aws_codebuild_project" "fix_publish" {
   name           = "${var.name}-fix-publish"
   service_role   = aws_iam_role.fix_publish.arn
@@ -103,5 +183,58 @@ resource "aws_codebuild_project" "fix_publish" {
       group_name  = aws_cloudwatch_log_group.fix.name
       stream_name = "publish"
     }
+  }
+}
+
+data "aws_iam_policy_document" "lambda_assume_role" {
+  statement {
+    actions = ["sts:AssumeRole"]
+
+    principals {
+      type        = "Service"
+      identifiers = ["lambda.amazonaws.com"]
+    }
+  }
+}
+
+resource "aws_iam_role" "pull_request_state" {
+  name               = "${var.name}-pull-request-state"
+  assume_role_policy = data.aws_iam_policy_document.lambda_assume_role.json
+}
+
+data "aws_iam_policy_document" "pull_request_state" {
+  statement {
+    actions   = ["logs:CreateLogStream", "logs:PutLogEvents"]
+    resources = ["${aws_cloudwatch_log_group.fix.arn}:*"]
+  }
+}
+
+resource "aws_iam_role_policy" "pull_request_state" {
+  name   = "logs"
+  role   = aws_iam_role.pull_request_state.id
+  policy = data.aws_iam_policy_document.pull_request_state.json
+}
+
+data "archive_file" "pull_request_state" {
+  type             = "zip"
+  source_file      = "${path.module}/lambda/pull_request_state.py"
+  output_path      = "${path.module}/.terraform/pull_request_state.zip"
+  output_file_mode = "0644"
+}
+
+resource "aws_lambda_function" "pull_request_state" {
+  function_name    = "${var.name}-pull-request-state"
+  role             = aws_iam_role.pull_request_state.arn
+  runtime          = "python3.13"
+  architectures    = ["arm64"]
+  handler          = "pull_request_state.handler"
+  timeout          = 30
+  filename         = data.archive_file.pull_request_state.output_path
+  source_code_hash = data.archive_file.pull_request_state.output_base64sha256
+  depends_on       = [aws_iam_role_policy.pull_request_state]
+
+  logging_config {
+    log_format = "Text"
+    log_group  = aws_cloudwatch_log_group.fix.name
   }
 }

@@ -25,4 +25,9 @@ public class PersistentPageCacheProperties {
 	 */
 	private String directory;
 
+	/**
+	 * Whether pages that changed on the wiki since they were fetched are fetched again. Turned off to run a step again with the same pages.
+	 */
+	private boolean validated = true;
+
 }

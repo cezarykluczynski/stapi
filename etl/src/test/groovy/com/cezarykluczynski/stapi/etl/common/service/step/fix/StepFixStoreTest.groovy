@@ -15,6 +15,7 @@ class StepFixStoreTest extends AbstractFixTaskTest {
 	void "saves a correction under the next number"() {
 		given:
 		String json = null
+		String latest = null
 
 		when:
 		stepFixStore.save(result(successful), patch)
@@ -24,8 +25,13 @@ class StepFixStoreTest extends AbstractFixTaskTest {
 		1 * stepCheckStoreMock.find(FOLDER + '2/fix.json') >> Optional.empty()
 		(patch ? 1 : 0) * stepCheckStoreMock.save(FOLDER + '2/fix.' + extension, 'patch'.bytes)
 		1 * stepCheckStoreMock.save(FOLDER + '2/fix.json', _ as byte[]) >> { String name, byte[] content -> json = new String(content) }
+
+		then: 'the summary follows, so it never names a correction that is not there'
+		1 * stepCheckStoreMock.save('fixes/latest.json', _ as byte[]) >> { String name, byte[] content -> latest = new String(content) }
 		0 * _
 		json.contains('CREATE_MAGAZINES')
+		latest.contains('"fix":"step_28_CREATE_MAGAZINES/2"')
+		latest.contains('"successful":' + successful)
 
 		where:
 		successful | patch   | extension

@@ -42,6 +42,11 @@ public class StepFixProperties {
 	 */
 	private Map<String, String> sandboxEnvironment = Map.of();
 
+	/**
+	 * Whether steps are repeated with the wiki pages and genderize.io answers that the run has in S3. Otherwise they are expected in the sandbox.
+	 */
+	private boolean sourceDataInS3;
+
 	private String psqlPath = "psql";
 
 	/**

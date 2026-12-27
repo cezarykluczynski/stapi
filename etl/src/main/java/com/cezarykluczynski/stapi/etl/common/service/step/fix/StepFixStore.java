@@ -10,13 +10,14 @@ import java.nio.charset.StandardCharsets;
 import java.util.stream.IntStream;
 
 /**
- * Keeps corrections in the folder of the run: fixes/STEP/NUMBER/fix.json and fix.patch.
+ * Keeps corrections in the folder of the run: fixes/STEP/NUMBER/fix.json and fix.patch, and which one is the last in fixes/latest.json.
  */
 @Service
 @RequiredArgsConstructor
 public class StepFixStore {
 
 	private static final String JSON = "json";
+	private static final String LATEST = "fixes/latest.json";
 
 	private final StepCheckStore stepCheckStore;
 	private final StepFixCosts stepFixCosts;
@@ -41,6 +42,8 @@ public class StepFixStore {
 		}
 		stepCheckStore.save(createName(stepFixResult.stepOrder(), stepFixResult.stepName(), number, JSON),
 				objectMapper.writerWithDefaultPrettyPrinter().writeValueAsBytes(stepFixResult));
+		stepCheckStore.save(LATEST, objectMapper.writeValueAsBytes(new LatestFix(createFolder(stepFixResult.stepOrder(), stepFixResult.stepName(),
+				number), stepFixResult.successful(), stepFixResult.title(), stepFixResult.reason())));
 	}
 
 	public double getTotalCost() {
@@ -58,7 +61,11 @@ public class StepFixStore {
 	}
 
 	private static String createName(int stepOrder, String stepName, int number, String extension) {
-		return String.format("fixes/step_%02d_%s/%d/fix.%s", stepOrder, stepName, number, extension);
+		return String.format("fixes/%s/fix.%s", createFolder(stepOrder, stepName, number), extension);
+	}
+
+	private static String createFolder(int stepOrder, String stepName, int number) {
+		return String.format("step_%02d_%s/%d", stepOrder, stepName, number);
 	}
 
 }

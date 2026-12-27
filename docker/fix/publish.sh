@@ -24,6 +24,9 @@ max_patch_size=200000
 path_pattern='^(etl/src|model/src/main/java|model/src/test|util/src)(/[A-Za-z0-9_-]+)+\.(java|groovy|json|txt|xml|html)$'
 forbidden_path_pattern='/step/(check|fix)/|/step-(check|fix)/|/StepSuccessParametersProvider'
 secret_pattern='(AKIA|ASIA)[A-Z0-9]{16}|sk-ant-|gh[a-z]_[A-Za-z0-9]{20}|github_pat_|dckr_pat_|PRIVATE KEY'
+# added lines worth a closer look before the merge; only a help for the reader, as it is easy to get around
+risky_pattern='getenv|getProperty|Environment\b|ProcessBuilder|ProcessHandle|Runtime\b|\bexec\(|["\x27\]]\.execute\(|java\.(net|io|nio)\b|\bnew (File|URL|URI)\b|\b(Files|Path|Paths)\.|Socket|URLConnection|Http[A-Z]?[a-z]*Client|Rest(Template|Client)|WebClient|https?://|S3Client|awssdk|anthropic|[Cc]redential|[Pp]assword|[Ss]ecret|[Aa]pi_?[Kk]ey|@Value|\$\{[a-z]+[.-]|Class\.forName|ClassLoader|java\.lang\.(reflect|invoke)|\bset(Accessible|Property)\b|ScriptEngine|GroovyShell|\bEval\.|ObjectInputStream|Base64|JdbcTemplate|createNativeQuery|System\.(exit|load)|\\u+[0-9A-Fa-f]{4}|[\x{AD}\x{200B}-\x{200F}\x{202A}-\x{202E}\x{2060}-\x{206F}\x{FEFF}]'
+max_risky_lines=40
 email_pattern='[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}'
 
 fail() {
@@ -80,6 +83,36 @@ done < <(git diff --cached --raw --no-renames --no-abbrev -z)
 [[ $'\n'$(git diff --cached --numstat) != *$'\n-'* ]] || fail "The patch has binary files."
 [[ $(printf '%s\n' "${changed_files[@]}" | sort) == "$(read_fix '.changedFiles[]' | sort)" ]] || fail "The patch and fix.json name different files."
 
+# PATH:LINE and the text of each added line, with a tab in between; by the numbers in the hunk headers, as a line can look like a header
+git diff --cached --unified=0 --no-renames --no-color --no-ext-diff | awk '
+  added > 0 && /^\+/ { print path ":" line++ "\t" substr($0, 2); added--; next }
+  removed > 0 && /^-/ { removed--; next }
+  /^\+\+\+ b\// { path = substr($0, 7); sub(/\t$/, "", path) }
+  /^@@ / {
+    split(substr($2, 2), old, ","); split(substr($3, 2), new, ",")
+    removed = old[2] == "" ? 1 : old[2]; line = new[1]; added = new[2] == "" ? 1 : new[2]
+  }' > "$temporary_directory/added.txt"
+grep -aP "\t.*($risky_pattern)" "$temporary_directory/added.txt" > "$temporary_directory/risky.txt" || [[ $? == 1 ]]
+risky_count=$(wc -l < "$temporary_directory/risky.txt")
+if ((risky_count)); then
+  echo "Lines to look at closely: $risky_count."
+  {
+    echo "> [!WARNING]"
+    echo "> $risky_count added lines may use the network, files, settings, keys or other programs, or hide something. After the merge, this code" \
+      "runs with the keys of the ETL, so look at them closely."
+    echo
+    echo "~~~~text"
+    # invisible characters are shown as their code
+    head -n "$max_risky_lines" "$temporary_directory/risky.txt" | cut -c 1-300 | tr '\t' ' ' |
+      perl -CS -pe 's/([\x{AD}\x{200B}-\x{200F}\x{202A}-\x{202E}\x{2060}-\x{206F}\x{FEFF}])/sprintf("<U+%04X>", ord($1))/ge'
+    echo "~~~~"
+    ((risky_count <= max_risky_lines)) || echo "The list has only the first $max_risky_lines."
+    echo
+  } > "$temporary_directory/body.md"
+else
+  : > "$temporary_directory/body.md"
+fi
+
 # shellcheck disable=SC2016 # not for the shell, but for jq
 read_fix '
   def short: tostring | gsub("\\s+"; " ") | if length > 200 then .[:200] + "..." else . end;
@@ -96,7 +129,9 @@ read_fix '
   (.proof.otherChanges | list("Other data that is different with this change")),
   (.proof.otherCorrections | list("Other differences that are gone with this change")),
   (if .notCorrected == [] then empty else "", "## Not corrected", "", (.notCorrected[] | "- \(.group): \(.reason | short)") end)
-' > "$temporary_directory/body.md"
+' >> "$temporary_directory/body.md"
+((risky_count)) || cat >> "$temporary_directory/body.md" <<< "
+A simple search for added lines that use the network, files, settings, keys or other programs found none. It does not replace reading the change."
 cat >> "$temporary_directory/body.md" <<< "
 ---
 Written by Claude after the check of step $step_name stopped the ETL run $run_id ($(read_fix '"\(.requests) requests, \(.cost * 100 | round / 100) USD"')). The proof was made by a script, not by Claude."
@@ -157,5 +192,5 @@ if [[ -z $pull_request ]]; then
   pull_request=$(jq -n --arg title "$title" --arg head "$branch" --arg base "$base_branch" --rawfile body "$temporary_directory/harmless-body.md" \
     '{title: $title, head: $head, base: $base, body: $body[:60000]}' | call_api POST "/repos/$repository/pulls" "$token")
 fi
-jq --arg branch "$branch" '{number, url: .html_url, branch: $branch}' <<< "$pull_request" > "$directory/pull-request.json"
+jq --arg branch "$branch" --argjson risky "$risky_count" '{number, url: .html_url, branch: $branch, linesToCheck: $risky}' <<< "$pull_request" > "$directory/pull-request.json"
 echo "Pull request: $(jq -r .url "$directory/pull-request.json")"

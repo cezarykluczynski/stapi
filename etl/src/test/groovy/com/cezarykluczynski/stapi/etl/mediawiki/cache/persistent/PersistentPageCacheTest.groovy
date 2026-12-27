@@ -59,6 +59,20 @@ class PersistentPageCacheTest extends Specification {
 		pageBody == null
 	}
 
+	void "uses all cached pages when they are not validated"() {
+		given:
+		PersistentPageCache persistentPageCache = createCache(new PersistentPageCacheProperties(enabled: true, directory: 'cache', validated: false))
+
+		when:
+		String pageBody = persistentPageCache.get(TITLE, MEDIA_WIKI_SOURCE)
+
+		then:
+		1 * persistentPageCacheStoreMock.loadManifest(MEDIA_WIKI_SOURCE) >> [(TITLE): FETCH_START]
+		1 * persistentPageCacheStoreMock.loadPage(MEDIA_WIKI_SOURCE, TITLE) >> PAGE_BODY
+		0 * _
+		pageBody == PAGE_BODY
+	}
+
 	void "on first use for a source, validates cached pages and removes stale ones"() {
 		given:
 		PersistentPageCache persistentPageCache = createEnabledCache()

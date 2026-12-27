@@ -81,7 +81,7 @@
       "Effect": "Allow",
       "Action": "iam:PassRole",
       "Resource": "arn:aws:iam::*:role/stapi-*",
-      "Condition": { "StringEquals": { "iam:PassedToService": ["codebuild.amazonaws.com", "ecs-tasks.amazonaws.com", "states.amazonaws.com"] } }
+      "Condition": { "StringEquals": { "iam:PassedToService": ["codebuild.amazonaws.com", "ecs-tasks.amazonaws.com", "lambda.amazonaws.com", "states.amazonaws.com"] } }
     },
     {
       "Sid": "FirstEcsCluster",
@@ -156,6 +156,23 @@
         "codebuild:ListBuildsForProject"
       ],
       "Resource": "arn:aws:codebuild:eu-central-1:*:project/stapi-*"
+    },
+    {
+      "Sid": "Functions",
+      "Effect": "Allow",
+      "Action": [
+        "lambda:CreateFunction",
+        "lambda:DeleteFunction",
+        "lambda:GetFunction",
+        "lambda:GetFunctionCodeSigningConfig",
+        "lambda:ListVersionsByFunction",
+        "lambda:UpdateFunctionCode",
+        "lambda:UpdateFunctionConfiguration",
+        "lambda:TagResource",
+        "lambda:UntagResource",
+        "lambda:ListTags"
+      ],
+      "Resource": "arn:aws:lambda:eu-central-1:*:function:stapi-*"
     },
     {
       "Sid": "Alerts",

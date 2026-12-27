@@ -6,6 +6,17 @@ locals {
   bucket_arn            = "arn:aws:s3:::${local.bucket}"
   genderize_api_key_arn = "arn:aws:ssm:${var.region}:${data.aws_caller_identity.current.account_id}:parameter/${var.name}/genderize-api-key"
   anthropic_api_key_arn = "arn:aws:ssm:${var.region}:${data.aws_caller_identity.current.account_id}:parameter/${var.name}/anthropic-api-key"
+
+  container_entry_point = ["bash", "-euc", <<-EOT
+    trap 'exit 75' ERR
+    apt-get update -qq
+    apt-get install -y -qq --no-install-recommends ca-certificates git > /dev/null
+    git clone --quiet --single-branch --branch "$STAPI_GIT_REF" https://github.com/cezarykluczynski/stapi.git /stapi
+    git -C /stapi log -1 --format='Running commit %H'
+    exec bash /stapi/docker/etl/run.sh "$@"
+  EOT
+    , "etl"
+  ]
 }
 
 data "aws_caller_identity" "current" {}
@@ -35,7 +46,7 @@ data "aws_iam_policy_document" "ecs_tasks_assume_role" {
   }
 }
 
-# Used by ECS to start the task
+# Used by ECS to start the tasks, also the one in fix.tf
 resource "aws_iam_role" "etl_execution" {
   name               = "${var.name}-etl-execution"
   assume_role_policy = data.aws_iam_policy_document.ecs_tasks_assume_role.json
@@ -44,7 +55,7 @@ resource "aws_iam_role" "etl_execution" {
 data "aws_iam_policy_document" "etl_execution" {
   statement {
     actions   = ["logs:CreateLogStream", "logs:PutLogEvents"]
-    resources = ["${aws_cloudwatch_log_group.etl.arn}:*"]
+    resources = ["${aws_cloudwatch_log_group.etl.arn}:*", "${aws_cloudwatch_log_group.fix.arn}:*"]
   }
 
   statement {
@@ -111,19 +122,10 @@ resource "aws_ecs_task_definition" "etl" {
   }
 
   container_definitions = jsonencode([{
-    name      = "etl"
-    image     = var.etl_image
-    essential = true
-
-    entryPoint = ["bash", "-euc", <<-EOT
-      apt-get update -qq
-      apt-get install -y -qq --no-install-recommends ca-certificates git > /dev/null
-      git clone --quiet --single-branch --branch "$STAPI_GIT_REF" https://github.com/cezarykluczynski/stapi.git /stapi
-      git -C /stapi log -1 --format='Running commit %H'
-      exec bash /stapi/docker/etl/run.sh "$@"
-    EOT
-      , "etl"
-    ]
+    name       = "etl"
+    image      = var.etl_image
+    essential  = true
+    entryPoint = local.container_entry_point
 
     # STAPI_ETL_RUN_ID, and optionally STAPI_ETL_MAX_STEPS and STAPI_ETL_ACCEPTED_STEP, are given when the task is started
     environment = [

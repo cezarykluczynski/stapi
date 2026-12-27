@@ -25,11 +25,12 @@ class StepRepeaterTest extends Specification {
 	StepToStepPropertiesProvider stepToStepPropertiesProvider = Stub()
 	SandboxBuild sandboxBuildMock = Mock()
 	SandboxDatabase sandboxDatabaseMock = Mock()
+	SandboxSourceData sandboxSourceDataMock = Mock()
 	SandboxApplication sandboxApplicationMock = Mock()
 	StepDifferencesFinder stepDifferencesFinderMock = Mock()
 	ReleaseSnapshotProvider releaseSnapshotProviderMock = Mock()
-	StepRepeater stepRepeater = new StepRepeater(stepToStepPropertiesProvider, sandboxBuildMock, sandboxDatabaseMock, sandboxApplicationMock,
-			stepDifferencesFinderMock, releaseSnapshotProviderMock, new RepeatLogReader())
+	StepRepeater stepRepeater = new StepRepeater(stepToStepPropertiesProvider, sandboxBuildMock, sandboxDatabaseMock,
+			sandboxSourceDataMock, sandboxApplicationMock, stepDifferencesFinderMock, releaseSnapshotProviderMock, new RepeatLogReader())
 
 	void setup() {
 		stepToStepPropertiesProvider.provide() >> [(EARLIER_STEP): new StepProperties(order: 27), (STEP): new StepProperties(order: 28)]
@@ -49,6 +50,7 @@ class StepRepeaterTest extends Specification {
 
 		then:
 		1 * sandboxDatabaseMock.restoreBefore(27)
+		1 * sandboxSourceDataMock.restore()
 
 		then:
 		1 * sandboxApplicationMock.runSteps('original.war', 2) >> new SandboxResult(4, ['a line'])
@@ -78,6 +80,7 @@ class StepRepeaterTest extends Specification {
 		1 * sandboxBuildMock.buildApplication('changed.war') >> new BuildResult(true, '')
 		1 * sandboxApplicationMock.stopServer()
 		1 * sandboxDatabaseMock.restoreBefore(28)
+		1 * sandboxSourceDataMock.restore()
 		1 * sandboxApplicationMock.runSteps('changed.war', 1) >> new SandboxResult(exitCode, ['some INFO line', 'some ERROR line'])
 		0 * _
 		stepRepeat.failure().contains(failure)
