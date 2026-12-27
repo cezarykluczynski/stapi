@@ -11,6 +11,9 @@ import org.springframework.stereotype.Service;
 
 import java.util.Set;
 
+/**
+ * Leaves out pages of the magazines category that are not magazines.
+ */
 @Service
 public class MagazinePageFilter implements MediaWikiPageFilter {
 
