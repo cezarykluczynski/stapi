@@ -60,7 +60,8 @@ by hand.
   steps, `StepFixExecutor` takes the check that stopped the run, repeats the step without changes, and lets Claude correct the code in a clone
   of the repository (`FixWorkspace`). `FixProver`, not Claude, decides whether the change is good: static checks and tests pass, the reported
   differences appear without the change and are gone with it, and nothing else is lost. The result is `fixes/<step>/<number>/fix.json` and
-  `fix.patch` in the folder of the run; exit code 0 with a change, 7 without. Nothing is pushed from here. Code of the changed clone runs only
+  `fix.patch` in the folder of the run; exit code 0 with a change, 7 without. Nothing is pushed from here: `docker/fix/publish.sh`
+  opens the pull request, in a task of its own that has the key for GitHub and never runs changed code. Code of the changed clone runs only
   through `Sandbox`, as another user without the environment of the application (keys, AWS); keep it that way. See `docker/etl/run.sh`.
 - A step whose diff is unavailable (stapi.co or the local API cannot be read) is handled like one that failed validation.
 - genderize.io (profile `genderize`, key in `STAPI_GENDERIZE_API_KEY`) has a small quota counted in names. With

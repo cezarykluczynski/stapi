@@ -7,6 +7,7 @@ import java.util.regex.Pattern;
 
 /**
  * Decides which files Claude can change. Everything that builds, checks, deploys or configures STAPI is left to the maintainer.
+ * docker/fix/publish.sh checks the same rules again.
  */
 @Service
 public class FixPathValidator {

@@ -26,6 +26,8 @@ Needs Terraform 1.11 or newer, the AWS CLI and an existing S3 bucket. The Terraf
    | `/stapi/anthropic-api-key` | SecureString | Claude API key, for the checks after each step |
    | `/stapi/alert-email` | String | email address that is told how each run ended |
    | `/stapi/docker-hub-token` | SecureString | Docker Hub personal access token with read and write access |
+   | `/stapi/github-app-client-id` | String | client ID of the GitHub App, see "GitHub App" |
+   | `/stapi/github-app-key` | SecureString | private key of the GitHub App, the whole content of the `.pem` file |
 
 3. Create the resources. The name of the bucket is needed only for `init`:
 
@@ -40,6 +42,32 @@ Needs Terraform 1.11 or newer, the AWS CLI and an existing S3 bucket. The Terraf
    is not built.
 
 5. Click the link in the email from AWS that asks to confirm the subscription. No other emails are sent until then.
+
+## GitHub App
+
+Corrections that Claude writes after a failed check become pull requests of a GitHub App. The App can push branches, so rulesets
+have to keep it away from `master` and from tags, which start the release of the client. Create the rulesets first.
+
+1. On GitHub, in the settings of this repository, go to Rules, Rulesets, New ruleset, New branch ruleset:
+   - Ruleset Name: `Only the maintainer`; Enforcement status: Active
+   - Bypass list: Repository admin, Always allow
+   - Target branches: Include all branches, and Exclude by pattern `etl-fix/*`
+   - Rules: Restrict creations, Restrict updates, Restrict deletions, Block force pushes
+
+2. Then New tag ruleset, with the name `Only the maintainer, tags`, the same status, bypass list and rules, and as target
+   Include all tags.
+
+3. In the settings of your account, go to Developer settings, GitHub Apps, New GitHub App:
+   - GitHub App name: any free name, for example `STAPI ETL fixes`; Homepage URL: `https://stapi.co`
+   - Webhook: deselect Active
+   - Repository permissions: Contents: Read and write, Pull requests: Read and write; nothing else. Metadata: Read-only is added
+     by GitHub. In particular not Workflows.
+   - Where can this GitHub App be installed: Only on this account
+
+4. On the page of the new App, copy the Client ID to the parameter `/stapi/github-app-client-id`. Under Private keys, click Generate a
+   private key, copy the whole content of the downloaded file to the parameter `/stapi/github-app-key`, and delete the file.
+
+5. In the menu of the App, click Install App, and install it for Only select repositories: `stapi`.
 
 ## Running
 
@@ -71,6 +99,13 @@ the maintainer runs:
 
 If only the image build failed, `./run-etl.sh RUN_ID` repeats it, as there are no ETL steps left to run.
 
-Logs are in the CloudWatch log groups `/stapi/etl` and `/stapi/image`; checkpoints and step reports in the bucket under
+A proven correction (see "Corrections" in `etl/CLAUDE.md`) is in the bucket under `etl-runs/RUN_ID/fixes/`. This opens a pull request with it
+(`docker/fix/publish.sh`), or finds the one that already exists:
+
+```bash
+./publish-fix.sh test-1 step_28_CREATE_MAGAZINES/1
+```
+
+Logs are in the CloudWatch log groups `/stapi/etl`, `/stapi/image` and `/stapi/fix`; checkpoints and step reports in the bucket under
 `etl-runs/RUN_ID/`. The exit code of the container is the one of the headless ETL (see `etl.headless` in
 `application.properties`). Do not run the ETL locally with the same page cache while a task is running.

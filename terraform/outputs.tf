@@ -1,4 +1,4 @@
-# Read by run-etl.sh and publish-image.sh
+# Read by run-etl.sh, publish-image.sh and publish-fix.sh
 output "region" {
   value = var.region
 }
@@ -13,4 +13,8 @@ output "state_machine" {
 
 output "image_publish" {
   value = aws_codebuild_project.image_publish.name
+}
+
+output "fix_publish" {
+  value = aws_codebuild_project.fix_publish.name
 }
