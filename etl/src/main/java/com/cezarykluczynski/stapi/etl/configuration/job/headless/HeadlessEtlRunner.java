@@ -2,6 +2,7 @@ package com.cezarykluczynski.stapi.etl.configuration.job.headless;
 
 import com.cezarykluczynski.stapi.etl.common.backup.BackupAfterStepExecutor;
 import com.cezarykluczynski.stapi.etl.common.backup.BackupAfterStepProperties;
+import com.cezarykluczynski.stapi.etl.common.service.step.check.FailedStepRecorder;
 import com.cezarykluczynski.stapi.etl.common.service.step.check.StepCheckExecutor;
 import com.cezarykluczynski.stapi.etl.configuration.job.JobBuilder;
 import com.cezarykluczynski.stapi.etl.configuration.job.success.PreviousStepSuccessValidator;
@@ -47,6 +48,7 @@ public class HeadlessEtlRunner implements ApplicationRunner, ExitCodeGenerator {
 	private final BackupAfterStepProperties backupAfterStepProperties;
 	private final PreviousStepSuccessValidator previousStepSuccessValidator;
 	private final StepCheckExecutor stepCheckExecutor;
+	private final FailedStepRecorder failedStepRecorder;
 	private final HeadlessEtlProperties headlessEtlProperties;
 
 	private int exitCode = EXIT_CODE_STEP_FAILED;
@@ -77,6 +79,9 @@ public class HeadlessEtlRunner implements ApplicationRunner, ExitCodeGenerator {
 					.orElse(null);
 			if (stepExecution == null || !BatchStatus.COMPLETED.equals(jobExecution.getStatus())) {
 				log.error("ETL stopped, because job execution {} ended with status {}.", jobExecution.getId(), jobExecution.getStatus());
+				if (stepExecution != null) {
+					failedStepRecorder.record(stepExecution);
+				}
 				return EXIT_CODE_STEP_FAILED;
 			}
 			int stepExitCode = validateAndBackUp(stepExecution);

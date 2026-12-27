@@ -12,10 +12,12 @@ import java.util.TreeMap;
  *
  * @param firstStep the first step that ran, as the problem can come from the ones before
  * @param failure why the step could not be compared with the release, null when it could
+ * @param stepFailed whether a step failed, and not something else, like the build
  * @param differences new differences to the release, as in a check
  * @param log everything that was logged
  */
-public record StepRepeat(String firstStep, String failure, List<Difference> differences, Map<String, Integer> logPatterns, List<String> log) {
+public record StepRepeat(String firstStep, String failure, boolean stepFailed, List<Difference> differences,
+		Map<String, Integer> logPatterns, List<String> log) {
 
 	public StepRepeat {
 		differences = List.copyOf(differences);

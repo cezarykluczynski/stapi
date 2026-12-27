@@ -36,7 +36,8 @@ public class AcceptedChecks {
 			return acceptedCheck;
 		}
 		// still there, as the step has not been checked again yet
-		Optional<StepCheckResult> stoppedCheck = read(StepCheckResult.createFileName(stepOrder, stepName)).filter(StepCheckResult::stopsEtl);
+		Optional<StepCheckResult> stoppedCheck = read(StepCheckResult.createFileName(stepOrder, stepName))
+				.filter(stepCheckResult -> stepCheckResult.stopsEtl() && !stepCheckResult.stepFailed());
 		if (stoppedCheck.isEmpty()) {
 			if (acceptedCheck.isEmpty()) {
 				log.warn("Step {} is set as accepted, but no check of it has stopped this run.", stepName);

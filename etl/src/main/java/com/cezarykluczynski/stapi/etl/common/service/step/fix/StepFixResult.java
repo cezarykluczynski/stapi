@@ -22,7 +22,11 @@ public record StepFixResult(int formatVersion, String stepName, int stepOrder, b
 		changedFiles = List.copyOf(changedFiles);
 	}
 
-	public record Proof(String firstStep, int correctedCount, List<Difference> otherChanges, List<Difference> otherCorrections) {
+	/**
+	 * @param stepFailed whether the step failed without the change; then there was nothing to compare with, and otherChanges are all new
+	 *                   differences to the release
+	 */
+	public record Proof(boolean stepFailed, String firstStep, int correctedCount, List<Difference> otherChanges, List<Difference> otherCorrections) {
 
 		public Proof {
 			otherChanges = List.copyOf(otherChanges);

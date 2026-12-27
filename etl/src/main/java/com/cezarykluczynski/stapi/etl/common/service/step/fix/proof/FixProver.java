@@ -13,14 +13,17 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
 
 /**
  * Decides whether a change corrects the problem, without asking Claude: tests and static checks pass, the problem appears without the change and
- * is gone with it, and nothing is lost elsewhere.
+ * is gone with it, and nothing is lost elsewhere. For a step that failed there is no data without the change to compare with, so whatever is lost
+ * compared with the release has to be explained.
  */
 @Service
 @RequiredArgsConstructor
@@ -34,30 +37,58 @@ public class FixProver {
 	private final StepRepeater stepRepeater;
 
 	/**
+	 * By first step and change, as the same change can be submitted again with another explanation.
+	 */
+	private final Map<String, StepRepeat> finishedRepeats = new HashMap<>();
+
+	/**
 	 * @param firstStep the step to start from, the stopped one or one before it
 	 * @param excludedGroups ids of differences and log messages that Claude left as they are, with a reason
+	 * @param lossesExplained whether Claude explained what is lost compared with the release, only for a step that failed
 	 */
-	public FixProof prove(FixTask fixTask, String firstStep, Set<String> excludedGroups) {
-		List<Difference> expectedDifferences = fixTask.findDifferences(excludedGroups);
-		List<StepInvestigation.LogMessage> expectedLogMessages = fixTask.findLogMessages(excludedGroups);
-		String buildProblem = expectedDifferences.isEmpty() && expectedLogMessages.isEmpty() ? "Nothing is left to correct." : findBuildProblem();
+	public FixProof prove(FixTask fixTask, String firstStep, Set<String> excludedGroups, boolean lossesExplained) {
+		Expected expected = new Expected(fixTask.stepFailed(), fixTask.findDifferences(excludedGroups), fixTask.findLogMessages(excludedGroups));
+		if (expected.isEmpty()) {
+			return FixProof.ofProblem(firstStep, "Nothing is left to correct.");
+		}
+		String change = firstStep + fixWorkspace.createPatch();
+		if (!finishedRepeats.containsKey(change)) {
+			String problem = repeat(fixTask, firstStep, expected, change);
+			if (problem != null) {
+				return FixProof.ofProblem(firstStep, problem);
+			}
+		}
+		StepRepeat changed = finishedRepeats.get(change);
+		return fixTask.stepFailed() ? compareWithRelease(changed, lossesExplained)
+				: compare(expected.differences(), expected.logMessages(), stepRepeater.repeatOriginal(fixTask, firstStep), changed);
+	}
+
+	/**
+	 * @return why the change cannot be compared, null when both repeats are finished
+	 */
+	private String repeat(FixTask fixTask, String firstStep, Expected expected, String change) {
+		String buildProblem = findBuildProblem();
 		if (buildProblem != null) {
-			return FixProof.ofProblem(firstStep, buildProblem);
+			return buildProblem;
 		}
 		StepRepeat original = stepRepeater.repeatOriginal(fixTask, firstStep);
-		if (original.failure() != null) {
-			return FixProof.ofProblem(firstStep, "The step could not be repeated without your change. " + original.failure());
-		}
-		if (original.differences().stream().noneMatch(expectedDifferences::contains)
-				&& expectedLogMessages.stream().noneMatch(logMessage -> isTooFrequent(logMessage, original))) {
-			return FixProof.ofProblem(firstStep, String.format("Starting from %s, the problem does not appear without your change either, so this "
-					+ "proves nothing. If it depends on an earlier step in the same process, submit again with that step as first_step.", firstStep));
+		if (!expected.appearsIn(original)) {
+			return describeMissingProblem(firstStep, original);
 		}
 		StepRepeat changed = stepRepeater.repeatChanged(fixTask, firstStep);
 		if (changed.failure() != null) {
-			return FixProof.ofProblem(firstStep, "The step could not be repeated with your change. " + changed.failure());
+			return "The step could not be repeated with your change. " + changed.failure();
 		}
-		return compare(expectedDifferences, expectedLogMessages, original, changed);
+		finishedRepeats.put(change, changed);
+		return null;
+	}
+
+	private static String describeMissingProblem(String firstStep, StepRepeat original) {
+		if (original.failure() != null) {
+			return "The step could not be repeated without your change. " + original.failure();
+		}
+		return String.format("Starting from %s, the problem does not appear without your change either, so this proves nothing. If it depends on an "
+				+ "earlier step in the same process, submit again with that step as first_step.", firstStep);
 	}
 
 	private String findBuildProblem() {
@@ -77,13 +108,31 @@ public class FixProver {
 				.orElse(null);
 	}
 
+	private static FixProof compareWithRelease(StepRepeat changed, boolean lossesExplained) {
+		List<String> problems = new ArrayList<>();
+		List<Difference> losses = findLosses(changed.differences());
+		if (!lossesExplained) {
+			addProblem(problems, "The step finishes with your change. Compared with the release, this is lost, and nobody has looked at it yet. Find "
+					+ "out why. Correct what our code causes, explain the rest in the description, and submit again with losses_explained. Lost",
+					losses);
+		}
+		// the maintainer has to see the losses first
+		List<Difference> otherChanges = new ArrayList<>(losses);
+		otherChanges.addAll(subtract(changed.differences(), losses));
+		return new FixProof(problems, changed.firstStep(), 0, otherChanges, List.of());
+	}
+
+	private static List<Difference> findLosses(List<Difference> differences) {
+		return differences.stream().filter(difference -> LOSSES.contains(difference.kind())).toList();
+	}
+
 	private static FixProof compare(List<Difference> expectedDifferences, List<StepInvestigation.LogMessage> expectedLogMessages, StepRepeat original,
 			StepRepeat changed) {
 		List<String> problems = new ArrayList<>();
 		List<Difference> remaining = subtract(expectedDifferences, subtract(expectedDifferences, changed.differences()));
 		addProblem(problems, "These differences are still there", remaining);
 		List<Difference> otherChanges = subtract(changed.differences(), original.differences(), expectedDifferences);
-		addProblem(problems, "Your change lost this", otherChanges.stream().filter(difference -> LOSSES.contains(difference.kind())).toList());
+		addProblem(problems, "Your change lost this", findLosses(otherChanges));
 		expectedLogMessages.stream()
 				.filter(logMessage -> isTooFrequent(logMessage, changed))
 				.forEach(logMessage -> problems.add(String.format("%s is still logged.", logMessage.id())));
@@ -111,6 +160,25 @@ public class FixProver {
 
 	private static boolean isTooFrequent(StepInvestigation.LogMessage logMessage, StepRepeat stepRepeat) {
 		return stepRepeat.logPatterns().getOrDefault(logMessage.level() + " " + logMessage.message(), 0) > logMessage.previousCount();
+	}
+
+	/**
+	 * What has to be gone with the change.
+	 */
+	private record Expected(boolean stepFailed, List<Difference> differences, List<StepInvestigation.LogMessage> logMessages) {
+
+		private boolean isEmpty() {
+			return !stepFailed && differences.isEmpty() && logMessages.isEmpty();
+		}
+
+		private boolean appearsIn(StepRepeat stepRepeat) {
+			if (stepFailed) {
+				return stepRepeat.stepFailed();
+			}
+			return stepRepeat.differences().stream().anyMatch(differences::contains)
+					|| logMessages.stream().anyMatch(logMessage -> isTooFrequent(logMessage, stepRepeat));
+		}
+
 	}
 
 }

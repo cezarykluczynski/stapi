@@ -3,7 +3,7 @@
 # terraform/README.md. Installs Java, builds the application, starts an empty database, and runs the remaining ETL steps.
 # Settings are in application-fargate.properties; arguments are passed to the application. Exits with the ETL's exit code,
 # or with 75 when it could not be started.
-# With STAPI_ETL_FIX=true, lets Claude correct the code after a check stopped the run instead, see application-fix.properties.
+# With STAPI_ETL_FIX=true, lets Claude correct the code after a check or a failed step stopped the run instead, see application-fix.properties.
 set -euo pipefail
 # everything until the application starts, like a failed download; tells that a new try is worthwhile and has cost nothing so far
 trap 'echo "The preparation failed." >&2; exit 75' ERR

@@ -13,16 +13,20 @@ import java.util.stream.Collectors;
 /**
  * What has to be corrected.
  *
- * @param check the one that stopped the run
+ * @param check the one that stopped the run, or the error of the step that failed
  * @param stepInvestigation the same groups of differences and log messages that the report of the check refers to
  */
 public record FixTask(StepCheckResult check, StepInvestigation stepInvestigation) {
+
+	public boolean stepFailed() {
+		return check.stepFailed();
+	}
 
 	/**
 	 * @return findings that a change in the code would correct
 	 */
 	public List<InvestigationReport.Finding> findCorrectable() {
-		return check.report().findings().stream().filter(InvestigationReport.Finding::needsCodeChange).toList();
+		return stepFailed() ? List.of() : check.report().findings().stream().filter(InvestigationReport.Finding::needsCodeChange).toList();
 	}
 
 	/**

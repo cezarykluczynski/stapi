@@ -108,7 +108,7 @@ public class StepFixer {
 			return new ClaudeReply.ToolAnswer(toolCall.id(), e.getMessage(), true);
 		}
 		Set<String> notCorrected = fixSubmission.notCorrected().stream().map(FixSubmission.NotCorrected::group).collect(Collectors.toSet());
-		FixProof fixProof = fixProver.prove(fixTask, firstStep, notCorrected);
+		FixProof fixProof = fixProver.prove(fixTask, firstStep, notCorrected, fixSubmission.lossesExplained());
 		log.info("Proof from step {}, problems: {}", firstStep, fixProof.problems());
 		if (fixProof.successful()) {
 			progress.outcome = new FixOutcome(fixSubmission, fixProof, null, progress.requests, progress.cost);

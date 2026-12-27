@@ -79,12 +79,13 @@ have to keep it away from `master` and from tags, which start the release of the
 
 The script starts the state machine in `state-machine.tf`, which runs the task and sends an email when the run ends. When the
 task is interrupted, for example because it was killed or could not start, it is started again after 10 minutes and continues
-after the last checkpoint, up to 3 times. When a step fails, the run stops, as it would most likely fail again; push a fix, then
-resume the run with the same `RUN_ID`.
+after the last checkpoint, up to 3 times. A step that fails is also tried again, once, in case the cause was a passing one, like a source
+that did not answer.
 
 After each step, Claude checks the data against stapi.co (see "Step checks" in `etl/CLAUDE.md`), which costs money; the variable
-`etl_step_check` turns this off. When it finds something that a change in the code would correct, the run stops before the
-checkpoint of that step, and Claude writes a correction in a second task (`fix.tf`; see "Corrections" in `etl/CLAUDE.md`):
+`etl_step_check` turns this off. When it finds something that a change in the code would correct, or when a step fails for the
+second time, the run stops before the checkpoint of that step, and Claude writes a correction in a second task (`fix.tf`; see
+"Corrections" in `etl/CLAUDE.md`):
 
 1. Once the correction is proven, it becomes a pull request, and an email has the link and the report. At the top, the pull request lists
    added lines that use the network, files, settings, keys or other programs. Read the whole change before you merge it: the merged
@@ -95,7 +96,7 @@ checkpoint of that step, and Claude writes a correction in a second task (`fix.t
 
 When the second task cannot start, for example because a download failed, it is tried again up to 3 times, like the ETL itself.
 Without a proven correction, the email has the reason. Push a fix and resume the run: the step runs again. One correction costs at
-most about 10 USD, and all of a run about 50 USD (`etl.step-fix.*`); the variable `etl_step_fix` turns them off.
+most about 10 USD, and all of a run about 50 USD (`etl.step-fix.*`); the variable `etl_step_fix` turns them off, and so does `etl_step_check`.
 
 If the data is right as it is, close the pull request if there is one, wait for the email, and resume the run with `--accept` and
 the name of the step: its check then stops the run only for something that was not in the report. The variable

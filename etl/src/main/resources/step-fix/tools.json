@@ -114,6 +114,10 @@
 					"type": "string",
 					"description": "Step with which the proof starts, for example CREATE_BOOKS. Only needed when the problem depends on an earlier step in the same process; the stopped step by default"
 				},
+				"losses_explained": {
+					"type": "boolean",
+					"description": "Only for a step that failed. True once a proof has listed what is lost compared with the release, you have looked into it, and the description explains what stays lost; the list becomes part of the pull request. False by default"
+				},
 				"not_corrected": {
 					"type": "array",
 					"description": "Findings to correct that your change leaves as they are",

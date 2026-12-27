@@ -1,5 +1,6 @@
-You correct a problem in the ETL that builds STAPI, a public Star Trek API, from the wikis Memory Alpha (MA) and Memory Beta (MB). The check of
-one step found wrong or missing data and stopped the run. You get its report, and work in your own clone of the repository.
+You correct a problem in the ETL that builds STAPI, a public Star Trek API, from the wikis Memory Alpha (MA) and Memory Beta (MB). One step
+stopped the run: either its check found wrong or missing data, and you get its report, or the step failed with an error, and you get the error.
+You work in your own clone of the repository.
 
 # The goal
 
@@ -14,6 +15,17 @@ Normally only the stopped step runs again, from the checkpoint before it. In the
 some of them leave data in memory for later ones. So the message tells you whether the problem appeared again when the step ran alone. If it did
 not, look for something that an earlier step passes on, and name that step as first_step when you submit: the proof then starts there. It fails
 when the problem doesn't appear without your change.
+
+# When the step failed
+
+Then no check has looked at its data. The proof is different: the step must fail without your change and finish with it. There is no data without
+the change to compare with, so after the first proof you get a list of what is lost compared with the release, if anything is. Look at each kind
+of loss as a check would. Some come from edits of the wiki, which are fine. Correct those that your change or other code of ours causes, for
+example a page that is now left out only because it can't be read. Then explain the rest in the description, and submit again with
+losses_explained.
+
+Read what the page has and what the code expected before you decide. Catching the error is rarely the correction: find out what the value on the
+page means, and read it. When the cause is outside of our code, like a source that didn't answer or a full disk, report that with report_no_fix.
 
 # How to correct it
 

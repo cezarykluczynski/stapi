@@ -44,6 +44,8 @@ commit=$(read_fix .commit)
 step_name=$(read_fix .stepName)
 step_order=$(read_fix .stepOrder)
 [[ $commit =~ ^[0-9a-f]{40}$ && $step_name =~ ^[A-Z_]+$ && $step_order =~ ^[0-9]+$ ]] || fail "fix.json is not valid."
+cause="the check of step $step_name"
+[[ $(read_fix '.proof.stepFailed // false') != true ]] || cause="an error in step $step_name"
 branch=etl-fix/$run_id-step-$step_order-$number
 (($(wc -c < "$directory/fix.patch") <= max_patch_size)) || fail "The patch is too large."
 
@@ -124,9 +126,15 @@ read_fix '
   "",
   "## Proof",
   "",
-  "The steps \(.proof.firstStep) to \(.stepName) ran without and with this change, and all records were compared with stapi.co. "
-    + "Differences corrected: \(.proof.correctedCount). Nothing was lost elsewhere. Tests and static checks of the changed modules passed.",
-  (.proof.otherChanges | list("Other data that is different with this change")),
+  if .proof.stepFailed then
+    "The steps \(.proof.firstStep) to \(.stepName) ran twice: they failed without this change, and finished with it. Tests and static "
+      + "checks of the changed modules passed. The check of the step runs after the merge, when the ETL goes on.",
+    (.proof.otherChanges | list("Data of the step that is different from stapi.co, for example because the wiki was edited"))
+  else
+    "The steps \(.proof.firstStep) to \(.stepName) ran without and with this change, and all records were compared with stapi.co. "
+      + "Differences corrected: \(.proof.correctedCount). Nothing was lost elsewhere. Tests and static checks of the changed modules passed.",
+    (.proof.otherChanges | list("Other data that is different with this change"))
+  end,
   (.proof.otherCorrections | list("Other differences that are gone with this change")),
   (if .notCorrected == [] then empty else "", "## Not corrected", "", (.notCorrected[] | "- \(.group): \(.reason | short)") end)
 ' >> "$temporary_directory/body.md"
@@ -134,7 +142,7 @@ read_fix '
 A simple search for added lines that use the network, files, settings, keys or other programs found none. It does not replace reading the change."
 cat >> "$temporary_directory/body.md" <<< "
 ---
-Written by Claude after the check of step $step_name stopped the ETL run $run_id ($(read_fix '"\(.requests) requests, \(.cost * 100 | round / 100) USD"')). The proof was made by a script, not by Claude."
+Written by Claude after $cause stopped the ETL run $run_id ($(read_fix '"\(.requests) requests, \(.cost * 100 | round / 100) USD"')). The proof was made by a script, not by Claude."
 
 title=$(read_fix '.title | gsub("\\s+"; " ") | .[:100]')
 [[ $title =~ [A-Za-z] ]] || fail "The title is empty."
@@ -172,7 +180,7 @@ app_user_id=$(call_api GET "/users/$(jq -rn --arg name "$app_name" '$name | @uri
 
 git -c user.name="$app_name" -c user.email="$app_user_id+$app_name@users.noreply.github.com" commit --quiet --no-verify --message "$title
 
-Written by Claude after the check of step $step_name stopped an ETL run.
+Written by Claude after $cause stopped an ETL run.
 
 Co-Authored-By: Claude <noreply@anthropic.com>"
 

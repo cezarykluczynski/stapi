@@ -16,6 +16,7 @@ import org.springframework.stereotype.Service;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 
 /**
@@ -70,7 +71,7 @@ public class StepRepeater {
 	public StepRepeat repeatChanged(FixTask fixTask, String firstStep) {
 		BuildResult buildResult = sandboxBuild.buildApplication(CHANGED_APPLICATION);
 		return buildResult.successful() ? repeat(CHANGED_APPLICATION, fixTask, firstStep)
-				: createFailure(firstStep, buildResult.problems(), List.of());
+				: createFailure(firstStep, buildResult.problems(), false, List.of());
 	}
 
 	private StepRepeat repeat(String applicationFile, FixTask fixTask, String firstStep) {
@@ -82,11 +83,16 @@ public class StepRepeater {
 		sandboxSourceData.restore();
 		SandboxResult sandboxResult = sandboxApplication.runSteps(applicationFile, fixTask.check().stepOrder() - firstStepOrder + 1);
 		if (sandboxResult.exitCode() == null || !SUCCESSFUL.contains(sandboxResult.exitCode())) {
-			return createFailure(firstStep, describeFailure(sandboxResult), sandboxResult.output());
+			boolean stepFailed = Objects.equals(sandboxResult.exitCode(), HeadlessEtlRunner.EXIT_CODE_STEP_FAILED);
+			if (stepFailed) {
+				// for the tools, which show what the step had saved until then
+				sandboxApplication.startServer(applicationFile);
+			}
+			return createFailure(firstStep, describeFailure(sandboxResult), stepFailed, sandboxResult.output());
 		}
 		sandboxApplication.startServer(applicationFile);
 		StepDifferences stepDifferences = stepDifferencesFinder.find(stepName, releaseSnapshotProvider.provideVersion());
-		return new StepRepeat(firstStep, null, stepDifferences.differences(), repeatLogReader.countPatterns(sandboxResult.output()),
+		return new StepRepeat(firstStep, null, false, stepDifferences.differences(), repeatLogReader.countPatterns(sandboxResult.output()),
 				sandboxResult.output());
 	}
 
@@ -99,8 +105,8 @@ public class StepRepeater {
 				String.join("\n", errors.subList(Math.max(0, errors.size() - MAX_ERROR_LINES), errors.size())));
 	}
 
-	private static StepRepeat createFailure(String firstStep, String failure, List<String> log) {
-		return new StepRepeat(firstStep, failure, List.of(), Map.of(), log);
+	private static StepRepeat createFailure(String firstStep, String failure, boolean stepFailed, List<String> log) {
+		return new StepRepeat(firstStep, failure, stepFailed, List.of(), Map.of(), log);
 	}
 
 }

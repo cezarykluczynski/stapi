@@ -28,7 +28,7 @@ variable "etl_step_check" {
 }
 
 variable "etl_step_fix" {
-  description = "Whether Claude writes a correction after a check stopped the run. Every correction costs money."
+  description = "Whether Claude writes a correction after a check or a failed step stopped the run. Needs etl_step_check. Every correction costs money."
   type        = bool
   default     = true
 }

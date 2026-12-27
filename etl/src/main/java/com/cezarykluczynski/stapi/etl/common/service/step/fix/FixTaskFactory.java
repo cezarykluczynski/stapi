@@ -28,7 +28,7 @@ public class FixTaskFactory {
 	private final ObjectMapper objectMapper;
 
 	/**
-	 * Finds the check that stopped the run: the last one, as no step runs after it.
+	 * Finds the check or the failed step that stopped the run: the last one, as no step runs after it.
 	 */
 	public FixTask create() {
 		StepCheckResult stepCheckResult = stepToStepPropertiesProvider.provide().entrySet().stream()
@@ -38,7 +38,7 @@ public class FixTaskFactory {
 				.findFirst()
 				.map(content -> objectMapper.readValue(content, StepCheckResult.class))
 				.filter(StepCheckResult::stopsEtl)
-				.orElseThrow(() -> new IllegalStateException("This run was not stopped by a check."));
+				.orElseThrow(() -> new IllegalStateException("This run was not stopped by a check or a failed step."));
 		return new FixTask(stepCheckResult, createStepInvestigation(stepCheckResult));
 	}
 

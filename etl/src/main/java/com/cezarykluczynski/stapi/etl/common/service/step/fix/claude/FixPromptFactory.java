@@ -7,8 +7,10 @@ import com.cezarykluczynski.stapi.etl.common.service.step.check.investigation.St
 import com.cezarykluczynski.stapi.etl.common.service.step.fix.FixTask;
 import com.cezarykluczynski.stapi.etl.common.service.step.fix.proof.DifferenceFormatter;
 import com.cezarykluczynski.stapi.etl.common.service.step.fix.repeat.StepRepeat;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Service;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -21,23 +23,40 @@ public class FixPromptFactory {
 
 	private static final int EXAMPLES = 20;
 	private static final String NEW_LINE = "\n";
+	private static final String NONE = "none";
 
 	/**
 	 * @param original the step, repeated without changes
 	 */
 	public String create(FixTask fixTask, String commit, StepRepeat original) {
+		List<String> sections = new ArrayList<>();
+		sections.add(String.format("Step %d of %d: %s, %s%nCode: commit %s", fixTask.check().stepOrder(), fixTask.stepInvestigation().stepCount(),
+				fixTask.check().stepName(), fixTask.stepFailed() ? "failed with an error" : "stopped by its check", commit));
+		sections.addAll(fixTask.stepFailed() ? describeFailedStep(fixTask, original) : describeCheck(fixTask, original));
+		sections.add("Correct the problem and submit the change, or explain why none is right.");
+		return String.join("\n\n", sections);
+	}
+
+	private static List<String> describeFailedStep(FixTask fixTask, StepRepeat original) {
+		String logMessages = fixTask.stepInvestigation().logMessages().stream()
+				.map(FixPromptFactory::describe)
+				.collect(Collectors.joining(NEW_LINE));
+		return List.of("ERROR IN THE RUN, WITH ITS CAUSE FIRST\n" + fixTask.check().failure(),
+				"WARNINGS AND ERRORS THAT THE PREVIOUS RUN DID NOT HAVE\n" + StringUtils.defaultIfEmpty(logMessages, NONE),
+				"REPEATED WITHOUT CHANGES\nThe step ran again alone, from the checkpoint before it, in a new process and with the same pages. "
+						+ original.failure() + "\nThe tools show the log of this repetition, and the data that the step had saved until then. "
+						+ "It was not compared with the release.");
+	}
+
+	private static List<String> describeCheck(FixTask fixTask, StepRepeat original) {
 		InvestigationReport report = fixTask.check().report();
-		List<String> sections = List.of(
-				String.format("Step %d of %d: %s, stopped by its check%nCode: commit %s", fixTask.check().stepOrder(),
-						fixTask.stepInvestigation().stepCount(), fixTask.check().stepName(), commit),
+		return List.of(
 				"REPORT OF THE CHECK\n" + report.summary(),
 				"FINDINGS TO CORRECT\n" + fixTask.findCorrectable().stream()
 						.map(finding -> describe(finding, fixTask.stepInvestigation()))
 						.collect(Collectors.joining(NEW_LINE)),
 				"FINDINGS THAT NEED NO CHANGE\n" + describeOthers(report),
-				"REPEATED WITHOUT CHANGES\n" + describeRepeat(fixTask, original),
-				"Correct the problem and submit the change, or explain why none is right.");
-		return String.join("\n\n", sections);
+				"REPEATED WITHOUT CHANGES\n" + describeRepeat(fixTask, original));
 	}
 
 	private static String describe(InvestigationReport.Finding finding, StepInvestigation stepInvestigation) {
@@ -52,9 +71,12 @@ public class FixPromptFactory {
 		}
 		stepInvestigation.logMessages().stream()
 				.filter(logMessage -> finding.groups().contains(logMessage.id()))
-				.forEach(logMessage -> text.append(String.format("%n  %s, %s, %d times: %s", logMessage.id(), logMessage.level(), logMessage.count(),
-						logMessage.message())));
+				.forEach(logMessage -> text.append(NEW_LINE).append("  ").append(describe(logMessage)));
 		return text.toString();
+	}
+
+	private static String describe(StepInvestigation.LogMessage logMessage) {
+		return String.format("%s, %s, %d times: %s", logMessage.id(), logMessage.level(), logMessage.count(), logMessage.message());
 	}
 
 	private static String describe(InvestigationReport.Finding finding) {
@@ -66,7 +88,7 @@ public class FixPromptFactory {
 				.filter(finding -> !finding.needsCodeChange())
 				.map(FixPromptFactory::describe)
 				.collect(Collectors.joining(NEW_LINE));
-		return others.isEmpty() ? "none" : others;
+		return StringUtils.defaultIfEmpty(others, NONE);
 	}
 
 	private static String describeRepeat(FixTask fixTask, StepRepeat original) {

@@ -24,6 +24,11 @@ abstract class AbstractFixTaskTest extends Specification {
 		new FixTask(createCheck([LOST, EDITED]), stepInvestigation)
 	}
 
+	static FixTask createFixTaskOfFailedStep() {
+		new FixTask(StepCheckResult.ofFailedStep('CREATE_MAGAZINES', 28, 'java.lang.IllegalStateException: No title', [:]),
+				new StepInvestigation('CREATE_MAGAZINES', 28, 43, null, null, null, LocalDate.EPOCH, 0, 0, null, null, [], 0, [LOG_MESSAGE], []))
+	}
+
 	static StepCheckResult createCheck(List<Difference> differences) {
 		InvestigationReport report = new InvestigationReport('Lost magazines.', InvestigationReport.Verdict.SERIOUS, [
 				new InvestigationReport.Finding(['D1', 'L1'], InvestigationReport.Cause.CODE_PROBLEM, InvestigationReport.Data.WRONG, true, 'Lost', 1),

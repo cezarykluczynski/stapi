@@ -14,4 +14,16 @@ class FixTaskTest extends AbstractFixTaskTest {
 		fixTask.findLogMessages(['L1'] as Set) == []
 	}
 
+	void "has no findings when the step failed"() {
+		given:
+		FixTask fixTask = createFixTaskOfFailedStep()
+
+		expect:
+		fixTask.stepFailed()
+		!createFixTask().stepFailed()
+		fixTask.findCorrectable() == []
+		fixTask.findDifferences([] as Set) == []
+		fixTask.findLogMessages([] as Set) == []
+	}
+
 }

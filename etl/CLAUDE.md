@@ -56,10 +56,13 @@ by hand.
   leave out what was already reported, the next run to tell which warnings are new. `etl.step-check.accepted-step` lets a step
   pass whose check stopped the run although the data is right (`AcceptedChecks`). A check that fails itself never stops the
   ETL. Every investigated step costs money. The API does not cache records while checks are enabled (`EntitiesCacheService`).
+- A step that fails is saved in the same place as its check would be, with the error instead of a report (`FailedStepRecorder`).
 - Corrections (`etl.step-fix.enabled`, `common/service/step/fix`, off by default, only in headless mode with checks): instead of running
-  steps, `StepFixExecutor` takes the check that stopped the run, repeats the step without changes, and lets Claude correct the code in a clone
-  of the repository (`FixWorkspace`). `FixProver`, not Claude, decides whether the change is good: static checks and tests pass, the reported
-  differences appear without the change and are gone with it, and nothing else is lost. The result is `fixes/<step>/<number>/fix.json` and
+  steps, `StepFixExecutor` takes the check or the error that stopped the run, repeats the step without changes, and lets Claude correct the
+  code in a clone of the repository (`FixWorkspace`). `FixProver`, not Claude, decides whether the change is good: static checks and tests pass, the reported
+  differences appear without the change and are gone with it, and nothing else is lost. A step that failed has to finish with the change;
+  what is lost compared with the release then has to be explained, as there is no data without the change. The result is
+  `fixes/<step>/<number>/fix.json` and
   `fix.patch` in the folder of the run, and a summary for the state machine in `fixes/latest.json`; exit code 0 with a change, 7 without.
   Steps are repeated with the pages and genderize.io answers the run had (`SandboxSourceData`), and the pages are not validated against
   the wiki again. Nothing is pushed from here: `docker/fix/publish.sh`

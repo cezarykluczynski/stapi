@@ -29,14 +29,15 @@ class FixProverTest extends AbstractFixTaskTest {
 		Difference improved = difference('I', DifferenceKind.VALUE_GAINED)
 
 		when:
-		FixProof fixProof = fixProver.prove(TASK, STEP, [] as Set)
+		FixProof fixProof = fixProver.prove(TASK, STEP, [] as Set, false)
 
 		then:
 		(1.._) * fixWorkspaceMock.changedFiles >> ['etl/src/A.java', 'etl/src/B.java', 'util/src/C.java']
+		_ * fixWorkspaceMock.createPatch() >> 'patch'
 		1 * sandboxBuildMock.runStaticChecks(['etl', 'util']) >> PASSED
 		1 * sandboxBuildMock.test('etl', []) >> PASSED
 		1 * sandboxBuildMock.test('util', []) >> PASSED
-		1 * stepRepeaterMock.repeatOriginal(TASK, STEP) >> repeat([LOST, UNRELATED, EDITED], 5)
+		(1..2) * stepRepeaterMock.repeatOriginal(TASK, STEP) >> repeat([LOST, UNRELATED, EDITED], 5)
 		1 * stepRepeaterMock.repeatChanged(TASK, STEP) >> repeat([UNRELATED, improved], 0)
 		0 * _
 		fixProof == new FixProof([], STEP, 1, [improved], [EDITED])
@@ -45,13 +46,14 @@ class FixProverTest extends AbstractFixTaskTest {
 
 	void "does not accept a change that corrects too little, or loses something"() {
 		when:
-		FixProof fixProof = fixProver.prove(TASK, STEP, [] as Set)
+		FixProof fixProof = fixProver.prove(TASK, STEP, [] as Set, false)
 
 		then:
 		(1.._) * fixWorkspaceMock.changedFiles >> ['etl/src/A.java']
+		_ * fixWorkspaceMock.createPatch() >> 'patch'
 		1 * sandboxBuildMock.runStaticChecks(['etl']) >> PASSED
 		1 * sandboxBuildMock.test('etl', []) >> PASSED
-		1 * stepRepeaterMock.repeatOriginal(TASK, STEP) >> repeat([LOST], 5)
+		(1..2) * stepRepeaterMock.repeatOriginal(TASK, STEP) >> repeat([LOST], 5)
 		1 * stepRepeaterMock.repeatChanged(TASK, STEP) >> repeat(differences, logCount)
 		0 * _
 		!fixProof.successful()
@@ -67,23 +69,25 @@ class FixProverTest extends AbstractFixTaskTest {
 
 	void "does not accept a proof in which the problem never appeared"() {
 		when:
-		FixProof fixProof = fixProver.prove(TASK, STEP, [] as Set)
+		FixProof fixProof = fixProver.prove(TASK, STEP, [] as Set, false)
 
 		then:
 		(1.._) * fixWorkspaceMock.changedFiles >> ['etl/src/A.java']
+		_ * fixWorkspaceMock.createPatch() >> 'patch'
 		1 * sandboxBuildMock.runStaticChecks(['etl']) >> PASSED
 		1 * sandboxBuildMock.test('etl', []) >> PASSED
-		1 * stepRepeaterMock.repeatOriginal(TASK, STEP) >> repeat([UNRELATED], 0)
+		(1..2) * stepRepeaterMock.repeatOriginal(TASK, STEP) >> repeat([UNRELATED], 0)
 		0 * _
 		fixProof.problems()[0].contains('first_step')
 	}
 
 	void "does not repeat steps when the build fails"() {
 		when:
-		FixProof fixProof = fixProver.prove(TASK, STEP, [] as Set)
+		FixProof fixProof = fixProver.prove(TASK, STEP, [] as Set, false)
 
 		then:
 		(1.._) * fixWorkspaceMock.changedFiles >> ['etl/src/A.java']
+		_ * fixWorkspaceMock.createPatch() >> 'patch'
 		1 * sandboxBuildMock.runStaticChecks(['etl']) >> staticChecks
 		(0..1) * sandboxBuildMock.test('etl', []) >> new BuildResult(false, 'ATest')
 		0 * _
@@ -97,30 +101,32 @@ class FixProverTest extends AbstractFixTaskTest {
 
 	void "tells when a step cannot be repeated"() {
 		when:
-		FixProof fixProof = fixProver.prove(TASK, STEP, [] as Set)
+		FixProof fixProof = fixProver.prove(TASK, STEP, [] as Set, false)
 
 		then:
 		(1.._) * fixWorkspaceMock.changedFiles >> ['etl/src/A.java']
+		_ * fixWorkspaceMock.createPatch() >> 'patch'
 		1 * sandboxBuildMock.runStaticChecks(['etl']) >> PASSED
 		1 * sandboxBuildMock.test('etl', []) >> PASSED
-		1 * stepRepeaterMock.repeatOriginal(TASK, STEP) >> original
-		(0..1) * stepRepeaterMock.repeatChanged(TASK, STEP) >> new StepRepeat(STEP, 'Exit code 2', [], [:], [])
+		(1..2) * stepRepeaterMock.repeatOriginal(TASK, STEP) >> original
+		(0..1) * stepRepeaterMock.repeatChanged(TASK, STEP) >> new StepRepeat(STEP, 'Exit code 2', false, [], [:], [])
 		0 * _
 		fixProof.problems()[0].contains(problem)
 		fixProof.problems()[0].contains('Exit code 2')
 
 		where:
 		original                                         | problem
-		new StepRepeat(STEP, 'Exit code 2', [], [:], []) | 'without your change'
+		new StepRepeat(STEP, 'Exit code 2', false, [], [:], []) | 'without your change'
 		repeat([LOST], 5)                    | 'with your change'
 	}
 
 	void "needs a change, and something to correct"() {
 		when:
-		FixProof fixProof = fixProver.prove(TASK, STEP, excludedGroups as Set)
+		FixProof fixProof = fixProver.prove(TASK, STEP, excludedGroups as Set, false)
 
 		then:
 		_ * fixWorkspaceMock.changedFiles >> []
+		_ * fixWorkspaceMock.createPatch() >> 'patch'
 		0 * _
 		fixProof.problems() == [problem]
 
@@ -131,11 +137,72 @@ class FixProverTest extends AbstractFixTaskTest {
 	}
 
 	private static StepRepeat repeat(List<Difference> differences, int logCount) {
-		new StepRepeat(STEP, null, differences, [(LOG_PATTERN): logCount], [])
+		new StepRepeat(STEP, null, false, differences, [(LOG_PATTERN): logCount], [])
 	}
 
 	private static Difference difference(String uid, DifferenceKind kind) {
 		new Difference(EntityType.MAGAZINE, uid, uid, null, kind, null, null, null)
+	}
+
+	void "asks about losses when a step that failed finishes, and does not repeat it for the explanation"() {
+		given:
+		FixTask fixTask = createFixTaskOfFailedStep()
+
+		when:
+		FixProof first = fixProver.prove(fixTask, STEP, [] as Set, false)
+		FixProof second = fixProver.prove(fixTask, STEP, [] as Set, true)
+
+		then:
+		(1.._) * fixWorkspaceMock.changedFiles >> ['etl/src/A.java']
+		2 * fixWorkspaceMock.createPatch() >> 'patch'
+		1 * sandboxBuildMock.runStaticChecks(['etl']) >> PASSED
+		1 * sandboxBuildMock.test('etl', []) >> PASSED
+		1 * stepRepeaterMock.repeatOriginal(fixTask, STEP) >> new StepRepeat(STEP, 'Exit code 2', true, [], [:], [])
+		1 * stepRepeaterMock.repeatChanged(fixTask, STEP) >> repeat([EDITED, LOST], 0)
+		0 * _
+		first.problems().size() == 1
+		first.problems()[0].contains('losses_explained. Lost, 1 in total:')
+		second == new FixProof([], STEP, 0, [LOST, EDITED], [])
+	}
+
+	void "proves a change after which a step that failed finishes and loses nothing"() {
+		given:
+		FixTask fixTask = createFixTaskOfFailedStep()
+
+		when:
+		FixProof fixProof = fixProver.prove(fixTask, STEP, [] as Set, false)
+
+		then:
+		(1.._) * fixWorkspaceMock.changedFiles >> ['etl/src/A.java']
+		1 * fixWorkspaceMock.createPatch() >> 'patch'
+		1 * sandboxBuildMock.runStaticChecks(['etl']) >> PASSED
+		1 * sandboxBuildMock.test('etl', []) >> PASSED
+		1 * stepRepeaterMock.repeatOriginal(fixTask, STEP) >> new StepRepeat(STEP, 'Exit code 2', true, [], [:], [])
+		1 * stepRepeaterMock.repeatChanged(fixTask, STEP) >> changed
+		0 * _
+		fixProof.successful() == successful
+
+		where:
+		changed                                                  | successful
+		repeat([EDITED], 0)                                      | true
+		new StepRepeat(STEP, 'Exit code 2', true, [], [:], [])   | false
+	}
+
+	void "does not accept a proof in which the step never failed"() {
+		given:
+		FixTask fixTask = createFixTaskOfFailedStep()
+
+		when:
+		FixProof fixProof = fixProver.prove(fixTask, STEP, [] as Set, true)
+
+		then:
+		(1.._) * fixWorkspaceMock.changedFiles >> ['etl/src/A.java']
+		1 * fixWorkspaceMock.createPatch() >> 'patch'
+		1 * sandboxBuildMock.runStaticChecks(['etl']) >> PASSED
+		1 * sandboxBuildMock.test('etl', []) >> PASSED
+		1 * stepRepeaterMock.repeatOriginal(fixTask, STEP) >> repeat([], 0)
+		0 * _
+		fixProof.problems()[0].contains('proves nothing')
 	}
 
 }

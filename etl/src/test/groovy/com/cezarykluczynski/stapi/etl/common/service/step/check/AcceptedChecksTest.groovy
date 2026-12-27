@@ -2,6 +2,7 @@ package com.cezarykluczynski.stapi.etl.common.service.step.check
 
 import com.cezarykluczynski.stapi.etl.common.service.step.check.compare.Difference
 import com.cezarykluczynski.stapi.etl.common.service.step.check.compare.DifferenceKind
+import com.cezarykluczynski.stapi.etl.common.service.step.check.investigation.InvestigationReport
 import com.cezarykluczynski.stapi.etl.common.service.step.check.snapshot.EntityType
 import spock.lang.Specification
 import tools.jackson.databind.json.JsonMapper
@@ -95,7 +96,8 @@ class AcceptedChecksTest extends Specification {
 		found.empty
 
 		where:
-		check << [Optional.empty(), Optional.of(JsonMapper.builder().build().writeValueAsBytes(result(false, ['1'], [:])))]
+		check << [Optional.empty(), Optional.of(JsonMapper.builder().build().writeValueAsBytes(result(false, ['1'], [:]))),
+				Optional.of(JsonMapper.builder().build().writeValueAsBytes(StepCheckResult.ofFailedStep(STEP_NAME, 5, 'Error', [:])))]
 	}
 
 	private Optional<byte[]> json(StepCheckResult stepCheckResult) {
@@ -103,7 +105,8 @@ class AcceptedChecksTest extends Specification {
 	}
 
 	private static StepCheckResult result(boolean stopsEtl, List<String> uids, Map<String, Integer> logPatterns) {
-		new StepCheckResult(1, STEP_NAME, 5, stopsEtl, null, null,
+		new StepCheckResult(1, STEP_NAME, 5, stopsEtl,
+				stopsEtl ? new InvestigationReport('Summary.', InvestigationReport.Verdict.SERIOUS, []) : null, null,
 				uids.collect { new Difference(EntityType.STAFF, it, 'Name', 'gender', DifferenceKind.VALUE_CHANGED, 'M', 'F', null) }, 0, logPatterns, 1, 0.1d)
 	}
 

@@ -1,5 +1,5 @@
-# Runs the ETL task, resumes it after interruptions, builds the image, and sends an email. When the check of a step stops the ETL, Claude writes
-# a correction (fix.tf), and the run goes on after the maintainer has merged it. Started by run-etl.sh with input
+# Runs the ETL task, resumes it after interruptions, builds the image, and sends an email. When a step fails twice, or its check stops
+# the ETL, Claude writes a correction (fix.tf), and the run goes on after the maintainer has merged it. Started by run-etl.sh with input
 # {"runId": "...", "maxSteps": "...", "acceptedStep": "..."}; without a runId, the run is named after the current day.
 
 locals {
@@ -146,6 +146,7 @@ resource "aws_sfn_state_machine" "etl" {
           image        = "not built"
           problem      = ""
           correction   = ""
+          failedAfter  = ""
         }
         Next = "CountRunningExecutions"
       }
@@ -245,8 +246,14 @@ resource "aws_sfn_state_machine" "etl" {
             Assign    = { resumes = "{% $resumes + 1 %}" }
             Next      = "WaitBeforeResume"
           },
+          {
+            # the first failure of a step can be a passing one, like a source that did not answer
+            Condition = "{% $exitCode = 2 and $failedAfter != $lastStep %}"
+            Assign    = { failedAfter = "{% $lastStep %}", resumes = "{% $resumes + 1 %}" }
+            Next      = "WaitBeforeResume"
+          },
           { Condition = "{% $exitCode = 0 %}", Next = "BuildImage" },
-          { Condition = "{% $exitCode = 6 %}", Next = "ReadProblem" },
+          { Condition = "{% $exitCode in [2, 6] %}", Next = "ReadProblem" },
         ]
         Default = "SendEmail"
       }
@@ -257,7 +264,7 @@ resource "aws_sfn_state_machine" "etl" {
         Next    = "RunEtl"
       }
 
-      # written by the ETL when the check of a step stops it
+      # written by the ETL when a step fails, or its check stops the run
       ReadProblem = {
         Type     = "Task"
         Resource = "arn:aws:states:::aws-sdk:s3:getObject"
@@ -276,7 +283,7 @@ resource "aws_sfn_state_machine" "etl" {
 
       IsFixWanted = {
         Type    = "Choice"
-        Choices = [{ Condition = "{% ${var.etl_step_fix} %}", Assign = { fixStarts = 0 }, Next = "FixStep" }]
+        Choices = [{ Condition = "{% ${var.etl_step_check && var.etl_step_fix} %}", Assign = { fixStarts = 0 }, Next = "FixStep" }]
         Default = "SendEmail"
       }
 
@@ -400,7 +407,7 @@ resource "aws_sfn_state_machine" "etl" {
           TopicArn = aws_sns_topic.alerts.arn
           Subject  = "STAPI ETL waits for your review of a correction"
           Message = join("", [
-            "{% 'The check of a step stopped the run ' & $runId & ', and Claude wrote a correction:\\n' & $correction & '\\n' & $pullRequest.url",
+            "{% 'A problem in a step stopped the run ' & $runId & ', and Claude wrote a correction:\\n' & $correction & '\\n' & $pullRequest.url",
             " & ($pullRequest.linesToCheck = 0 ? '' : '\\n\\nLook closely at ' & $string($pullRequest.linesToCheck) & ' added lines listed in the pull request.')",
             " & '\\n\\nWithin about 15 minutes after you merge it, the run goes on by itself. If you close it, the run stays stopped.'",
             " & '\\nLast step with a checkpoint: ' & $lastStep",

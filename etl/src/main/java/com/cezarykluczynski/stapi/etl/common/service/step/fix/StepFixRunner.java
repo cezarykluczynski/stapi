@@ -8,8 +8,8 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 
 /**
- * With etl.step-fix.enabled, headless mode does not run steps, but corrects the code after a check that stopped the run. Then the application
- * exits.
+ * With etl.step-fix.enabled, headless mode does not run steps, but corrects the code after a check or a failed step that stopped the run. Then
+ * the application exits.
  */
 @Service
 @RequiredArgsConstructor

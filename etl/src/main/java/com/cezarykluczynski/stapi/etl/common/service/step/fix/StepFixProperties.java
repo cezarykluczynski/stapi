@@ -13,7 +13,7 @@ import java.util.Map;
 public class StepFixProperties {
 
 	/**
-	 * Instead of running the ETL, lets Claude correct the code after a check that stopped the run, and proves the correction.
+	 * Instead of running the ETL, lets Claude correct the code after a check or a failed step that stopped the run, and proves the correction.
 	 */
 	private boolean enabled;
 

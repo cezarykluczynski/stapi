@@ -1,4 +1,4 @@
-# After a check stopped the ETL, three separate parts, started by the state machine:
+# After a check or a failed step stopped the ETL, three separate parts, started by the state machine:
 # - a Fargate task in which Claude corrects the code; it runs code written by Claude, so it has no access to the key of the GitHub App,
 # - a CodeBuild project that opens a pull request with the correction, and does not run anything from it,
 # - a function that tells whether the pull request was merged.

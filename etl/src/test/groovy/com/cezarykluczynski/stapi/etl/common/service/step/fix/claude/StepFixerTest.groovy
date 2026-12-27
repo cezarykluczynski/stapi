@@ -56,16 +56,17 @@ class StepFixerTest extends AbstractFixTaskTest {
 		1 * claudeConversationMock.start() >> reply(edit)
 		1 * fixToolRunnerMock.run(edit, INVESTIGATION, _ as WikiRequestBudget) >> edited
 		1 * claudeConversationMock.answer([edited], null) >> reply(toolCall(StepFixer.SUBMIT_FIX, SUBMISSION))
-		1 * fixProverMock.prove(TASK, STEP, [] as Set) >> FAILED_PROOF
+		1 * fixProverMock.prove(TASK, STEP, [] as Set, false) >> FAILED_PROOF
 		1 * claudeConversationMock.answer(_ as List, null) >> { List answers, String note ->
 			refusal = answers
-			reply(toolCall(StepFixer.SUBMIT_FIX, SUBMISSION + [first_step: 'CREATE_BOOKS', not_corrected: [[group: 'L1', reason: 'Harmless']]]))
+			reply(toolCall(StepFixer.SUBMIT_FIX, SUBMISSION + [first_step: 'CREATE_BOOKS', losses_explained: true,
+					not_corrected: [[group: 'L1', reason: 'Harmless']]]))
 		}
-		1 * fixProverMock.prove(TASK, 'CREATE_BOOKS', ['L1'] as Set) >> PROOF
+		1 * fixProverMock.prove(TASK, 'CREATE_BOOKS', ['L1'] as Set, true) >> PROOF
 		0 * _
 		refusal[0].error()
 		refusal[0].text().normalize() == 'Not proven. Tests failed.\nYou can submit 2 more times.'
-		fixOutcome == new FixOutcome(new FixSubmission('Keep magazines', 'All of them', 'CREATE_BOOKS',
+		fixOutcome == new FixOutcome(new FixSubmission('Keep magazines', 'All of them', 'CREATE_BOOKS', true,
 				[new FixSubmission.NotCorrected('L1', 'Harmless')]), PROOF, null, 3, 1.5d)
 	}
 

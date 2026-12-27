@@ -32,4 +32,14 @@ class StepCheckResultTest extends Specification {
 		StepCheckResult.createFileName(5, 'CREATE_STAFF') == 'step_05_CREATE_STAFF.check.json'
 	}
 
+	void "tells a step that failed from one that its check stopped"() {
+		given:
+		StepCheckResult failed = StepCheckResult.ofFailedStep('CREATE_STAFF', 5, 'Error', ['WARN A': 1])
+
+		expect:
+		failed == new StepCheckResult(1, 'CREATE_STAFF', 5, true, null, 'Error', [], 0, ['WARN A': 1], 0, 0)
+		failed.stepFailed()
+		!new StepCheckResult(1, 'CREATE_STAFF', 5, false, null, 'failure', null, 0, null, 0, 0).stepFailed()
+	}
+
 }

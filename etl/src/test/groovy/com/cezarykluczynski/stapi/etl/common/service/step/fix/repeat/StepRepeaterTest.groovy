@@ -60,7 +60,7 @@ class StepRepeaterTest extends Specification {
 		1 * releaseSnapshotProviderMock.provideVersion() >> '2026-12'
 		1 * stepDifferencesFinderMock.find(STEP, '2026-12') >> new StepDifferences([DIFFERENCE], 0, 1, [:])
 		0 * _
-		stepRepeat == new StepRepeat(EARLIER_STEP, null, [DIFFERENCE], [:], ['a line'])
+		stepRepeat == new StepRepeat(EARLIER_STEP, null, false, [DIFFERENCE], [:], ['a line'])
 		sameRepeat.is(stepRepeat)
 	}
 
@@ -82,15 +82,17 @@ class StepRepeaterTest extends Specification {
 		1 * sandboxDatabaseMock.restoreBefore(28)
 		1 * sandboxSourceDataMock.restore()
 		1 * sandboxApplicationMock.runSteps('changed.war', 1) >> new SandboxResult(exitCode, ['some INFO line', 'some ERROR line'])
+		(stepFailed ? 1 : 0) * sandboxApplicationMock.startServer('changed.war')
 		0 * _
 		stepRepeat.failure().contains(failure)
 		stepRepeat.log().size() == 2
+		stepRepeat.stepFailed() == stepFailed
 
 		where:
-		exitCode | failure
-		2        | 'exit code 2'
-		1        | 'some ERROR line'
-		null     | 'in time'
+		exitCode | stepFailed | failure
+		2        | true       | 'exit code 2'
+		1        | false      | 'some ERROR line'
+		null     | false      | 'in time'
 	}
 
 	void "needs an application to compare with"() {

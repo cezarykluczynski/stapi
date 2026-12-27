@@ -25,11 +25,6 @@ import java.nio.charset.StandardCharsets;
 @RequiredArgsConstructor
 public class StepCheckExecutor {
 
-	/**
-	 * Read by the state machine in terraform/state-machine.tf.
-	 */
-	private static final String PROBLEM_FILE_NAME = "problem.txt";
-
 	private final StepCheckProperties stepCheckProperties;
 	private final ReleaseSnapshotProvider releaseSnapshotProvider;
 	private final StepDifferencesFinder stepDifferencesFinder;
@@ -102,7 +97,8 @@ public class StepCheckExecutor {
 			stepCheckStore.save(StepCheckResult.createFileName(stepCheckResult.stepOrder(), stepCheckResult.stepName()),
 					objectMapper.writerWithDefaultPrettyPrinter().writeValueAsBytes(stepCheckResult));
 			if (stepCheckResult.stopsEtl()) {
-				stepCheckStore.save(PROBLEM_FILE_NAME, stepCheckReportFormatter.format(stepCheckResult).getBytes(StandardCharsets.UTF_8));
+				stepCheckStore.save(StepCheckStore.PROBLEM_FILE_NAME,
+						stepCheckReportFormatter.format(stepCheckResult).getBytes(StandardCharsets.UTF_8));
 			}
 		} catch (RuntimeException e) {
 			log.error("Failed to save the check of step {}.", stepCheckResult.stepName(), e);

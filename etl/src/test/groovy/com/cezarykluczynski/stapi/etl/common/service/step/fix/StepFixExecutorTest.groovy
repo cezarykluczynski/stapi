@@ -16,7 +16,7 @@ class StepFixExecutorTest extends AbstractFixTaskTest {
 
 	static final FixTask TASK = createFixTask()
 	static final String STEP = 'CREATE_MAGAZINES'
-	static final StepRepeat ORIGINAL = new StepRepeat(STEP, null, [], [:], ['a line'])
+	static final StepRepeat ORIGINAL = new StepRepeat(STEP, null, false, [], [:], ['a line'])
 
 	StepFixProperties stepFixProperties = new StepFixProperties()
 	FixTaskFactory fixTaskFactoryMock = Mock()
@@ -30,7 +30,7 @@ class StepFixExecutorTest extends AbstractFixTaskTest {
 
 	void "repeats the step, lets Claude correct the code, and saves the change"() {
 		given:
-		FixSubmission fixSubmission = new FixSubmission('Title', 'Text', null, [new FixSubmission.NotCorrected('L1', 'Harmless')])
+		FixSubmission fixSubmission = new FixSubmission('Title', 'Text', null, false, [new FixSubmission.NotCorrected('L1', 'Harmless')])
 		FixProof fixProof = new FixProof([], STEP, 1, [EDITED], [])
 
 		when:
@@ -53,7 +53,7 @@ class StepFixExecutorTest extends AbstractFixTaskTest {
 		1 * fixWorkspaceMock.changedFiles >> ['etl/src/A.java']
 		1 * fixWorkspaceMock.createPatch() >> 'patch'
 		1 * stepFixStoreMock.save(new StepFixResult(1, STEP, 28, true, null, 'abc', 'Title', 'Text', fixSubmission.notCorrected(), ['etl/src/A.java'],
-				new StepFixResult.Proof(STEP, 1, [EDITED], []), 5, 1.5d), 'patch')
+				new StepFixResult.Proof(false, STEP, 1, [EDITED], []), 5, 1.5d), 'patch')
 		0 * _
 		successful
 	}
@@ -80,7 +80,7 @@ class StepFixExecutorTest extends AbstractFixTaskTest {
 		where:
 		repeat                                           | calls | patch     | savedPatch | reason
 		ORIGINAL                                         | 1     | 'patch\n' | 'patch\n'  | 'The wiki changed.'
-		new StepRepeat(STEP, 'Exit code 2', [], [:], []) | 0     | ''        | null       | 'The step could not be repeated. Exit code 2'
+		new StepRepeat(STEP, 'Exit code 2', false, [], [:], []) | 0     | ''        | null       | 'The step could not be repeated. Exit code 2'
 	}
 
 	void "respects the limits"() {
@@ -127,6 +127,57 @@ class StepFixExecutorTest extends AbstractFixTaskTest {
 		1 * stepFixStoreMock.save({ it.reason().contains('found nothing') }, null)
 		0 * _
 		!successful
+	}
+
+	void "corrects a step that failed, when it fails again"() {
+		given:
+		FixTask fixTask = createFixTaskOfFailedStep()
+		StepRepeat original = new StepRepeat(STEP, 'Exit code 2', true, [], [:], [])
+		FixSubmission fixSubmission = new FixSubmission('Title', 'Text', null, true, [])
+
+		when:
+		boolean successful = stepFixExecutor.execute()
+
+		then:
+		1 * fixTaskFactoryMock.create() >> fixTask
+		1 * stepFixStoreMock.count(_) >> 0
+		1 * stepFixStoreMock.totalCost >> 0
+		1 * fixWorkspaceMock.create() >> 'abc'
+		1 * stepRepeaterMock.buildOriginal()
+		1 * stepRepeaterMock.repeatOriginal(fixTask, STEP) >> original
+		1 * fixPromptFactoryMock.create(fixTask, 'abc', original) >> 'Hello'
+		1 * stepFixerMock.fix(fixTask, _, 'Hello') >> new FixOutcome(fixSubmission, new FixProof([], STEP, 0, [LOST], []), null, 5, 1.5d)
+		1 * stepFixStoreMock.addCost(1.5d)
+		1 * fixWorkspaceMock.changedFiles >> ['etl/src/A.java']
+		1 * fixWorkspaceMock.createPatch() >> 'patch'
+		1 * stepFixStoreMock.save({ it.proof() == new StepFixResult.Proof(true, STEP, 0, [LOST], []) }, 'patch')
+		0 * _
+		successful
+	}
+
+	void "does not ask Claude when a step that failed does not fail again, or cannot be repeated"() {
+		given:
+		FixTask fixTask = createFixTaskOfFailedStep()
+
+		when:
+		boolean successful = stepFixExecutor.execute()
+
+		then:
+		1 * fixTaskFactoryMock.create() >> fixTask
+		1 * stepFixStoreMock.count(_) >> 0
+		1 * stepFixStoreMock.totalCost >> 0
+		1 * fixWorkspaceMock.create() >> 'abc'
+		1 * stepRepeaterMock.buildOriginal()
+		1 * stepRepeaterMock.repeatOriginal(fixTask, STEP) >> repeat
+		1 * fixWorkspaceMock.createPatch() >> ''
+		1 * stepFixStoreMock.save({ it.reason().contains(reason) }, null)
+		0 * _
+		!successful
+
+		where:
+		repeat                                                      | reason
+		ORIGINAL                                                    | 'did not fail'
+		new StepRepeat(STEP, 'Not in time.', false, [], [:], [])    | 'could not be repeated. Not in time.'
 	}
 
 }

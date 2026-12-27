@@ -20,6 +20,11 @@ import java.util.Optional;
 @RequiredArgsConstructor
 public class StepCheckStore {
 
+	/**
+	 * What stopped the run, as text for people; read by the state machine in terraform/state-machine.tf.
+	 */
+	public static final String PROBLEM_FILE_NAME = "problem.txt";
+
 	private final StepCheckProperties stepCheckProperties;
 	private final CheckpointProperties checkpointProperties;
 	private final ObjectProvider<S3CheckpointStore> s3CheckpointStoreProvider;
