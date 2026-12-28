@@ -18,7 +18,7 @@ public class AnimalPageFilter extends AbstractMediaWikiPageFilter {
 	private static final List<String> INVALID_PREFIXES = Lists.newArrayList("Unnamed");
 	// individual animals, like Morrok or the Easter bunny; Memory Alpha keeps real pets, like Spot, outside of the animal categories
 	private static final List<String> INVALID_CATEGORIES = Lists.newArrayList(CategoryTitle.FICTIONAL_CHARACTERS,
-			CategoryTitle.MYTHOLOGICAL_FIGURES);
+			CategoryTitle.MYTHOLOGICAL_FIGURES, CategoryTitle.FELINES);
 
 	@Getter
 	private final CategorySortingService categorySortingService;
