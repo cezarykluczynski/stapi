@@ -69,6 +69,22 @@ class AnimalPageFilterTest extends Specification {
 		categoryTitle << [CategoryTitle.FICTIONAL_CHARACTERS, CategoryTitle.MYTHOLOGICAL_FIGURES]
 	}
 
+	void "returns false when page is in felines category"() {
+		given:
+		CategoryHeader categoryHeader = Mock()
+		List<CategoryHeader> categoryHeaderList = Lists.newArrayList(categoryHeader)
+		Page page = new Page(title: 'Caitian', categories: categoryHeaderList)
+
+		when:
+		boolean shouldBeFilteredOut = animalPageFilter.shouldBeFilteredOut(page)
+
+		then:
+		1 * categoryTitlesExtractingProcessorMock.process(categoryHeaderList) >> Lists.newArrayList(CategoryTitle.SPECIES, CategoryTitle.FELINES)
+		1 * categorySortingServiceMock.isSortedOnTopOfAnyCategory(page) >> false
+		0 * _
+		!shouldBeFilteredOut
+	}
+
 	void "should return true when page title starts with 'Unnamed'"() {
 		given:
 		Page page = new Page(title: 'Unnamed animals')
