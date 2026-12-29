@@ -61,4 +61,19 @@ class ReleaseSnapshotProviderTest extends Specification {
 		second.records().keySet().toList() == ['CO2', 'CO1']
 	}
 
+	void "provides records when they cannot be saved"() {
+		given:
+		ApiSnapshot apiSnapshot = new ApiSnapshot(EntityType.COMPANY, [CO1: jsonMapper.readTree('{"uid": "CO1"}')])
+
+		when:
+		ApiSnapshot provided = releaseSnapshotProvider.provide(EntityType.COMPANY, '2026-12')
+
+		then:
+		1 * stepCheckStoreMock.find(NAME) >> Optional.empty()
+		1 * apiSnapshotReaderMock.read(URL, EntityType.COMPANY) >> apiSnapshot
+		1 * stepCheckStoreMock.save(NAME, _ as byte[]) >> { throw new IllegalStateException('Access denied') }
+		0 * _
+		provided == apiSnapshot
+	}
+
 }

@@ -3,6 +3,7 @@ package com.cezarykluczynski.stapi.etl.common.service.step.check.snapshot;
 import com.cezarykluczynski.stapi.etl.common.service.step.check.StepCheckProperties;
 import com.cezarykluczynski.stapi.etl.common.service.step.check.StepCheckStore;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
@@ -20,6 +21,7 @@ import java.util.zip.GZIPOutputStream;
  * Records of the release. They are read from its API once in a run, which takes long, and then kept in the store.
  */
 @Service
+@Slf4j
 @RequiredArgsConstructor
 public class ReleaseSnapshotProvider {
 
@@ -43,9 +45,20 @@ public class ReleaseSnapshotProvider {
 				.map(content -> new ApiSnapshot(entityType, unpack(content)))
 				.orElseGet(() -> {
 					ApiSnapshot apiSnapshot = apiSnapshotReader.read(stepCheckProperties.getReleaseUrl(), entityType);
-					stepCheckStore.save(name, pack(apiSnapshot.records()));
+					save(name, apiSnapshot);
 					return apiSnapshot;
 				});
+	}
+
+	/**
+	 * Only saves reading the records again, so nothing depends on it. The task that corrects steps has no right to save them.
+	 */
+	private void save(String name, ApiSnapshot apiSnapshot) {
+		try {
+			stepCheckStore.save(name, pack(apiSnapshot.records()));
+		} catch (RuntimeException e) {
+			log.warn("{} could not be saved, so it will be read again when it is needed: {}", name, e.toString());
+		}
 	}
 
 	private byte[] pack(Map<String, JsonNode> records) {
