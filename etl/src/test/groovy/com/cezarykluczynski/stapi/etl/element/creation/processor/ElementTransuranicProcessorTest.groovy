@@ -80,4 +80,20 @@ class ElementTransuranicProcessorTest extends Specification {
 		isTitle2Transuranic
 	}
 
+	void "finds section by the heading it has on the page"() {
+		given:
+		PageSection pageSection = new PageSection(text: 'List of transuranic elements', wikitext: '* #94: [[plutonium]] (Pu)')
+		Page page = new Page(sections: Lists.newArrayList(pageSection))
+		elementTransuranicProcessor = new ElementTransuranicProcessor(pageApiMock, wikitextApiMock, new PageSectionExtractor())
+
+		when:
+		boolean isTransuranic = elementTransuranicProcessor.isTransuranic('Plutonium')
+
+		then:
+		1 * pageApiMock.getPage(PageTitle.TRANSURANIC, MediaWikiSource.MEMORY_ALPHA_EN) >> page
+		1 * wikitextApiMock.getPageTitlesFromWikitext('* #94: [[plutonium]] (Pu)') >> Lists.newArrayList('plutonium')
+		0 * _
+		isTransuranic
+	}
+
 }
