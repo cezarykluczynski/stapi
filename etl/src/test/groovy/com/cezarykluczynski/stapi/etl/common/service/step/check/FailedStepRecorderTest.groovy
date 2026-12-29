@@ -56,6 +56,25 @@ class FailedStepRecorderTest extends Specification {
 		text.readLines().size() == 14
 	}
 
+	void "saves the error of a step that could not be created"() {
+		given:
+		Throwable throwable = new IllegalStateException('Step could not be created', new IllegalArgumentException('Expected pages in category Foo'))
+
+		when:
+		failedStepRecorder.record(STEP_NAME, throwable)
+
+		then:
+		1 * stepLogCollectorMock.patterns >> [:]
+		1 * stepCheckStoreMock.save(CHECK, _ as byte[]) >> { String name, byte[] content ->
+			assert jsonMapper.readValue(content, StepCheckResult).stepFailed()
+		}
+		1 * stepCheckStoreMock.save('problem.txt', _ as byte[]) >> { String name, byte[] content ->
+			assert new String(content, 'UTF-8').normalize()
+					.startsWith('Step 5, CREATE_STAFF, failed:\n\njava.lang.IllegalArgumentException: Expected pages in category Foo\n')
+		}
+		0 * _
+	}
+
 	void "saves the status when there is no exception"() {
 		given:
 		stepExecution.status = BatchStatus.STOPPED

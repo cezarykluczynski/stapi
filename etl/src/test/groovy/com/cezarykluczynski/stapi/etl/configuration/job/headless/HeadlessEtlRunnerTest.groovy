@@ -5,6 +5,7 @@ import com.cezarykluczynski.stapi.etl.common.backup.BackupAfterStepProperties
 import com.cezarykluczynski.stapi.etl.common.service.step.check.FailedStepRecorder
 import com.cezarykluczynski.stapi.etl.common.service.step.check.StepCheckExecutor
 import com.cezarykluczynski.stapi.etl.configuration.job.JobBuilder
+import com.cezarykluczynski.stapi.etl.configuration.job.StepCreationException
 import com.cezarykluczynski.stapi.etl.configuration.job.success.PreviousStepSuccessValidator
 import org.springframework.batch.core.BatchStatus
 import org.springframework.batch.core.job.Job
@@ -125,6 +126,30 @@ class HeadlessEtlRunnerTest extends Specification {
 		1 * jobBuilderMock.buildNext() >> job
 		1 * jobOperatorMock.start(job, _ as JobParameters) >> jobExecution
 		1 * failedStepRecorderMock.record(jobExecution.stepExecutions.first())
+		0 * _
+		headlessEtlRunner.exitCode == HeadlessEtlRunner.EXIT_CODE_STEP_FAILED
+	}
+
+	void "stops when the next step could not be created, and records why"() {
+		given:
+		Job job = Mock()
+		JobExecution jobExecution = completedJobExecution(1L, STEP_NAME_1)
+		StepExecution stepExecution = jobExecution.stepExecutions.first()
+		StepCreationException stepCreationException = new StepCreationException(STEP_NAME_2, new IllegalStateException('No pages'))
+
+		when:
+		headlessEtlRunner.run(applicationArgumentsMock)
+
+		then:
+		1 * jobBuilderMock.buildNext() >> job
+		1 * jobOperatorMock.start(job, _ as JobParameters) >> jobExecution
+		1 * previousStepSuccessValidatorMock.wasSuccessful(stepExecution) >> true
+		1 * stepCheckExecutorMock.execute(stepExecution) >> true
+		1 * backupAfterStepExecutorMock.execute(stepExecution) >> true
+
+		then:
+		1 * jobBuilderMock.buildNext() >> { throw stepCreationException }
+		1 * failedStepRecorderMock.record(STEP_NAME_2, stepCreationException)
 		0 * _
 		headlessEtlRunner.exitCode == HeadlessEtlRunner.EXIT_CODE_STEP_FAILED
 	}

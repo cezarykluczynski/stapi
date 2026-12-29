@@ -5,6 +5,7 @@ import com.cezarykluczynski.stapi.etl.common.backup.BackupAfterStepProperties;
 import com.cezarykluczynski.stapi.etl.common.service.step.check.FailedStepRecorder;
 import com.cezarykluczynski.stapi.etl.common.service.step.check.StepCheckExecutor;
 import com.cezarykluczynski.stapi.etl.configuration.job.JobBuilder;
+import com.cezarykluczynski.stapi.etl.configuration.job.StepCreationException;
 import com.cezarykluczynski.stapi.etl.configuration.job.success.PreviousStepSuccessValidator;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -55,7 +56,13 @@ public class HeadlessEtlRunner implements ApplicationRunner, ExitCodeGenerator {
 
 	@Override
 	public void run(ApplicationArguments args) throws Exception {
-		exitCode = runRemainingSteps();
+		try {
+			exitCode = runRemainingSteps();
+		} catch (StepCreationException e) {
+			log.error("ETL stopped, because step {} could not be created.", e.getStepName(), e);
+			failedStepRecorder.record(e.getStepName(), e);
+			exitCode = EXIT_CODE_STEP_FAILED;
+		}
 	}
 
 	@Override

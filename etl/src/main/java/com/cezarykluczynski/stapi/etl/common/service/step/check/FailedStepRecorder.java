@@ -36,13 +36,22 @@ public class FailedStepRecorder {
 	 * Does nothing without checks, which have the place to save it. Never throws, because the run stops anyway.
 	 */
 	public void record(StepExecution stepExecution) {
+		record(stepExecution.getStepName(), describe(stepExecution));
+	}
+
+	/**
+	 * For a step that failed before it had an execution.
+	 */
+	public void record(String stepName, Throwable throwable) {
+		record(stepName, describe(throwable));
+	}
+
+	private void record(String stepName, List<String> error) {
 		if (!stepCheckProperties.isEnabled()) {
 			return;
 		}
-		String stepName = stepExecution.getStepName();
 		try {
 			int stepOrder = stepToStepPropertiesProvider.provide().get(stepName).getOrder();
-			List<String> error = describe(stepExecution);
 			StepCheckResult stepCheckResult = StepCheckResult.ofFailedStep(stepName, stepOrder, join(error, MAX_LINES),
 					stepLogCollector.getPatterns());
 			stepCheckStore.save(StepCheckResult.createFileName(stepOrder, stepName),
@@ -59,10 +68,14 @@ public class FailedStepRecorder {
 	 */
 	private static List<String> describe(StepExecution stepExecution) {
 		List<String> lines = stepExecution.getFailureExceptions().stream()
-				.flatMap(throwable -> Arrays.stream(ExceptionUtils.getRootCauseStackTrace(throwable)))
+				.flatMap(throwable -> describe(throwable).stream())
 				.toList();
 		return lines.isEmpty() ? List.of(String.format("Status %s without an exception. %s", stepExecution.getStatus(),
 				stepExecution.getExitStatus().getExitDescription()).trim()) : lines;
+	}
+
+	private static List<String> describe(Throwable throwable) {
+		return Arrays.asList(ExceptionUtils.getRootCauseStackTrace(throwable));
 	}
 
 	private static String join(List<String> lines, int maxLines) {

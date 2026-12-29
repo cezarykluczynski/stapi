@@ -13,6 +13,7 @@ import org.springframework.batch.core.job.flow.support.SimpleFlow
 import org.springframework.batch.core.job.flow.support.state.SplitState
 import org.springframework.batch.core.repository.JobRepository
 import org.springframework.batch.core.step.Step
+import org.springframework.beans.factory.BeanCreationException
 import org.springframework.context.ApplicationContext
 import org.springframework.core.task.SimpleAsyncTaskExecutor
 import spock.lang.Specification
@@ -237,6 +238,27 @@ class JobBuilderTest extends Specification {
 		job.jobParametersIncrementer instanceof UniqueRunIdIncrementer
 		((SplitState) ((SimpleFlow) job.flow).startState).flows.size() == 1
 		((SplitState) ((SimpleFlow) job.flow).startState).flows[0].name == 'create1'
+	}
+
+	void "says which step could not be created"() {
+		given:
+		BeanCreationException beanCreationException = new BeanCreationException('No pages')
+
+		when:
+		jobBuilder.buildNext()
+
+		then:
+		1 * stepConfigurationValidatorMock.validate()
+		1 * jobCompletenessDeciderMock.isJobCompleted(JobName.JOB_CREATE) >> false
+		1 * stepToStepPropertiesProviderMock.provide() >> stepPropertiesMap
+		1 * stepPropertiesMap.get(StepName.CREATE_COMPANIES) >> stepProperties
+		1 * stepProperties.enabled >> true
+		1 * stepCompletenessDeciderMock.isStepComplete(JobName.JOB_CREATE, StepName.CREATE_COMPANIES) >> false
+		1 * applicationContextMock.getBean(StepName.CREATE_COMPANIES, Step) >> { throw beanCreationException }
+		0 * _
+		StepCreationException stepCreationException = thrown()
+		stepCreationException.stepName == StepName.CREATE_COMPANIES
+		stepCreationException.cause == beanCreationException
 	}
 
 	void "Job is not built when job is completed"() {

@@ -13,6 +13,7 @@ import org.springframework.batch.core.job.builder.FlowBuilder;
 import org.springframework.batch.core.job.builder.SimpleJobBuilder;
 import org.springframework.batch.core.job.flow.Flow;
 import org.springframework.batch.core.step.Step;
+import org.springframework.beans.BeansException;
 import org.springframework.context.ApplicationContext;
 import org.springframework.core.task.SimpleAsyncTaskExecutor;
 import org.springframework.stereotype.Service;
@@ -56,8 +57,7 @@ public class JobBuilder {
 		for (String stepName : stepNameList) {
 			if (stepPropertiesMap.get(stepName).isEnabled() && !stepCompletenessDecider.isStepComplete(JobName.JOB_CREATE, stepName)) {
 				stepToExecuteFound = false;
-				Step step = applicationContext.getBean(stepName, Step.class);
-				flowBuilder.from(step);
+				flowBuilder.from(createStep(stepName));
 				break;
 			}
 		}
@@ -74,6 +74,14 @@ public class JobBuilder {
 				.end()
 				.listener(applicationContext.getBean(AfterLatestStepJobExecutionListener.class))
 				.build();
+	}
+
+	private Step createStep(String stepName) {
+		try {
+			return applicationContext.getBean(stepName, Step.class);
+		} catch (BeansException e) {
+			throw new StepCreationException(stepName, e);
+		}
 	}
 
 }

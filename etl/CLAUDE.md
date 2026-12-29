@@ -35,7 +35,8 @@ by hand.
   inside a long-running server, `HeadlessEtlRunner` runs the remaining steps one by one (run, validate, check, back up; a step that fails validation or its check leaves no checkpoint), then
   the application exits with 0 (all steps done), 2 (a step failed), 3 (a step failed validation), 4
   (`etl.headless.max-steps` reached, steps remain), 5 (backup or upload failed, with
-  `etl.backup-after-step.fail-on-error`) or 6 (the check of a step found a problem). An exception at startup exits with 1. Completed steps are skipped, so starting again resumes at the first unfinished step. The HTTP
+  `etl.backup-after-step.fail-on-error`) or 6 (the check of a step found a problem). A step that cannot be created, for example
+  because its wiki category is empty, counts as failed. An exception at startup exits with 1. Completed steps are skipped, so starting again resumes at the first unfinished step. The HTTP
   API still starts, because validation reads the current names from it (`StepDiffProvider`).
 - Persistent page cache (`etl.persistent-page-cache.enabled`/`.directory`, `mediawiki/cache/persistent`, off by
   default): keeps `action=parse` responses in a local directory between runs. On first use per wiki, every cached page is
