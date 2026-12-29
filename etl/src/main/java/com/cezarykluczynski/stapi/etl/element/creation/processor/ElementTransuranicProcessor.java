@@ -16,7 +16,7 @@ import java.util.List;
 @Service
 public class ElementTransuranicProcessor {
 
-	private static final String LIST_OF_TRANSURANIC_ELEMENTS = "List of transuranium elements";
+	private static final String LIST_OF_TRANSURANIC_ELEMENTS = "List of transuranic elements";
 
 	private final PageApi pageApi;
 
