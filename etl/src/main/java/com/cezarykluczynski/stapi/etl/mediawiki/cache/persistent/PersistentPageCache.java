@@ -5,7 +5,6 @@ import com.cezarykluczynski.stapi.etl.mediawiki.api.enums.MediaWikiSource;
 import com.cezarykluczynski.stapi.etl.mediawiki.statistics.PageFetchEvent;
 import com.cezarykluczynski.stapi.etl.mediawiki.statistics.PageFetchStatistics;
 import com.cezarykluczynski.stapi.util.exception.StapiRuntimeException;
-import com.google.common.collect.Maps;
 import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import jakarta.annotation.PreDestroy;
 import lombok.extern.slf4j.Slf4j;
@@ -20,9 +19,9 @@ import java.util.Set;
 
 /**
  * Keeps action=parse responses between ETL runs, so pages that did not change since they were fetched are not fetched again.
- * Not to be confused with the in-run caches (pagesCache, PageCacheStorage), which only live for a single run. On first use for
- * a source in a run, every cached page of that source is validated against the wiki (see PersistentPageCacheValidator); after
- * that, the validated manifest is kept in memory for the rest of the run.
+ * Not to be confused with the in-run caches (pagesCache, PageCacheStorage), which only live for a single run. Before its first
+ * use in a run, a cached page is validated against the wiki (see PersistentPageCacheValidator), together with pages that were fetched
+ * right before and after it, which are likely to be needed next.
  */
 @Slf4j
 @Service
@@ -38,7 +37,7 @@ public class PersistentPageCache implements StepLogger {
 
 	private final PageFetchStatistics pageFetchStatistics;
 
-	private final Map<MediaWikiSource, Map<String, Instant>> manifests = new EnumMap<>(MediaWikiSource.class);
+	private final Map<MediaWikiSource, PersistentPageCacheManifest> manifests = new EnumMap<>(MediaWikiSource.class);
 
 	private int storesSinceManifestSave;
 
@@ -64,8 +63,9 @@ public class PersistentPageCache implements StepLogger {
 			return null;
 		}
 		String key = toKey(title);
-		Map<String, Instant> manifest = validatedManifest(mediaWikiSource);
-		if (!manifest.containsKey(key)) {
+		PersistentPageCacheManifest manifest = getManifest(mediaWikiSource);
+		validate(manifest, key, mediaWikiSource);
+		if (!manifest.contains(key)) {
 			pageFetchStatistics.record(PageFetchEvent.PERSISTENT_CACHE_MISS);
 			return null;
 		}
@@ -88,7 +88,7 @@ public class PersistentPageCache implements StepLogger {
 		}
 		String key = toKey(title);
 		persistentPageCacheStore.savePage(mediaWikiSource, key, pageBody);
-		validatedManifest(mediaWikiSource).put(key, fetchStart);
+		getManifest(mediaWikiSource).put(key, fetchStart);
 		pageFetchStatistics.record(PageFetchEvent.PERSISTENT_CACHE_STORE);
 		storesSinceManifestSave++;
 		if (storesSinceManifestSave >= SAVE_MANIFEST_EVERY_STORES) {
@@ -98,7 +98,7 @@ public class PersistentPageCache implements StepLogger {
 
 	@PreDestroy
 	public synchronized void saveManifests() {
-		manifests.forEach(persistentPageCacheStore::saveManifest);
+		manifests.forEach((mediaWikiSource, manifest) -> persistentPageCacheStore.saveManifest(mediaWikiSource, manifest.getFetchTimes()));
 		storesSinceManifestSave = 0;
 	}
 
@@ -112,36 +112,34 @@ public class PersistentPageCache implements StepLogger {
 		saveManifests();
 	}
 
-	private Map<String, Instant> validatedManifest(MediaWikiSource mediaWikiSource) {
-		Map<String, Instant> manifest = manifests.get(mediaWikiSource);
+	private PersistentPageCacheManifest getManifest(MediaWikiSource mediaWikiSource) {
+		PersistentPageCacheManifest manifest = manifests.get(mediaWikiSource);
 		if (manifest == null) {
-			// first use of this source in this run: the only time its manifest is read and validated
-			manifest = loadAndValidate(mediaWikiSource);
+			// first use of this source in this process: the only time its manifest is read
+			boolean validated = persistentPageCacheProperties.isValidated();
+			manifest = new PersistentPageCacheManifest(persistentPageCacheStore.loadManifest(mediaWikiSource), validated);
 			manifests.put(mediaWikiSource, manifest);
+			log.info("Persistent page cache for {} has {} pages, {}", mediaWikiSource, manifest.getFetchTimes().size(),
+					validated ? "validated when they are needed" : "used without validation");
 		}
 		return manifest;
 	}
 
-	private Map<String, Instant> loadAndValidate(MediaWikiSource mediaWikiSource) {
-		Map<String, Instant> manifest = Maps.newHashMap(persistentPageCacheStore.loadManifest(mediaWikiSource));
-		if (manifest.isEmpty()) {
-			log.info("Persistent page cache for {} is empty", mediaWikiSource);
-			return manifest;
+	/**
+	 * Validating all pages at once takes about 25 minutes, and a resumed ETL needs only some of them.
+	 */
+	private void validate(PersistentPageCacheManifest manifest, String key, MediaWikiSource mediaWikiSource) {
+		Map<String, Instant> notValidated = manifest.findNotValidated(key);
+		if (notValidated.isEmpty()) {
+			return;
 		}
-		if (!persistentPageCacheProperties.isValidated()) {
-			log.info("Using {} pages in persistent page cache for {} without validation", manifest.size(), mediaWikiSource);
-			return manifest;
-		}
-		log.info("Validating {} pages in persistent page cache for {}", manifest.size(), mediaWikiSource);
-		Set<String> stale = persistentPageCacheValidator.findStale(mediaWikiSource, manifest);
+		Set<String> stale = persistentPageCacheValidator.findStale(mediaWikiSource, notValidated);
+		manifest.markValidated(notValidated.keySet());
 		for (String title : stale) {
 			manifest.remove(title);
 			persistentPageCacheStore.deletePage(mediaWikiSource, title);
+			pageFetchStatistics.record(PageFetchEvent.PERSISTENT_CACHE_STALE);
 		}
-		persistentPageCacheStore.saveManifest(mediaWikiSource, manifest);
-		log.info("Persistent page cache for {}: {} pages valid, {} changed or deleted since fetched", mediaWikiSource, manifest.size(),
-				stale.size());
-		return manifest;
 	}
 
 	private static String toKey(String title) {

@@ -52,6 +52,7 @@ public class StepPageFetchStatisticsLogger implements StepLogger {
 
 	private void logPersistentPageCache(String stepName, long persistentCacheHits, long persistentCacheStores) {
 		long persistentCacheMisses = pageFetchStatistics.get(PageFetchEvent.PERSISTENT_CACHE_MISS);
+		long persistentCacheStale = pageFetchStatistics.get(PageFetchEvent.PERSISTENT_CACHE_STALE);
 		long storeReadHits = pageFetchStatistics.get(PageFetchEvent.PERSISTENT_STORE_READ_HIT);
 		long storeReadMisses = pageFetchStatistics.get(PageFetchEvent.PERSISTENT_STORE_READ_MISS);
 		long storeReadFailures = pageFetchStatistics.get(PageFetchEvent.PERSISTENT_STORE_READ_FAILURE);
@@ -62,9 +63,10 @@ public class StepPageFetchStatisticsLogger implements StepLogger {
 			// persistent page cache disabled, or not used by this step
 			return;
 		}
-		log.info("Step {} persistent page cache: {} hits, {} misses, {} stored; storage: {} reads, {} files not found, "
-						+ "{} read failures, {} write failures, {} delete failures.", stepName, persistentCacheHits, persistentCacheMisses,
-				persistentCacheStores, storeReadHits, storeReadMisses, storeReadFailures, storeWriteFailures, storeDeleteFailures);
+		log.info("Step {} persistent page cache: {} hits, {} misses, {} changed since, {} stored; storage: {} reads, "
+						+ "{} files not found, {} read failures, {} write failures, {} delete failures.",
+				stepName, persistentCacheHits, persistentCacheMisses, persistentCacheStale, persistentCacheStores,
+				storeReadHits, storeReadMisses, storeReadFailures, storeWriteFailures, storeDeleteFailures);
 	}
 
 }

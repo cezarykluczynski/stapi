@@ -25,6 +25,9 @@ public enum PageFetchEvent {
 	/** Page not in the persistent page cache (never fetched, changed since, or its file was lost), so it is fetched. */
 	PERSISTENT_CACHE_MISS,
 
+	/** Page removed from the persistent page cache, because it changed or was deleted since; not always one that the step needs. */
+	PERSISTENT_CACHE_STALE,
+
 	/** Fetched page stored in the persistent page cache. */
 	PERSISTENT_CACHE_STORE,
 

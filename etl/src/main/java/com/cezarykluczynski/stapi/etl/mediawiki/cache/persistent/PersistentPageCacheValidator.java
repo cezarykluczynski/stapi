@@ -30,8 +30,8 @@ import java.util.Set;
 @RequiredArgsConstructor
 public class PersistentPageCacheValidator {
 
-	private static final int TITLES_PER_REQUEST = 50;
-	private static final int LOG_PROGRESS_EVERY_REQUESTS = 100;
+	static final int TITLES_PER_REQUEST = 50;
+
 	// covers a difference between the local clock and the wiki's
 	private static final Duration CLOCK_DIFFERENCE_MARGIN = Duration.ofMinutes(1);
 	private static final String TITLE = "title";
@@ -42,17 +42,13 @@ public class PersistentPageCacheValidator {
 	public Set<String> findStale(MediaWikiSource mediaWikiSource, Map<String, Instant> fetchTimes) {
 		Set<String> stale = Sets.newHashSet();
 		List<List<String>> batches = Lists.partition(Lists.newArrayList(fetchTimes.keySet()), TITLES_PER_REQUEST);
-		for (int i = 0; i < batches.size(); i++) {
-			List<String> titles = batches.get(i);
+		for (List<String> titles : batches) {
 			Map<String, Instant> touchedTimes = queryTouchedTimes(titles, mediaWikiSource);
 			for (String title : titles) {
 				Instant touched = touchedTimes.get(title);
 				if (touched == null || !touched.isBefore(fetchTimes.get(title).minus(CLOCK_DIFFERENCE_MARGIN))) {
 					stale.add(title);
 				}
-			}
-			if ((i + 1) % LOG_PROGRESS_EVERY_REQUESTS == 0) {
-				log.info("Validated {} of {} pages cached for {}", (i + 1) * TITLES_PER_REQUEST, fetchTimes.size(), mediaWikiSource);
 			}
 		}
 		return stale;

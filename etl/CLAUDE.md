@@ -39,9 +39,9 @@ by hand.
   because its wiki category is empty, counts as failed. An exception at startup exits with 1. Completed steps are skipped, so starting again resumes at the first unfinished step. The HTTP
   API still starts, because validation reads the current names from it (`StepDiffProvider`).
 - Persistent page cache (`etl.persistent-page-cache.enabled`/`.directory`, `mediawiki/cache/persistent`, off by
-  default): keeps `action=parse` responses in a local directory between runs. On first use per wiki, every cached page is
-  checked with batched `prop=info` requests (50 titles each); a page whose `touched` time is after its fetch is dropped and
-  fetched again. Separate from the in-run caches (`pagesCache`, `PageCacheStorage`). Pages are read through
+  default): keeps `action=parse` responses in a local directory between runs. Before its first use in a process, a
+  cached page is checked with a `prop=info` request, together with up to 49 pages fetched around the same time, which the step
+  probably needs next (`PersistentPageCacheManifest`); a page whose `touched` time is after its fetch is dropped and fetched again. Separate from the in-run caches (`pagesCache`, `PageCacheStorage`). Pages are read through
   `PageBodyProvider`. With `etl.persistent-page-cache.store=s3` (`S3PersistentPageCacheStore`, `etl.persistent-page-cache.s3.*`)
   pages are kept in S3 instead, for tasks without a lasting disk (Fargate); both stores share `PersistentPageCacheLayout`.
   If S3 cannot be accessed at startup, or an existing manifest cannot be read, the ETL stops, as an empty manifest would replace it.
