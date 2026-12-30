@@ -14,15 +14,20 @@ import com.cezarykluczynski.stapi.etl.template.common.processor.NumberOfPartsPro
 import com.cezarykluczynski.stapi.etl.template.magazine.dto.MagazineTemplate;
 import com.cezarykluczynski.stapi.etl.template.magazine.dto.MagazineTemplateParameter;
 import com.cezarykluczynski.stapi.etl.template.publishable.processor.PublishableTemplatePublishedDatesEnrichingProcessor;
+import com.cezarykluczynski.stapi.etl.template.util.PatternDictionary;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.regex.Pattern;
 
 @Service
 @Slf4j
 public class MagazineTemplatePartsEnrichingProcessor implements ItemWithTemplatePartListEnrichingProcessor<MagazineTemplate> {
+
+	private static final Pattern LINE_BREAK = Pattern.compile(PatternDictionary.BR + "\\s*");
+	private static final String ITALICS = "''";
 
 	private final NumberOfPartsProcessor numberOfPartsProcessor;
 
@@ -60,7 +65,7 @@ public class MagazineTemplatePartsEnrichingProcessor implements ItemWithTemplate
 					break;
 				case MagazineTemplateParameter.ISSUE:
 					if (StringUtils.isNotBlank(value)) {
-						magazineTemplate.setIssueNumber(value);
+						magazineTemplate.setIssueNumber(toIssueNumber(value));
 					}
 					break;
 				case MagazineTemplateParameter.PUBLISHER:
@@ -84,6 +89,11 @@ public class MagazineTemplatePartsEnrichingProcessor implements ItemWithTemplate
 
 		maybeAddPublicationDate(magazineTemplate);
 		maybeAddNumberOfPages(magazineTemplate);
+	}
+
+	private String toIssueNumber(String value) {
+		// issues published in two countries have two numbers, one below the other
+		return StringUtils.trim(LINE_BREAK.matcher(value.replace(ITALICS, StringUtils.EMPTY)).replaceAll(", "));
 	}
 
 	private void maybeAddPublicationDate(MagazineTemplate magazineTemplate) {

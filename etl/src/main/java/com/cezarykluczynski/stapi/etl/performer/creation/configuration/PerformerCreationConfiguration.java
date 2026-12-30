@@ -10,6 +10,7 @@ import com.cezarykluczynski.stapi.etl.mediawiki.dto.PageHeader;
 import com.cezarykluczynski.stapi.etl.performer.creation.processor.PerformerCategoriesActorTemplateEnrichingProcessor;
 import com.cezarykluczynski.stapi.etl.performer.creation.processor.PerformerReader;
 import com.cezarykluczynski.stapi.etl.performer.creation.service.ActorPageFilter;
+import com.cezarykluczynski.stapi.etl.template.actor.processor.ActorBirthNameFixedValueProvider;
 import com.cezarykluczynski.stapi.etl.template.actor.processor.ActorTemplateExternalLinksEnrichingProcessor;
 import com.cezarykluczynski.stapi.etl.template.actor.processor.ActorTemplateListPageProcessor;
 import com.cezarykluczynski.stapi.etl.template.actor.processor.ActorTemplatePageProcessor;
@@ -73,7 +74,8 @@ public class PerformerCreationConfiguration {
 				applicationContext.getBean(ActorTemplateExternalLinksEnrichingProcessor.class),
 				applicationContext.getBean(PageBindingService.class),
 				applicationContext.getBean(TemplateFinder.class),
-				applicationContext.getBean(WikitextApi.class));
+				applicationContext.getBean(WikitextApi.class),
+				applicationContext.getBean(ActorBirthNameFixedValueProvider.class));
 	}
 
 	@Bean(PERFORMER_ACTOR_TEMPLATE_PAGE_PROCESSOR)

@@ -9,6 +9,7 @@ import com.cezarykluczynski.stapi.etl.mediawiki.dto.PageHeader;
 import com.cezarykluczynski.stapi.etl.performer.creation.service.ActorPageFilter;
 import com.cezarykluczynski.stapi.etl.staff.creation.processor.StaffCategoriesActorTemplateEnrichingProcessor;
 import com.cezarykluczynski.stapi.etl.staff.creation.processor.StaffReader;
+import com.cezarykluczynski.stapi.etl.template.actor.processor.ActorBirthNameFixedValueProvider;
 import com.cezarykluczynski.stapi.etl.template.actor.processor.ActorTemplateExternalLinksEnrichingProcessor;
 import com.cezarykluczynski.stapi.etl.template.actor.processor.ActorTemplateListPageProcessor;
 import com.cezarykluczynski.stapi.etl.template.actor.processor.ActorTemplatePageProcessor;
@@ -67,7 +68,8 @@ public class StaffCreationConfiguration {
 				applicationContext.getBean(ActorTemplateExternalLinksEnrichingProcessor.class),
 				applicationContext.getBean(PageBindingService.class),
 				applicationContext.getBean(TemplateFinder.class),
-				applicationContext.getBean(WikitextApi.class));
+				applicationContext.getBean(WikitextApi.class),
+				applicationContext.getBean(ActorBirthNameFixedValueProvider.class));
 	}
 
 	@Bean(STAFF_ACTOR_TEMPLATE_PAGE_PROCESSOR)

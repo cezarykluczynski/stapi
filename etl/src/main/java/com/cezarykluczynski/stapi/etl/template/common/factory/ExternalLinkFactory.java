@@ -1,11 +1,13 @@
 package com.cezarykluczynski.stapi.etl.template.common.factory;
 
+import com.cezarykluczynski.stapi.etl.common.dto.FixedValueHolder;
 import com.cezarykluczynski.stapi.model.common.service.UidGenerator;
 import com.cezarykluczynski.stapi.model.external_link.entity.ExternalLink;
 import com.cezarykluczynski.stapi.model.external_link.entity.enums.ExternalLinkType;
 import com.cezarykluczynski.stapi.model.external_link.entity.enums.ExternalLinkTypeVariant;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang3.RegExUtils;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -13,10 +15,11 @@ import org.springframework.stereotype.Service;
 public class ExternalLinkFactory {
 
 	private final UidGenerator uidGenerator;
+	private final ExternalLinkResourceIdFixedValueProvider externalLinkResourceIdFixedValueProvider;
 
 	@SuppressWarnings("ParameterAssignment")
 	public ExternalLink ofTypeVariantAndResourceId(ExternalLinkType type, ExternalLinkTypeVariant variant, String resourceId) {
-		resourceId = fixWikiResource(type, resourceId);
+		resourceId = fixWikiResource(type, fixResourceId(resourceId));
 		String fullLink = fullLink(type, resourceId);
 		if (fullLink == null) {
 			fullLink = fullLink(variant, resourceId);
@@ -75,6 +78,12 @@ public class ExternalLinkFactory {
 			case YOUTUBE_USER -> String.format("https://www.youtube.com/user/%s", resourceId);
 			case YOUTUBE_PLAYLIST -> String.format("https://www.youtube.com/playlist?list=%s", resourceId);
 		};
+	}
+
+	private String fixResourceId(String resourceId) {
+		String trimmedResourceId = StringUtils.trim(resourceId);
+		FixedValueHolder<String> resourceIdFixedValueHolder = externalLinkResourceIdFixedValueProvider.getSearchedValue(trimmedResourceId);
+		return resourceIdFixedValueHolder.isFound() ? resourceIdFixedValueHolder.getValue() : trimmedResourceId;
 	}
 
 	private String fixWikiResource(ExternalLinkType type, String resourceId) {

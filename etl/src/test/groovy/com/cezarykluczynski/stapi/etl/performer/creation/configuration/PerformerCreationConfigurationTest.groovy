@@ -7,6 +7,7 @@ import com.cezarykluczynski.stapi.etl.performer.creation.processor.PerformerCate
 import com.cezarykluczynski.stapi.etl.performer.creation.processor.PerformerReader
 import com.cezarykluczynski.stapi.etl.performer.creation.service.ActorPageFilter
 import com.cezarykluczynski.stapi.etl.common.service.SubcategoriesProvider
+import com.cezarykluczynski.stapi.etl.template.actor.processor.ActorBirthNameFixedValueProvider
 import com.cezarykluczynski.stapi.etl.template.actor.processor.ActorTemplateExternalLinksEnrichingProcessor
 import com.cezarykluczynski.stapi.etl.template.actor.processor.ActorTemplateListPageProcessor
 import com.cezarykluczynski.stapi.etl.template.actor.processor.ActorTemplatePageProcessor
@@ -85,6 +86,7 @@ class PerformerCreationConfigurationTest extends AbstractCreationConfigurationTe
 		PageBindingService pageBindingServiceMock = Mock()
 		TemplateFinder templateFinderMock = Mock()
 		WikitextApi wikitextApiMock = Mock()
+		ActorBirthNameFixedValueProvider actorBirthNameFixedValueProviderMock = Mock()
 
 		when:
 		ActorTemplateSinglePageProcessor actorTemplateSinglePageProcessor = performerCreationConfiguration
@@ -100,6 +102,7 @@ class PerformerCreationConfigurationTest extends AbstractCreationConfigurationTe
 		1 * applicationContextMock.getBean(PageBindingService) >> pageBindingServiceMock
 		1 * applicationContextMock.getBean(TemplateFinder) >> templateFinderMock
 		1 * applicationContextMock.getBean(WikitextApi) >> wikitextApiMock
+		1 * applicationContextMock.getBean(ActorBirthNameFixedValueProvider) >> actorBirthNameFixedValueProviderMock
 		0 * _
 		actorTemplateSinglePageProcessor.pageToGenderProcessor == pageToGenderProcessorMock
 		actorTemplateSinglePageProcessor.pageToLifeRangeProcessor == pageToLifeRangeProcessorMock
@@ -109,6 +112,7 @@ class PerformerCreationConfigurationTest extends AbstractCreationConfigurationTe
 		actorTemplateSinglePageProcessor.pageBindingService == pageBindingServiceMock
 		actorTemplateSinglePageProcessor.templateFinder == templateFinderMock
 		actorTemplateSinglePageProcessor.wikitextApi == wikitextApiMock
+		actorTemplateSinglePageProcessor.actorBirthNameFixedValueProvider == actorBirthNameFixedValueProviderMock
 
 	}
 

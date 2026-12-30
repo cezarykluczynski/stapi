@@ -1,6 +1,7 @@
 package com.cezarykluczynski.stapi.etl.template.actor.processor;
 
 import com.cezarykluczynski.stapi.etl.common.dto.EnrichablePair;
+import com.cezarykluczynski.stapi.etl.common.dto.FixedValueHolder;
 import com.cezarykluczynski.stapi.etl.common.service.PageBindingService;
 import com.cezarykluczynski.stapi.etl.mediawiki.api.WikitextApi;
 import com.cezarykluczynski.stapi.etl.mediawiki.dto.CategoryHeader;
@@ -20,6 +21,7 @@ import com.cezarykluczynski.stapi.util.tool.LogicUtil;
 import com.google.common.collect.Lists;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.batch.infrastructure.item.ItemProcessor;
 
 import java.util.List;
@@ -50,6 +52,8 @@ public class ActorTemplateSinglePageProcessor implements ItemProcessor<Page, Act
 
 	private final WikitextApi wikitextApi;
 
+	private final ActorBirthNameFixedValueProvider actorBirthNameFixedValueProvider;
+
 	@Override
 	public ActorTemplate process(Page item) throws Exception {
 		if (shouldBeFilteredOut(item)) {
@@ -71,6 +75,7 @@ public class ActorTemplateSinglePageProcessor implements ItemProcessor<Page, Act
 			supplementUsingActorTemplateTemplateProcessor(actorTemplate, templateOptional.get());
 		}
 
+		maybeUseFixedBirthName(item, actorTemplate);
 		removeBirthNameIfItEqualsName(actorTemplate);
 		categoriesActorTemplateEnrichingProcessor.enrich(EnrichablePair.of(item.getCategories(), actorTemplate));
 		actorTemplateExternalLinksEnrichingProcessor.enrich(EnrichablePair.of(item, actorTemplate));
@@ -120,7 +125,15 @@ public class ActorTemplateSinglePageProcessor implements ItemProcessor<Page, Act
 		}
 
 		Matcher matcher = BIRTH_NAME.matcher(wikitext);
-		return matcher.find() ? wikitextApi.getWikitextWithoutLinks(matcher.group(1)) : null;
+		return matcher.find() ? StringUtils.trim(wikitextApi.getWikitextWithoutLinks(matcher.group(1))) : null;
+	}
+
+	private void maybeUseFixedBirthName(Page item, ActorTemplate actorTemplate) {
+		FixedValueHolder<String> birthNameFixedValueHolder = actorBirthNameFixedValueProvider.getSearchedValue(item.getTitle());
+
+		if (birthNameFixedValueHolder.isFound()) {
+			actorTemplate.setBirthName(birthNameFixedValueHolder.getValue());
+		}
 	}
 
 	private void removeBirthNameIfItEqualsName(ActorTemplate actorTemplate) {

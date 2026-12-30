@@ -52,6 +52,22 @@ class EpisodeTemplateTitleLanguagesEnrichingProcessorTest extends Specification 
 		episodeTemplate.titleJapanese == TITLE_JAPANESE
 	}
 
+	void "decodes HTML entities in titles"() {
+		given:
+		PageSection pageSection = new PageSection(wikitext: WIKITEXT)
+		Page page = new Page(sections: Lists.newArrayList(pageSection))
+		EpisodeTemplate episodeTemplate = new EpisodeTemplate()
+
+		when:
+		episodeTemplateTitleLanguagesEnrichingProcessor.enrich(EnrichablePair.of(page, episodeTemplate))
+
+		then:
+		1 * pageSectionExtractorMock.extractLastPageSection(page) >> pageSection
+		1 * wikitextApiMock.getPageTitlesFromWikitext(WIKITEXT) >> Lists.newArrayList('de:Chula &ndash; Das Spiel')
+		0 * _
+		episodeTemplate.titleGerman == 'Chula \u2013 Das Spiel'
+	}
+
 	@Unroll('removes prefix #prefix from japanese title with prefix')
 	void "removes prefix from japanese title with prefix"() {
 		given:

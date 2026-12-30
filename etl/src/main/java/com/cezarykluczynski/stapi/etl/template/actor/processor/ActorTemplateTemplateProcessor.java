@@ -1,5 +1,6 @@
 package com.cezarykluczynski.stapi.etl.template.actor.processor;
 
+import com.cezarykluczynski.stapi.etl.mediawiki.api.WikitextApi;
 import com.cezarykluczynski.stapi.etl.mediawiki.dto.Template;
 import com.cezarykluczynski.stapi.etl.template.actor.dto.ActorTemplate;
 import com.cezarykluczynski.stapi.etl.template.actor.dto.ActorTemplateParameter;
@@ -12,10 +13,13 @@ import org.springframework.stereotype.Service;
 @Service
 public class ActorTemplateTemplateProcessor implements ItemProcessor<Template, ActorTemplate> {
 
-	private PartToGenderProcessor partToGenderProcessor;
+	private final PartToGenderProcessor partToGenderProcessor;
 
-	public ActorTemplateTemplateProcessor(PartToGenderProcessor partToGenderProcessor) {
+	private final WikitextApi wikitextApi;
+
+	public ActorTemplateTemplateProcessor(PartToGenderProcessor partToGenderProcessor, WikitextApi wikitextApi) {
 		this.partToGenderProcessor = partToGenderProcessor;
+		this.wikitextApi = wikitextApi;
 	}
 
 	@Override
@@ -36,13 +40,13 @@ public class ActorTemplateTemplateProcessor implements ItemProcessor<Template, A
 					actorTemplate.setName(value);
 					break;
 				case ActorTemplateParameter.BIRTH_NAME:
-					actorTemplate.setBirthName(value);
+					actorTemplate.setBirthName(StringUtils.trim(value));
 					break;
 				case ActorTemplateParameter.BIRTHPLACE:
-					actorTemplate.setPlaceOfBirth(value);
+					actorTemplate.setPlaceOfBirth(StringUtils.trim(wikitextApi.getWikitextWithoutLinks(value)));
 					break;
 				case ActorTemplateParameter.DEATHPLACE:
-					actorTemplate.setPlaceOfDeath(value);
+					actorTemplate.setPlaceOfDeath(StringUtils.trim(wikitextApi.getWikitextWithoutLinks(value)));
 					break;
 				case ActorTemplateParameter.GENDER:
 					actorTemplate.setGender(partToGenderProcessor.process(part));

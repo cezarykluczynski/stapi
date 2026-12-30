@@ -4,6 +4,7 @@ import com.cezarykluczynski.stapi.etl.mediawiki.api.dto.PageLink
 import com.cezarykluczynski.stapi.etl.mediawiki.dto.Page
 import com.cezarykluczynski.stapi.etl.mediawiki.dto.Template
 import com.cezarykluczynski.stapi.etl.template.common.factory.ExternalLinkFactory
+import com.cezarykluczynski.stapi.etl.template.common.factory.ExternalLinkResourceIdFixedValueProvider
 import com.cezarykluczynski.stapi.model.common.service.UidGenerator
 import com.cezarykluczynski.stapi.model.external_link.entity.ExternalLink
 import com.cezarykluczynski.stapi.util.constant.TemplateTitle
@@ -60,7 +61,7 @@ class WikitextApiImplTest extends Specification {
 
 	void setup() {
 		UidGenerator uidGenerator = Mock()
-		wikitextApiImpl = new WikitextApiImpl(new ExternalLinkFactory(uidGenerator))
+		wikitextApiImpl = new WikitextApiImpl(new ExternalLinkFactory(uidGenerator, new ExternalLinkResourceIdFixedValueProvider()))
 	}
 
 	void "gets external links from wikitext"() {
@@ -122,6 +123,21 @@ class WikitextApiImplTest extends Specification {
 		externalLinks.stream().anyMatch { it.link == 'https://www.youtube.com/channel/UCE8vp1lZ2Y4qx-rX48J40JALong' }
 		externalLinks.stream().anyMatch { it.link == 'https://www.youtube.com/playlist?list=PLdJ4SzBYWAXmaGvnEN_w59rxvRleTiqvK' }
 		externalLinks.stream().anyMatch { it.link == 'https://www.youtube.com/playlist?list=PLdJ4SzBYWAXmaGvnEN_w59rxvRleTiqvKLong' }
+	}
+
+	void "gets external links with equals signs written as a template"() {
+		given:
+		String wikitext = '* {{facebook|profile.php?id{{=}}100000180286724||external}}\n' +
+				'* {{facebook|note.php?note_id{{=}}10150228094203061|2011 Interview|external}}'
+
+		when:
+		List<ExternalLink> externalLinks = wikitextApiImpl.getExternalLinksFromWikitext(wikitext, new Page(title: TITLE))
+
+		then:
+		externalLinks.size() == 3
+		externalLinks.stream().anyMatch { it.link == "https://memory-alpha.fandom.com/wiki/$TITLE_UNDERSCORE" }
+		externalLinks.stream().anyMatch { it.link == 'https://www.facebook.com/profile.php?id=100000180286724' }
+		externalLinks.stream().anyMatch { it.link == 'https://www.facebook.com/note.php?note_id=10150228094203061' }
 	}
 
 	void "gets titles from wikitext"() {

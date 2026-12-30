@@ -18,6 +18,7 @@ import com.cezarykluczynski.stapi.model.staff.entity.Staff
 import com.cezarykluczynski.stapi.etl.mediawiki.dto.Template
 import com.google.common.collect.Lists
 import spock.lang.Specification
+import spock.lang.Unroll
 
 class MagazineTemplatePartsEnrichingProcessorTest extends Specification {
 
@@ -92,6 +93,29 @@ class MagazineTemplatePartsEnrichingProcessorTest extends Specification {
 		1 * magazineTemplateNumberOfPagesFixedValueProviderMock.getSearchedValue(_) >> FixedValueHolder.notFound()
 		0 * _
 		magazineTemplate.issueNumber == ISSUE
+	}
+
+	@Unroll('sets issue number #issueNumber from #wikitext')
+	void "sets issue number without wiki markup"() {
+		given:
+		Template.Part templatePart = new Template.Part(key: MagazineTemplateParameter.ISSUE, value: wikitext)
+		MagazineTemplate magazineTemplate = new MagazineTemplate()
+		magazineTemplatePublicationDatesFixedValueProviderMock.getSearchedValue(_) >> FixedValueHolder.notFound()
+		magazineTemplateNumberOfPagesFixedValueProviderMock.getSearchedValue(_) >> FixedValueHolder.notFound()
+
+		when:
+		magazineTemplatePartsEnrichingProcessor.enrich(EnrichablePair.of(Lists.newArrayList(templatePart), magazineTemplate))
+
+		then:
+		magazineTemplate.issueNumber == issueNumber
+
+		where:
+		wikitext                                | issueNumber
+		'128 (UK edition)<br>#1 (US edition)'   | '128 (UK edition), #1 (US edition)'
+		'143 (UK edition)<br> #16 (US edition)' | '143 (UK edition), #16 (US edition)'
+		'46<br />1 (Germany)'                   | '46, 1 (Germany)'
+		"''Special issue''"                     | 'Special issue'
+		'129/#2'                                | '129/#2'
 	}
 
 	void "sets publishers from WikitextToEntitiesProcessor"() {

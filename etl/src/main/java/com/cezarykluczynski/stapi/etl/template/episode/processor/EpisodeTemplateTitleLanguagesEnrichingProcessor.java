@@ -10,6 +10,7 @@ import com.cezarykluczynski.stapi.etl.template.episode.dto.EpisodeTemplate;
 import com.cezarykluczynski.stapi.etl.util.TitleUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
+import org.jsoup.parser.Parser;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -45,15 +46,15 @@ public class EpisodeTemplateTitleLanguagesEnrichingProcessor implements ItemEnri
 
 		pageLinkList.forEach(pageLink -> {
 			if (StringUtils.startsWith(pageLink, "de:")) {
-				episodeTemplate.setTitleGerman(TitleUtil.getNameFromTitle(pageLink.substring(3)));
+				episodeTemplate.setTitleGerman(getTitle(pageLink));
 			}
 
 			if (StringUtils.startsWith(pageLink, "it:")) {
-				episodeTemplate.setTitleItalian(TitleUtil.getNameFromTitle(pageLink.substring(3)));
+				episodeTemplate.setTitleItalian(getTitle(pageLink));
 			}
 
 			if (pageLink.startsWith("ja:")) {
-				String titleJapanese = TitleUtil.getNameFromTitle(pageLink.substring(3));
+				String titleJapanese = getTitle(pageLink);
 
 				if (StringUtils.startsWithAny(titleJapanese, JAPANESE_SERIES_PREFIXES)) {
 					titleJapanese = titleJapanese.substring(4);
@@ -63,4 +64,9 @@ public class EpisodeTemplateTitleLanguagesEnrichingProcessor implements ItemEnri
 			}
 		});
 	}
+
+	private String getTitle(String pageLink) {
+		return Parser.unescapeEntities(TitleUtil.getNameFromTitle(pageLink.substring(3)), false);
+	}
+
 }

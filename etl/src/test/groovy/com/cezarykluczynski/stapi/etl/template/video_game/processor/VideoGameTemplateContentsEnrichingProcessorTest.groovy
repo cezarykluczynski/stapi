@@ -12,6 +12,7 @@ import com.cezarykluczynski.stapi.etl.mediawiki.api.WikitextApi
 import com.cezarykluczynski.stapi.etl.mediawiki.dto.Template
 import com.cezarykluczynski.stapi.util.AbstractVideoGameTest
 import com.google.common.collect.Lists
+import spock.lang.Unroll
 
 class VideoGameTemplateContentsEnrichingProcessorTest extends AbstractVideoGameTest {
 
@@ -149,6 +150,28 @@ class VideoGameTemplateContentsEnrichingProcessorTest extends AbstractVideoGameT
 		then:
 		0 * _
 		videoGameTemplate.systemRequirements == SYSTEM_REQUIREMENTS
+	}
+
+	@Unroll('sets system requirements #systemRequirements from #wikitext')
+	void "sets system requirements as plain text"() {
+		given:
+		Template.Part templatePart = new Template.Part(key: VideoGameTemplateParameter.REQUIREMENTS, value: wikitext)
+		Template template = new Template(parts: Lists.newArrayList(templatePart))
+		VideoGameTemplate videoGameTemplate = new VideoGameTemplate()
+
+		when:
+		videoGameTemplateContentsEnrichingProcessor.enrich(EnrichablePair.of(template, videoGameTemplate))
+
+		then:
+		0 * _
+		videoGameTemplate.systemRequirements == systemRequirements
+
+		where:
+		wikitext                                            | systemRequirements
+		"'''iOS:''' iOS 5.0<br>'''Android:''' Android 4.0" | 'iOS: iOS 5.0\nAndroid: Android 4.0'
+		'OS: Windows Vista SP1+<br>\nMemory: 4 GB RAM'      | 'OS: Windows Vista SP1+\nMemory: 4 GB RAM'
+		'Minimum (PC):\n* 4GB RAM\n\n* 21GB free disk space' | 'Minimum (PC):\n* 4GB RAM\n\n* 21GB free disk space'
+		'4&times;CD-ROM drive'                              | '4\u00D7CD-ROM drive'
 	}
 
 }

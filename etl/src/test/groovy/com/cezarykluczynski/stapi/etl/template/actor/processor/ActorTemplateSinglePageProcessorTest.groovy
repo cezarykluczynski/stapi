@@ -1,6 +1,7 @@
 package com.cezarykluczynski.stapi.etl.template.actor.processor
 
 import com.cezarykluczynski.stapi.etl.common.dto.EnrichablePair
+import com.cezarykluczynski.stapi.etl.common.dto.FixedValueHolder
 import com.cezarykluczynski.stapi.etl.common.service.PageBindingService
 import com.cezarykluczynski.stapi.etl.performer.creation.processor.CategoriesActorTemplateEnrichingProcessor
 import com.cezarykluczynski.stapi.etl.template.actor.dto.ActorTemplate
@@ -51,6 +52,8 @@ class ActorTemplateSinglePageProcessorTest extends Specification {
 
 	private WikitextApi wikitextApiMock
 
+	private ActorBirthNameFixedValueProvider actorBirthNameFixedValueProviderMock
+
 	private ActorTemplateSinglePageProcessor actorTemplateSinglePageProcessor
 
 	private Template template
@@ -66,9 +69,11 @@ class ActorTemplateSinglePageProcessorTest extends Specification {
 		pageBindingServiceMock = Mock()
 		templateFinderMock = Mock()
 		wikitextApiMock = Mock()
+		actorBirthNameFixedValueProviderMock = Mock()
+		actorBirthNameFixedValueProviderMock.getSearchedValue(_) >> FixedValueHolder.notFound()
 		actorTemplateSinglePageProcessor = new ActorTemplateSinglePageProcessor(pageToGenderProcessorMock, pageToLifeRangeProcessorMock,
 				actorTemplateTemplateProcessorMock, categoriesActorTemplateEnrichingProcessorMock, actorTemplateExternalLinksEnrichingProcessorMock,
-				pageBindingServiceMock, templateFinderMock, wikitextApiMock)
+				pageBindingServiceMock, templateFinderMock, wikitextApiMock, actorBirthNameFixedValueProviderMock)
 
 		template = new Template(title: TemplateTitle.SIDEBAR_ACTOR)
 		pageWithTemplate = new Page(templates: Lists.newArrayList(
@@ -208,6 +213,33 @@ class ActorTemplateSinglePageProcessorTest extends Specification {
 		1 * templateFinderMock.findTemplate(pageWithTemplate, TemplateTitle.SIDEBAR_ACTOR, TemplateTitle.SIDEBAR_CREW) >> Optional.of(template)
 		1 * actorTemplateTemplateProcessorMock.process(template) >> new ActorTemplate()
 		1 * wikitextApiMock.getWikitextWithoutLinks("[[${BIRTH_NAME}]]") >> BIRTH_NAME
+		actorTemplate.birthName == BIRTH_NAME
+	}
+
+	void "sets birth name from page content, without spaces around it"() {
+		given:
+		pageWithTemplate.wikitext = "''' ${BIRTH_NAME} ''' is an actor."
+
+		when:
+		ActorTemplate actorTemplate = actorTemplateSinglePageProcessor.process(pageWithTemplate)
+
+		then:
+		1 * templateFinderMock.findTemplate(pageWithTemplate, TemplateTitle.SIDEBAR_ACTOR, TemplateTitle.SIDEBAR_CREW) >> Optional.empty()
+		1 * wikitextApiMock.getWikitextWithoutLinks(" ${BIRTH_NAME} ") >> " ${BIRTH_NAME} "
+		actorTemplate.birthName == BIRTH_NAME
+	}
+
+	void "prefers fixed birth name over the one from subprocessor"() {
+		given:
+		pageWithTemplate.title = TITLE
+
+		when:
+		ActorTemplate actorTemplate = actorTemplateSinglePageProcessor.process(pageWithTemplate)
+
+		then:
+		1 * templateFinderMock.findTemplate(pageWithTemplate, TemplateTitle.SIDEBAR_ACTOR, TemplateTitle.SIDEBAR_CREW) >> Optional.of(template)
+		1 * actorTemplateTemplateProcessorMock.process(template) >> new ActorTemplate(birthName: NAME)
+		1 * actorBirthNameFixedValueProviderMock.getSearchedValue(TITLE) >> FixedValueHolder.found(BIRTH_NAME)
 		actorTemplate.birthName == BIRTH_NAME
 	}
 

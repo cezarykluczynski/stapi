@@ -2,6 +2,7 @@ package com.cezarykluczynski.stapi.etl.template.spacecraft.processor
 
 import com.cezarykluczynski.stapi.etl.mediawiki.api.WikitextApi
 import spock.lang.Specification
+import spock.lang.Unroll
 
 class SpacecraftRegistryProcessorTest extends Specification {
 
@@ -54,6 +55,24 @@ class SpacecraftRegistryProcessorTest extends Specification {
 		1 * wikitextApiMock.getWikitextWithoutLinks(WIKITEXT) >> WIKITEXT_WITHOUT_LINKS_MULTILINE
 		0 * _
 		registry == WIKITEXT_WITHOUT_LINKS
+	}
+
+	@Unroll('returns registry #registry when wikitext without links is #wikitextWithoutLinks')
+	void "removes HTML tags and links to footnotes, and uses ordinary slashes"() {
+		given:
+		wikitextApiMock.getWikitextWithoutLinks(WIKITEXT) >> wikitextWithoutLinks
+
+		expect:
+		spacecraftRegistryProcessor.process(WIKITEXT) == registry
+
+		where:
+		wikitextWithoutLinks                                          | registry
+		'NCC-1701<tt>\u2044</tt>7'                                    | 'NCC-1701/7'
+		'NCC-1701 <tt>\u2044</tt> 7'                                  | 'NCC-1701/7'
+		'NCC-1701<tt>\\</tt><sup>5</sup><sub>A</sub>'                 | 'NCC-1701\\5A'
+		'NX-59650<sup>\u2193</sup><br>NX-74913<sup>\u2193</sup>'      | 'NX-59650'
+		'05 / 07'                                                     | '05 / 07'
+		'<sup>\u2193</sup>'                                           | null
 	}
 
 }

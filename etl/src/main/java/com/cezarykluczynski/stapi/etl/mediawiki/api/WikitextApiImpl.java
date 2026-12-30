@@ -43,6 +43,7 @@ public class WikitextApiImpl implements WikitextApi {
 	private static final String TWO = "2";
 	private static final String REGEX_PIPE_MATCH = "\\|";
 	private static final String DEAD_LINK_MARKER = "bl=1";
+	private static final String EQUALS_SIGN_TEMPLATE = "{{=}}";
 
 	private static final int CI = Pattern.CASE_INSENSITIVE;
 
@@ -542,7 +543,8 @@ public class WikitextApiImpl implements WikitextApi {
 	private List<ExternalLink> extractMatches(String wikitext, Pattern pattern,
 			Function<String, ExternalLink> resourceIdExtractor, boolean getFirstBeforePipe) {
 		List<ExternalLink> matches = Lists.newArrayList();
-		Matcher matcher = pattern.matcher(wikitext);
+		// wiki pages use this template for equals signs in parameters, otherwise its closing brackets would end the link
+		Matcher matcher = pattern.matcher(wikitext.replace(EQUALS_SIGN_TEMPLATE, "="));
 
 		while (matcher.find()) {
 			List<String> templateParts = Lists.newArrayList();

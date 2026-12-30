@@ -4,6 +4,7 @@ import com.cezarykluczynski.stapi.etl.template.actor.dto.ActorTemplate
 import com.cezarykluczynski.stapi.etl.template.actor.dto.ActorTemplateParameter
 import com.cezarykluczynski.stapi.etl.template.common.dto.enums.Gender
 import com.cezarykluczynski.stapi.etl.template.common.processor.gender.PartToGenderProcessor
+import com.cezarykluczynski.stapi.etl.mediawiki.api.WikitextApi
 import com.cezarykluczynski.stapi.etl.mediawiki.dto.Template
 import com.google.common.collect.Lists
 import org.apache.commons.lang3.StringUtils
@@ -20,11 +21,14 @@ class ActorTemplateTemplateProcessorTest extends Specification {
 
 	private PartToGenderProcessor partToGenderProcessorMock
 
+	private WikitextApi wikitextApiMock
+
 	private ActorTemplateTemplateProcessor actorTemplateTemplateProcessor
 
 	void setup() {
 		partToGenderProcessorMock = Mock()
-		actorTemplateTemplateProcessor = new ActorTemplateTemplateProcessor(partToGenderProcessorMock)
+		wikitextApiMock = Mock()
+		actorTemplateTemplateProcessor = new ActorTemplateTemplateProcessor(partToGenderProcessorMock, wikitextApiMock)
 	}
 
 	void "valid template is parsed"() {
@@ -32,17 +36,20 @@ class ActorTemplateTemplateProcessorTest extends Specification {
 		Template.Part genderPart = new Template.Part(key: ActorTemplateParameter.GENDER, value: NOT_EMPTY_STRING)
 		Template template = new Template(parts: Lists.newArrayList(
 				new Template.Part(key: ActorTemplateParameter.NAME, value: NAME),
-				new Template.Part(key: ActorTemplateParameter.BIRTH_NAME, value: BIRTH_NAME),
-				new Template.Part(key: ActorTemplateParameter.BIRTHPLACE, value: PLACE_OF_BIRTH),
-				new Template.Part(key: ActorTemplateParameter.DEATHPLACE, value: PLACE_OF_DEATH),
+				new Template.Part(key: ActorTemplateParameter.BIRTH_NAME, value: " ${BIRTH_NAME} "),
+				new Template.Part(key: ActorTemplateParameter.BIRTHPLACE, value: "[[${PLACE_OF_BIRTH}]]"),
+				new Template.Part(key: ActorTemplateParameter.DEATHPLACE, value: "[[${PLACE_OF_DEATH}]]"),
 				genderPart
 		))
 
 		when:
 		ActorTemplate actorTemplate = actorTemplateTemplateProcessor.process(template)
 
-		then: 'gender parsing is delegated'
+		then: 'gender parsing is delegated, and links are removed from places'
 		1 * partToGenderProcessorMock.process(genderPart) >> GENDER
+		1 * wikitextApiMock.getWikitextWithoutLinks("[[${PLACE_OF_BIRTH}]]") >> PLACE_OF_BIRTH
+		1 * wikitextApiMock.getWikitextWithoutLinks("[[${PLACE_OF_DEATH}]]") >> PLACE_OF_DEATH
+		0 * _
 
 		then: 'all values are parsed'
 		actorTemplate.name == NAME
