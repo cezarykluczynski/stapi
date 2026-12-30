@@ -42,14 +42,14 @@ public class StepInvestigationFactory {
 				gitRepository.readCommit(), releaseVersion, findReleaseDate(stepOrder, stepName, releaseVersion), stepExecution.getReadCount(),
 				stepExecution.getWriteCount(), stepDifferences.releaseCount(), describe(previousStepSuccessValidator.validate(stepExecution)),
 				differenceGrouper.group(stepDifferences.differences()), stepDifferences.setAsideCount(),
-				newLogMessagesFinder.find(stepOrder, stepName, stepLogCollector.getPatterns()), stepLogCollector.getLines());
+				newLogMessagesFinder.find(stepOrder, stepName, releaseVersion, stepLogCollector.getPatterns()), stepLogCollector.getLines());
 	}
 
 	/**
 	 * Day on which the same step ran for the release, or the first day of the month of its data version.
 	 */
 	private LocalDate findReleaseDate(int stepOrder, String stepName, String releaseVersion) {
-		return stepCheckStore.findInPreviousRun(String.format("step_%02d_%s.json", stepOrder, stepName))
+		return stepCheckStore.findInPreviousRun(releaseVersion, String.format("step_%02d_%s.json", stepOrder, stepName))
 				.map(content -> objectMapper.readTree(content).path("startedAt").asString())
 				.map(startedAt -> Instant.parse(startedAt).atZone(ZoneOffset.UTC).toLocalDate())
 				.orElseGet(() -> YearMonth.parse(releaseVersion).atDay(1));

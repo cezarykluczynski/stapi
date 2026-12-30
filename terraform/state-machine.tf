@@ -1,6 +1,6 @@
 # Runs the ETL task, resumes it after interruptions, builds the image, and sends an email. When a step fails twice, or its check stops
 # the ETL, Claude writes a correction (fix.tf), and the run goes on after the maintainer has merged it. Started by run-etl.sh with input
-# {"runId": "...", "maxSteps": "...", "acceptedStep": "..."}; without a runId, the run is named after the current day.
+# {"runId": "...", "maxSteps": "...", "acceptedStep": "..."}; without a runId, as from schedule.tf, the run is named after the current month.
 
 locals {
   # exit codes of docker/etl/run.sh (see HeadlessEtlRunner), and 124 for a timeout; after any other one the run is resumed
@@ -139,7 +139,7 @@ resource "aws_sfn_state_machine" "etl" {
       Prepare = {
         Type = "Pass"
         Assign = {
-          runId        = "{% $exists($states.input.runId) ? $states.input.runId : $substring($states.context.Execution.StartTime, 0, 10) %}"
+          runId        = "{% $exists($states.input.runId) ? $states.input.runId : $substring($states.context.Execution.StartTime, 0, 7) %}"
           maxSteps     = "{% $exists($states.input.maxSteps) ? $states.input.maxSteps : '' %}"
           acceptedStep = "{% $exists($states.input.acceptedStep) ? $states.input.acceptedStep : '' %}"
           resumes      = 0

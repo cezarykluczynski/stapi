@@ -30,9 +30,10 @@ public class NewLogMessagesFinder {
 	private final AcceptedChecks acceptedChecks;
 	private final ObjectMapper objectMapper;
 
-	public List<StepInvestigation.LogMessage> find(int stepOrder, String stepName, Map<String, Integer> patterns) {
+	public List<StepInvestigation.LogMessage> find(int stepOrder, String stepName, String releaseVersion,
+			Map<String, Integer> patterns) {
 		Map<String, Integer> previousPatterns = new HashMap<>();
-		stepCheckStore.findInPreviousRun(StepCheckResult.createFileName(stepOrder, stepName))
+		stepCheckStore.findInPreviousRun(releaseVersion, StepCheckResult.createFileName(stepOrder, stepName))
 				.map(content -> objectMapper.readValue(content, StepCheckResult.class))
 				.ifPresent(previousCheck -> previousPatterns.putAll(previousCheck.logPatterns()));
 		acceptedChecks.find(stepOrder, stepName).ifPresent(acceptedCheck -> acceptedCheck.logPatterns()

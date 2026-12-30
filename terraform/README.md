@@ -2,7 +2,7 @@
 
 Runs all ETL steps in one private Fargate task. The task starts from a public PostgreSQL image, clones and builds this
 repository (`docker/etl/run.sh`), and keeps checkpoints, step reports and cached wiki pages in S3. When the check of a step stops
-the run, Claude writes a correction, which becomes a pull request. Nothing runs between ETL runs.
+the run, Claude writes a correction, which becomes a pull request. A run starts by itself every month. Nothing runs between ETL runs.
 
 This repository is public. The name of the bucket, the account ID and plan output stay out of it. Settings that are not public
 are kept in the SSM Parameter Store of the AWS account, not in local files. Terraform is applied only by the maintainer, from
@@ -72,10 +72,14 @@ have to keep it away from `master` and from tags, which start the release of the
 ## Running
 
 ```bash
-./run-etl.sh test-1 1      # one step
-./run-etl.sh test-1        # resume the same run after its last checkpoint, all remaining steps
-./run-etl.sh test-1 --accept CREATE_MAGAZINES  # the same, after the check of this step stopped the run, but its data is right
+./run-etl.sh 2027-01 1      # one step
+./run-etl.sh 2027-01        # resume the same run after its last checkpoint, all remaining steps
+./run-etl.sh 2027-01 --accept CREATE_MAGAZINES  # the same, after the check of this step stopped the run, but its data is right
 ```
+
+From March 2027, a run starts by itself on the first Friday of every month at 05:00 UTC (`schedule.tf`); the variable `etl_schedule`
+turns this off. Runs are named after the month, which also becomes the data version. The same name in `run-etl.sh` resumes such a run,
+and a run of the month that is started by hand should have it, too.
 
 The script starts the state machine in `state-machine.tf`, which runs the task and sends an email when the run ends. When the
 task is interrupted, for example because it was killed or could not start, it is started again after 10 minutes and continues
@@ -99,8 +103,10 @@ Without a proven correction, the email has the reason. Push a fix and resume the
 most about 10 USD, and all of a run about 50 USD (`etl.step-fix.*`); the variable `etl_step_fix` turns them off, and so does `etl_step_check`.
 
 If the data is right as it is, close the pull request if there is one, wait for the email, and resume the run with `--accept` and
-the name of the step: its check then stops the run only for something that was not in the report. The variable
-`etl_previous_run_id` names the run whose data stapi.co serves.
+the name of the step: its check then stops the run only for something that was not in the report.
+
+The checks also need the reports of the run whose data stapi.co serves. They take the data version of stapi.co as its name, so publish an
+image and update stapi.co before the next run. When that run has another name, set the variable `etl_previous_run_id`.
 
 After the last step, the state machine builds the Docker image of the API for x64 and arm64 on CodeBuild
 (`docker/image/build.sh`): it takes the data from the last checkpoint, checks that every search endpoint of both images returns
@@ -108,7 +114,7 @@ something and that the legal pages are not blank, and stores the image in the bu
 the maintainer runs:
 
 ```bash
-./publish-image.sh test-1  # pushes the tested image to Docker Hub, tagged with the data version (yyyy-MM) and latest
+./publish-image.sh 2027-01  # pushes the tested image to Docker Hub, tagged with the data version (yyyy-MM) and latest
 ```
 
 If only the image build failed, `./run-etl.sh RUN_ID` repeats it, as there are no ETL steps left to run.
@@ -117,7 +123,7 @@ If only opening the pull request failed, this tries it again (`docker/fix/publis
 correction is in the bucket under `etl-runs/RUN_ID/fixes/`. After the merge, resume the run yourself:
 
 ```bash
-./publish-fix.sh test-1 step_28_CREATE_MAGAZINES/1
+./publish-fix.sh 2027-01 step_28_CREATE_MAGAZINES/1
 ```
 
 Logs are in the CloudWatch log groups `/stapi/etl`, `/stapi/image` and `/stapi/fix`; checkpoints and step reports in the bucket under

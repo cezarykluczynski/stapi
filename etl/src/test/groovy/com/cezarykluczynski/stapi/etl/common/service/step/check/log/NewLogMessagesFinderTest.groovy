@@ -10,6 +10,7 @@ import tools.jackson.databind.json.JsonMapper
 class NewLogMessagesFinderTest extends Specification {
 
 	static final String FILE_NAME = 'step_05_CREATE_STAFF.check.json'
+	static final String VERSION = '2026-12'
 
 	StepCheckStore stepCheckStoreMock
 	AcceptedChecks acceptedChecksMock
@@ -29,12 +30,12 @@ class NewLogMessagesFinderTest extends Specification {
 		StepCheckResult acceptedResult = stepCheckResult(['WARN A: same': 1, 'WARN A: accepted': 40])
 
 		when:
-		List<StepInvestigation.LogMessage> logMessages = newLogMessagesFinder.find(5, 'CREATE_STAFF',
+		List<StepInvestigation.LogMessage> logMessages = newLogMessagesFinder.find(5, 'CREATE_STAFF', VERSION,
 				['WARN A: same': 120, 'WARN A: more': 30, 'WARN A: few': 5, 'WARN A: new': 2, 'WARN A: accepted': 41,
 				 'ERROR A: error': 1])
 
 		then:
-		1 * stepCheckStoreMock.findInPreviousRun(FILE_NAME) >> Optional.of(jsonMapper.writeValueAsBytes(previousResult))
+		1 * stepCheckStoreMock.findInPreviousRun(VERSION, FILE_NAME) >> Optional.of(jsonMapper.writeValueAsBytes(previousResult))
 		1 * acceptedChecksMock.find(5, 'CREATE_STAFF') >> Optional.of(acceptedResult)
 		0 * _
 		logMessages == [
@@ -46,11 +47,11 @@ class NewLogMessagesFinderTest extends Specification {
 
 	void "limits the number of messages"() {
 		when:
-		List<StepInvestigation.LogMessage> logMessages = newLogMessagesFinder.find(5, 'CREATE_STAFF',
+		List<StepInvestigation.LogMessage> logMessages = newLogMessagesFinder.find(5, 'CREATE_STAFF', VERSION,
 				(1..33).collectEntries { ['WARN A: ' + it, 100 - it] })
 
 		then:
-		1 * stepCheckStoreMock.findInPreviousRun(FILE_NAME) >> Optional.empty()
+		1 * stepCheckStoreMock.findInPreviousRun(VERSION, FILE_NAME) >> Optional.empty()
 		1 * acceptedChecksMock.find(5, 'CREATE_STAFF') >> Optional.empty()
 		0 * _
 		logMessages.size() == 31

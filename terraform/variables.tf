@@ -34,9 +34,15 @@ variable "etl_step_fix" {
 }
 
 variable "etl_previous_run_id" {
-  description = "Run that made the data served by stapi.co. The checks take from it which warnings are not new."
+  description = "Run that made the data served by stapi.co. Needed only when its name is not the data version, like 2027-01."
   type        = string
-  default     = "test-1"
+  default     = ""
+}
+
+variable "etl_schedule" {
+  description = "Whether a run starts by itself every month."
+  type        = bool
+  default     = true
 }
 
 variable "etl_cpu" {

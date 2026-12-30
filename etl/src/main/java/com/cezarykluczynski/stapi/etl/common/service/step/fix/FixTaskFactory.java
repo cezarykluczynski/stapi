@@ -5,6 +5,7 @@ import com.cezarykluczynski.stapi.etl.common.service.step.check.StepCheckStore;
 import com.cezarykluczynski.stapi.etl.common.service.step.check.compare.DifferenceGrouper;
 import com.cezarykluczynski.stapi.etl.common.service.step.check.investigation.StepInvestigation;
 import com.cezarykluczynski.stapi.etl.common.service.step.check.log.NewLogMessagesFinder;
+import com.cezarykluczynski.stapi.etl.common.service.step.check.snapshot.ReleaseSnapshotProvider;
 import com.cezarykluczynski.stapi.etl.configuration.job.properties.StepProperties;
 import com.cezarykluczynski.stapi.etl.configuration.job.properties.StepToStepPropertiesProvider;
 import lombok.RequiredArgsConstructor;
@@ -25,6 +26,7 @@ public class FixTaskFactory {
 	private final StepCheckStore stepCheckStore;
 	private final DifferenceGrouper differenceGrouper;
 	private final NewLogMessagesFinder newLogMessagesFinder;
+	private final ReleaseSnapshotProvider releaseSnapshotProvider;
 	private final ObjectMapper objectMapper;
 
 	/**
@@ -49,7 +51,8 @@ public class FixTaskFactory {
 		String stepName = stepCheckResult.stepName();
 		return new StepInvestigation(stepName, stepCheckResult.stepOrder(), stepToStepPropertiesProvider.provide().size(), stepName, null, null,
 				LocalDate.EPOCH, 0, 0, null, null, differenceGrouper.group(stepCheckResult.differences()), stepCheckResult.setAsideCount(),
-				newLogMessagesFinder.find(stepCheckResult.stepOrder(), stepName, stepCheckResult.logPatterns()), List.of());
+				newLogMessagesFinder.find(stepCheckResult.stepOrder(), stepName, releaseSnapshotProvider.provideVersion(),
+						stepCheckResult.logPatterns()), List.of());
 	}
 
 }

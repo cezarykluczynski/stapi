@@ -14,8 +14,8 @@ public class StepCheckProperties {
 	private boolean enabled;
 
 	/**
-	 * Run that made the release, if its step reports and checks are in the same place: they tell when each page was read, and which
-	 * warnings are not new.
+	 * Run that made the release: its step reports and checks, if they are in the same place, tell when each page was read, and which
+	 * warnings are not new. By default, the run with the data version of the release as its id.
 	 */
 	private String previousRunId;
 

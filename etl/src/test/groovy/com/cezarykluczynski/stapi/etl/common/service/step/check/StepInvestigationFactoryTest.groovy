@@ -68,11 +68,11 @@ class StepInvestigationFactoryTest extends Specification {
 
 		then:
 		1 * gitRepositoryMock.readCommit() >> 'abc1234'
-		1 * stepCheckStoreMock.findInPreviousRun(REPORT_NAME) >> Optional.of('{"startedAt": "2026-12-18T23:30:00.5Z"}'.bytes)
+		1 * stepCheckStoreMock.findInPreviousRun('2026-12', REPORT_NAME) >> Optional.of('{"startedAt": "2026-12-18T23:30:00.5Z"}'.bytes)
 		1 * previousStepSuccessValidatorMock.validate(stepExecution) >> new StepValidation(StepValidation.Outcome.FAILED, true, false, null)
 		1 * differenceGrouperMock.group([difference]) >> [differenceGroup]
 		1 * stepLogCollectorMock.patterns >> ['WARN A: #': 2]
-		1 * newLogMessagesFinderMock.find(5, STEP_NAME, ['WARN A: #': 2]) >> [logMessage]
+		1 * newLogMessagesFinderMock.find(5, STEP_NAME, '2026-12', ['WARN A: #': 2]) >> [logMessage]
 		1 * stepLogCollectorMock.lines >> ['line']
 		0 * _
 		stepInvestigation == new StepInvestigation(STEP_NAME, 5, 2, 'CREATE_SEASONS', 'abc1234', '2026-12', LocalDate.of(2026, 12, 18), 20, 18, 19,
@@ -85,11 +85,11 @@ class StepInvestigationFactoryTest extends Specification {
 
 		then:
 		1 * gitRepositoryMock.readCommit() >> 'abc1234'
-		1 * stepCheckStoreMock.findInPreviousRun(REPORT_NAME) >> Optional.empty()
+		1 * stepCheckStoreMock.findInPreviousRun('2026-12', REPORT_NAME) >> Optional.empty()
 		1 * previousStepSuccessValidatorMock.validate(stepExecution) >> StepValidation.notValidated(StepValidation.Outcome.UNAVAILABLE)
 		1 * differenceGrouperMock.group([]) >> []
 		1 * stepLogCollectorMock.patterns >> [:]
-		1 * newLogMessagesFinderMock.find(5, STEP_NAME, [:]) >> []
+		1 * newLogMessagesFinderMock.find(5, STEP_NAME, '2026-12', [:]) >> []
 		1 * stepLogCollectorMock.lines >> []
 		0 * _
 		stepInvestigation.releaseDate() == LocalDate.of(2026, 12, 1)

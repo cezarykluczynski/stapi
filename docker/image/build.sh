@@ -18,7 +18,8 @@ read -r finished_on _ _ checkpoint < <(aws s3 ls "$runs_url" | grep -E ' step_[0
 steps=$(grep -cE '^step\..+\.order=' server/src/main/resources/application.properties)
 [[ $checkpoint == step_${steps}_* ]] || { echo "The run is not finished, its last checkpoint is ${checkpoint:-missing}." >&2; exit 1; }
 aws s3 cp --only-show-errors "$runs_url$checkpoint" "$build_dir/checkpoint.sql"
-data_version=${finished_on%-*}
+# a run named after a month can end in the next one
+[[ $STAPI_ETL_RUN_ID =~ ^[0-9]{4}-[0-9]{2}$ ]] && data_version=$STAPI_ETL_RUN_ID || data_version=${finished_on%-*}
 echo "Data version is $data_version, from $checkpoint."
 
 echo "Downloading the legal pages."

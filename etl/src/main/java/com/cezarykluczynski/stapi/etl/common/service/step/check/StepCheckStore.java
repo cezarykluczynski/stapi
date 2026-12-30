@@ -3,6 +3,7 @@ package com.cezarykluczynski.stapi.etl.common.service.step.check;
 import com.cezarykluczynski.stapi.etl.common.checkpoint.CheckpointProperties;
 import com.cezarykluczynski.stapi.etl.common.checkpoint.S3CheckpointStore;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.stereotype.Service;
@@ -17,6 +18,7 @@ import java.util.Optional;
  * Keeps files of the checks where they outlive this process: next to the checkpoints in S3, or in a directory.
  */
 @Service
+@Slf4j
 @RequiredArgsConstructor
 public class StepCheckStore {
 
@@ -64,9 +66,20 @@ public class StepCheckStore {
 		}
 	}
 
-	public Optional<byte[]> findInPreviousRun(String name) {
-		String previousRunId = stepCheckProperties.getPreviousRunId();
-		return StringUtils.isBlank(previousRunId) ? Optional.empty() : find(previousRunId, name);
+	/**
+	 * @param releaseVersion data version of the release, like 2026-12; the run that made it has the same id, unless another one is set
+	 */
+	public Optional<byte[]> findInPreviousRun(String releaseVersion, String name) {
+		String previousRunId = StringUtils.defaultIfBlank(stepCheckProperties.getPreviousRunId(), releaseVersion);
+		if (previousRunId.equals(checkpointProperties.getRunId())) {
+			// a run repeated after its data was released has nothing to say about itself
+			return Optional.empty();
+		}
+		Optional<byte[]> content = find(previousRunId, name);
+		if (content.isEmpty()) {
+			log.info("There is no {} in the previous run {}.", name, previousRunId);
+		}
+		return content;
 	}
 
 	private Path createPath(String runId, String name) {
