@@ -6,6 +6,7 @@ import com.cezarykluczynski.stapi.client.rest.invoker.ApiException;
 import com.cezarykluczynski.stapi.client.rest.model.PerformerV2BaseResponse;
 import com.cezarykluczynski.stapi.client.rest.model.PerformerV2FullResponse;
 import com.cezarykluczynski.stapi.client.rest.model.PerformerV2SearchCriteria;
+import com.cezarykluczynski.stapi.client.rest.model.PerformerV3FullResponse;
 
 public class Performer {
 
@@ -15,8 +16,16 @@ public class Performer {
 		this.performerApi = performerApi;
 	}
 
+	/**
+	 * @deprecated use {@link #getV3(String)}, which also has external links
+	 */
+	@Deprecated
 	public PerformerV2FullResponse getV2(String uid) throws ApiException {
 		return performerApi.v2GetPerformer(uid);
+	}
+
+	public PerformerV3FullResponse getV3(String uid) throws ApiException {
+		return performerApi.v3GetPerformer(uid);
 	}
 
 	public PerformerV2BaseResponse searchV2(PerformerV2SearchCriteria performerV2SearchCriteria) throws ApiException {

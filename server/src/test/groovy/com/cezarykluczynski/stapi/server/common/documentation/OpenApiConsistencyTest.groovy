@@ -1,5 +1,7 @@
 package com.cezarykluczynski.stapi.server.common.documentation
 
+import com.cezarykluczynski.stapi.model.external_link.entity.enums.ExternalLinkType
+import com.cezarykluczynski.stapi.model.external_link.entity.enums.ExternalLinkTypeVariant
 import jakarta.ws.rs.BeanParam
 import jakarta.ws.rs.FormParam
 import jakarta.ws.rs.GET
@@ -52,8 +54,12 @@ class OpenApiConsistencyTest extends Specification {
 	@Shared
 	private Map<String, Method> implementedOperations
 
+	@Shared
+	private Map externalLinkSchema
+
 	void setupSpec() {
 		Map openApi = new ClassPathResource('openapi/stapi.yaml').inputStream.withCloseable { new Yaml().load(it) } as Map
+		externalLinkSchema = openApi.components.schemas.ExternalLink
 		documentedOperations = [:]
 		openApi.paths.each { path, operations ->
 			operations.each { method, operation ->
@@ -100,9 +106,22 @@ class OpenApiConsistencyTest extends Specification {
 		differences == [:]
 	}
 
+	void "documented types and variants of external links are the ones that exist"() {
+		given:
+		Map properties = externalLinkSchema.get('properties')
+
+		expect:
+		findValues(properties.type.description) == ExternalLinkType.values()*.name()
+		findValues(properties.variant.description) == ExternalLinkTypeVariant.values()*.name()
+	}
+
 	void "every operation documents errors"() {
 		expect:
 		documentedOperations.findAll { name, operation -> !operation.responses.default }.keySet().empty
+	}
+
+	private static List<String> findValues(String description) {
+		description.findAll(/\b[A-Z][A-Z_]+\b/)
 	}
 
 	private static List<Class> findEndpointClasses() {

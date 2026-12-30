@@ -5,6 +5,7 @@ import com.cezarykluczynski.stapi.client.rest.model.PerformerV2BaseResponse
 import com.cezarykluczynski.stapi.client.rest.model.PerformerV2Full
 import com.cezarykluczynski.stapi.client.rest.model.PerformerV2FullResponse
 import com.cezarykluczynski.stapi.client.rest.model.PerformerV2SearchCriteria
+import com.cezarykluczynski.stapi.client.rest.model.PerformerV3FullResponse
 import com.cezarykluczynski.stapi.client.rest.model.RequestSort
 import com.cezarykluczynski.stapi.client.rest.model.RequestSortClause
 import com.cezarykluczynski.stapi.client.rest.model.RequestSortDirection
@@ -33,6 +34,14 @@ class PerformerRestEndpointIntegrationTest extends AbstractEndpointIntegrationTe
 		performerV2Full.name == 'Sir Patrick Stewart'
 		tngEpisodes.size() == 176
 		performerV2Full.moviesPerformances.size() == 4
+	}
+
+	void "gets performer with external links by UID"() {
+		when:
+		PerformerV3FullResponse performerV3FullResponse = stapiRestClient.performer.getV3('PEMA0000004852')
+
+		then:
+		performerV3FullResponse.performer.externalLinks.find { it.type == 'IMDB' }.link == 'https://www.imdb.com/name/nm0001772'
 	}
 
 	void "gets first page of performers"() {

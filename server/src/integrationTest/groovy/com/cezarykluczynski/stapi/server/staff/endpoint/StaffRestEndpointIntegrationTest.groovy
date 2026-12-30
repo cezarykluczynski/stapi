@@ -6,6 +6,7 @@ import com.cezarykluczynski.stapi.client.rest.model.RequestSortDirection
 import com.cezarykluczynski.stapi.client.rest.model.StaffV2BaseResponse
 import com.cezarykluczynski.stapi.client.rest.model.StaffV2FullResponse
 import com.cezarykluczynski.stapi.client.rest.model.StaffV2SearchCriteria
+import com.cezarykluczynski.stapi.client.rest.model.StaffV3FullResponse
 import com.cezarykluczynski.stapi.etl.util.constant.StepName
 import com.cezarykluczynski.stapi.server.StaticJobCompletenessDecider
 import com.cezarykluczynski.stapi.server.common.endpoint.AbstractEndpointIntegrationTest
@@ -41,6 +42,14 @@ class StaffRestEndpointIntegrationTest extends AbstractEndpointIntegrationTest {
 		staffV2FullResponse.staff.name == 'John Eaves'
 		staffV2FullResponse.staff.producedMovies.empty
 		staffV2FullResponse.staff.movies.size() == 7
+	}
+
+	void "gets staff with external links by UID"() {
+		when:
+		StaffV3FullResponse staffV3FullResponse = stapiRestClient.staff.getV3('STMA0000104646')
+
+		then:
+		staffV3FullResponse.staff.externalLinks.find { it.type == 'IMDB' }.link == 'https://www.imdb.com/name/nm0075834'
 	}
 
 	void "gets first page of staff"() {

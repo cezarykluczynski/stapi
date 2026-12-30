@@ -8,6 +8,7 @@ import com.cezarykluczynski.stapi.client.rest.model.Gender
 import com.cezarykluczynski.stapi.client.rest.model.StaffV2BaseResponse
 import com.cezarykluczynski.stapi.client.rest.model.StaffV2FullResponse
 import com.cezarykluczynski.stapi.client.rest.model.StaffV2SearchCriteria
+import com.cezarykluczynski.stapi.client.rest.model.StaffV3FullResponse
 import com.cezarykluczynski.stapi.util.AbstractRealWorldPersonTest
 
 class StaffTest extends AbstractRealWorldPersonTest {
@@ -32,6 +33,19 @@ class StaffTest extends AbstractRealWorldPersonTest {
 		1 * staffApiMock.v2GetStaff(UID) >> staffV2FullResponse
 		0 * _
 		staffV2FullResponse == staffV2FullResponseOutput
+	}
+
+	void "gets single entity (V3)"() {
+		given:
+		StaffV3FullResponse staffV3FullResponse = Mock()
+
+		when:
+		StaffV3FullResponse staffV3FullResponseOutput = staff.getV3(UID)
+
+		then:
+		1 * staffApiMock.v3GetStaff(UID) >> staffV3FullResponse
+		0 * _
+		staffV3FullResponse == staffV3FullResponseOutput
 	}
 
 	void "searches entities with criteria (V2)"() {

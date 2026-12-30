@@ -6,6 +6,7 @@ import com.cezarykluczynski.stapi.client.rest.invoker.ApiException;
 import com.cezarykluczynski.stapi.client.rest.model.StaffV2BaseResponse;
 import com.cezarykluczynski.stapi.client.rest.model.StaffV2FullResponse;
 import com.cezarykluczynski.stapi.client.rest.model.StaffV2SearchCriteria;
+import com.cezarykluczynski.stapi.client.rest.model.StaffV3FullResponse;
 
 public class Staff {
 
@@ -15,8 +16,16 @@ public class Staff {
 		this.staffApi = staffApi;
 	}
 
+	/**
+	 * @deprecated use {@link #getV3(String)}, which also has external links
+	 */
+	@Deprecated
 	public StaffV2FullResponse getV2(String uid) throws ApiException {
 		return staffApi.v2GetStaff(uid);
+	}
+
+	public StaffV3FullResponse getV3(String uid) throws ApiException {
+		return staffApi.v3GetStaff(uid);
 	}
 
 	public StaffV2BaseResponse searchV2(StaffV2SearchCriteria staffV2SearchCriteria) throws ApiException {

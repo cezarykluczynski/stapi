@@ -2,10 +2,15 @@ package com.cezarykluczynski.stapi.server.staff.mapper
 
 import com.cezarykluczynski.stapi.client.rest.model.StaffFull
 import com.cezarykluczynski.stapi.client.rest.model.StaffV2Full
+import com.cezarykluczynski.stapi.client.rest.model.StaffV3Full
+import com.cezarykluczynski.stapi.model.external_link.entity.ExternalLink
+import com.cezarykluczynski.stapi.model.external_link.entity.enums.ExternalLinkType
 import com.cezarykluczynski.stapi.model.staff.entity.Staff
 import org.mapstruct.factory.Mappers
 
 class StaffFullRestMapperTest extends AbstractStaffMapperTest {
+
+	private static final String LINK = 'LINK'
 
 	private StaffFullRestMapper staffFullRestMapper
 
@@ -182,6 +187,95 @@ class StaffFullRestMapperTest extends AbstractStaffMapperTest {
 		staffV2Full.directedMovies.size() == staff.directedMovies.size()
 		staffV2Full.producedMovies.size() == staff.producedMovies.size()
 		staffV2Full.movies.size() == staff.movies.size()
+	}
+
+	void "maps DB entity to full REST V3 entity"() {
+		given:
+		Staff staff = createStaff()
+		staff.externalLinks = [new ExternalLink(type: ExternalLinkType.IMDB, link: LINK)] as Set
+
+		when:
+		StaffV3Full staffV3Full = staffFullRestMapper.mapV3Full(staff)
+
+		then:
+		staffV3Full.name == NAME
+		staffV3Full.uid == UID
+		staffV3Full.birthName == BIRTH_NAME
+		staffV3Full.gender == GENDER_ENUM_REST
+		staffV3Full.dateOfBirth == DATE_OF_BIRTH_FROM_DB
+		staffV3Full.dateOfDeath == DATE_OF_DEATH_FROM_DB
+		staffV3Full.placeOfBirth == PLACE_OF_BIRTH
+		staffV3Full.placeOfDeath == PLACE_OF_DEATH
+		staffV3Full.artDepartment == ART_DEPARTMENT
+		staffV3Full.artDirector == ART_DIRECTOR
+		staffV3Full.productionDesigner == PRODUCTION_DESIGNER
+		staffV3Full.cameraAndElectricalDepartment == CAMERA_AND_ELECTRICAL_DEPARTMENT
+		staffV3Full.cinematographer == CINEMATOGRAPHER
+		staffV3Full.castingDepartment == CASTING_DEPARTMENT
+		staffV3Full.costumeDepartment == COSTUME_DEPARTMENT
+		staffV3Full.costumeDesigner == COSTUME_DESIGNER
+		staffV3Full.director == DIRECTOR
+		staffV3Full.assistantOrSecondUnitDirector == ASSISTANT_AND_SECOND_UNIT_DIRECTOR
+		staffV3Full.exhibitAndAttractionStaff == EXHIBIT_AND_ATTRACTION_STAFF
+		staffV3Full.filmEditor == FILM_EDITOR
+		staffV3Full.filmationProductionStaff == FILMATION_PRODUCTION_STAFF
+		staffV3Full.linguist == LINGUIST
+		staffV3Full.locationStaff == LOCATION_STAFF
+		staffV3Full.makeupStaff == MAKEUP_STAFF
+		staffV3Full.merchandiseStaff == MERCHANDISE_STAFF
+		staffV3Full.musicDepartment == MUSIC_DEPARTMENT
+		staffV3Full.composer == COMPOSER
+		staffV3Full.personalAssistant == PERSONAL_ASSISTANT
+		staffV3Full.producer == PRODUCER
+		staffV3Full.productionAssociate == PRODUCTION_ASSOCIATE
+		staffV3Full.productionStaff == PRODUCTION_STAFF
+		staffV3Full.publicationStaff == PUBLICATION_STAFF
+		staffV3Full.scienceConsultant == SCIENCE_CONSULTANT
+		staffV3Full.soundDepartment == SOUND_DEPARTMENT
+		staffV3Full.specialAndVisualEffectsStaff == SPECIAL_AND_VISUAL_EFFECTS_STAFF
+		staffV3Full.author == AUTHOR
+		staffV3Full.audioAuthor == AUDIO_AUTHOR
+		staffV3Full.calendarArtist == CALENDAR_ARTIST
+		staffV3Full.comicArtist == COMIC_ARTIST
+		staffV3Full.comicAuthor == COMIC_AUTHOR
+		staffV3Full.comicColorArtist == COMIC_COLOR_ARTIST
+		staffV3Full.comicCoverArtist == COMIC_COVER_ARTIST
+		staffV3Full.comicInteriorArtist == COMIC_INTERIOR_ARTIST
+		staffV3Full.comicInkArtist == COMIC_INK_ARTIST
+		staffV3Full.comicPencilArtist == COMIC_PENCIL_ARTIST
+		staffV3Full.comicLetterArtist == COMIC_LETTER_ARTIST
+		staffV3Full.comicStripArtist == COMIC_STRIP_ARTIST
+		staffV3Full.gameArtist == GAME_ARTIST
+		staffV3Full.gameAuthor == GAME_AUTHOR
+		staffV3Full.novelArtist == NOVEL_ARTIST
+		staffV3Full.novelAuthor == NOVEL_AUTHOR
+		staffV3Full.referenceArtist == REFERENCE_ARTIST
+		staffV3Full.referenceAuthor == REFERENCE_AUTHOR
+		staffV3Full.publicationArtist == PUBLICATION_ARTIST
+		staffV3Full.publicationDesigner == PUBLICATION_DESIGNER
+		staffV3Full.publicationEditor == PUBLICATION_EDITOR
+		staffV3Full.publicityArtist == PUBLICITY_ARTIST
+		staffV3Full.cbsDigitalStaff == CBS_DIGITAL_STAFF
+		staffV3Full.ilmProductionStaff == ILM_PRODUCTION_STAFF
+		staffV3Full.specialFeaturesStaff == SPECIAL_FEATURES_STAFF
+		staffV3Full.storyEditor == STORY_EDITOR
+		staffV3Full.studioExecutive == STUDIO_EXECUTIVE
+		staffV3Full.stuntDepartment == STUNT_DEPARTMENT
+		staffV3Full.transportationDepartment == TRANSPORTATION_DEPARTMENT
+		staffV3Full.videoGameProductionStaff == VIDEO_GAME_PRODUCTION_STAFF
+		staffV3Full.writer == WRITER
+		staffV3Full.writtenEpisodes.size() == staff.writtenEpisodes.size()
+		staffV3Full.teleplayAuthoredEpisodes.size() == staff.teleplayAuthoredEpisodes.size()
+		staffV3Full.storyAuthoredEpisodes.size() == staff.storyAuthoredEpisodes.size()
+		staffV3Full.directedEpisodes.size() == staff.directedEpisodes.size()
+		staffV3Full.episodes.size() == staff.episodes.size()
+		staffV3Full.writtenMovies.size() == staff.writtenMovies.size()
+		staffV3Full.screenplayAuthoredMovies.size() == staff.screenplayAuthoredMovies.size()
+		staffV3Full.storyAuthoredMovies.size() == staff.storyAuthoredMovies.size()
+		staffV3Full.directedMovies.size() == staff.directedMovies.size()
+		staffV3Full.producedMovies.size() == staff.producedMovies.size()
+		staffV3Full.movies.size() == staff.movies.size()
+		staffV3Full.externalLinks*.link == [LINK]
 	}
 
 }

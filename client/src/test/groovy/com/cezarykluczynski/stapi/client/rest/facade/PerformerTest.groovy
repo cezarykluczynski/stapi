@@ -8,6 +8,7 @@ import com.cezarykluczynski.stapi.client.rest.model.Gender
 import com.cezarykluczynski.stapi.client.rest.model.PerformerV2BaseResponse
 import com.cezarykluczynski.stapi.client.rest.model.PerformerV2FullResponse
 import com.cezarykluczynski.stapi.client.rest.model.PerformerV2SearchCriteria
+import com.cezarykluczynski.stapi.client.rest.model.PerformerV3FullResponse
 import com.cezarykluczynski.stapi.util.AbstractRealWorldPersonTest
 
 class PerformerTest extends AbstractRealWorldPersonTest {
@@ -32,6 +33,19 @@ class PerformerTest extends AbstractRealWorldPersonTest {
 		1 * performerApiMock.v2GetPerformer(UID) >> performerV2FullResponse
 		0 * _
 		performerV2FullResponse == performerV2FullResponseOutput
+	}
+
+	void "gets single entity (V3)"() {
+		given:
+		PerformerV3FullResponse performerV3FullResponse = Mock()
+
+		when:
+		PerformerV3FullResponse performerV3FullResponseOutput = performer.getV3(UID)
+
+		then:
+		1 * performerApiMock.v3GetPerformer(UID) >> performerV3FullResponse
+		0 * _
+		performerV3FullResponse == performerV3FullResponseOutput
 	}
 
 	void "searches entities with criteria (v2)"() {

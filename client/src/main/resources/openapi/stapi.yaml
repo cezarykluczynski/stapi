@@ -4509,6 +4509,7 @@ paths:
         - Performer
       description: Retrieval of a single performer (V2)
       operationId: v2GetPerformer
+      deprecated: true
       parameters:
         - name: uid
           in: query
@@ -4696,6 +4697,32 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/PerformerV2BaseResponse'
+        default:
+          description: Unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /v3/rest/performer:
+    get:
+      tags:
+        - Performer
+      description: Retrieval of a single performer (V3)
+      operationId: v3GetPerformer
+      parameters:
+        - name: uid
+          in: query
+          description: Performer unique ID
+          required: true
+          schema:
+            type: string
+      responses:
+        200:
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PerformerV3FullResponse'
         default:
           description: Unexpected error
           content:
@@ -6179,6 +6206,7 @@ paths:
         - Staff
       description: Retrieval of a single staff member (V2)
       operationId: v2GetStaff
+      deprecated: true
       parameters:
         - name: uid
           in: query
@@ -6482,6 +6510,32 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/StaffV2BaseResponse'
+        default:
+          description: Unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /v3/rest/staff:
+    get:
+      tags:
+        - Staff
+      description: Retrieval of a single staff member (V3)
+      operationId: v3GetStaff
+      parameters:
+        - name: uid
+          in: query
+          description: Staff unique ID
+          required: true
+          schema:
+            type: string
+      responses:
+        200:
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StaffV3FullResponse'
         default:
           description: Unexpected error
           content:
@@ -12295,6 +12349,35 @@ components:
         tea:
           type: boolean
           description: Whether it should be a tea
+    ExternalLink:
+      required:
+        - link
+        - type
+      type: object
+      properties:
+        type:
+          type: string
+          description: >-
+            Type of the page, one of: CHAKOTEYA, FACEBOOK, IBDB, IMDB,
+            ISFDB, INSTAGRAM, MEMORY_ALPHA, MEMORY_BETA, MYSPACE,
+            SF_ENCYCLOPEDIA, STAR_TREK_COM, STAR_TREK_MINUTIAE,
+            STAR_TREK_ONLINE_WIKI, TRIVIA_TRIBUTE, TWITTER, WIKIPEDIA,
+            WIKIQUOTE, YOUTUBE. New types can be added.
+        variant:
+          type: string
+          description: >-
+            What the page is about, for types with more than one kind of
+            pages, one of: IBDB_PERSON, IMDB_TITLE, IMDB_NAME, ISFDB_AUTHOR,
+            SF_ENCYCLOPEDIA_ENTRY, SF_ENCYCLOPEDIA_NEWS, YOUTUBE,
+            YOUTUBE_VIDEO, YOUTUBE_PLAYLIST, YOUTUBE_USER, YOUTUBE_CHANNEL.
+            New variants can be added.
+        resourceId:
+          type: string
+          description: Identifier of the page within its website
+        link:
+          type: string
+          description: Address of the page
+      description: Link to a page outside of STAPI
     FoodHeader:
       required:
         - name
@@ -14965,6 +15048,170 @@ components:
         performer:
           $ref: '#/components/schemas/PerformerV2Full'
       description: Response object for single performer query (V2)
+    PerformerV3Full:
+      required:
+        - name
+        - uid
+      type: object
+      properties:
+        uid:
+          type: string
+          description: Performer unique ID
+        name:
+          type: string
+          description: Performer name
+        birthName:
+          type: string
+          description: Performer birth name
+        gender:
+          $ref: '#/components/schemas/Gender'
+        dateOfBirth:
+          type: string
+          description: Date the performer was born
+          format: date
+        placeOfBirth:
+          type: string
+          description: Place the performer was born
+        dateOfDeath:
+          type: string
+          description: Date the performer died
+          format: date
+        placeOfDeath:
+          type: string
+          description: Place the performer died
+        animalPerformer:
+          type: boolean
+          description: Whether it's an animal performer
+        audiobookPerformer:
+          type: boolean
+          description: Whether it's an audiobook performer
+        cutPerformer:
+          type: boolean
+          description: Whether it's a cut performer
+        disPerformer:
+          type: boolean
+          description: 'Whether it''s a performer that appeared in Star Trek: Discovery'
+        ds9Performer:
+          type: boolean
+          description: 'Whether it''s a performer that appeared in Star Trek: Deep
+            Space Nine'
+        entPerformer:
+          type: boolean
+          description: 'Whether it''s a performer that appeared in Star Trek: Enterprise'
+        filmPerformer:
+          type: boolean
+          description: Whether it's a performer that appeared in a Star Trek movie
+        ldPerformer:
+          type: boolean
+          description: 'Whether it''s a performer that appeared in Star Trek: Lower
+            Decks'
+        picPerformer:
+          type: boolean
+          description: 'Whether it''s a performer that appeared in Star Trek: Picard'
+        proPerformer:
+          type: boolean
+          description: 'Whether it''s a performer that appeared in Star Trek: Prodigy'
+        puppeteer:
+          type: boolean
+          description: Whether it's a stand-in puppeteer
+        snwPerformer:
+          type: boolean
+          description: 'Whether it''s a performer that appeared in Star Trek: Strange
+            New Worlds'
+        standInPerformer:
+          type: boolean
+          description: Whether it's a stand-in performer
+        stPerformer:
+          type: boolean
+          description: 'Whether it''s a performer that appeared in Star Trek: Short
+            Treks'
+        stuntPerformer:
+          type: boolean
+          description: Whether it's a stunt performer
+        tasPerformer:
+          type: boolean
+          description: 'Whether it''s a performer that appeared in Star Trek: The
+            Animated Series'
+        tngPerformer:
+          type: boolean
+          description: 'Whether it''s a performer that appeared in Star Trek: The
+            Next Generation'
+        tosPerformer:
+          type: boolean
+          description: 'Whether it''s a performer that appeared in Star Trek: The
+            Original Series'
+        videoGamePerformer:
+          type: boolean
+          description: Whether it's a video game performer
+        voicePerformer:
+          type: boolean
+          description: Whether it's a voice performer
+        voyPerformer:
+          type: boolean
+          description: 'Whether it''s a performer that appeared in Star Trek: Voyager'
+        episodesPerformances:
+          type: array
+          description: Episodes in which this person appeared as a performer
+          default:
+            - []
+          items:
+            $ref: '#/components/schemas/EpisodeBase'
+        episodesStuntPerformances:
+          type: array
+          description: Episodes in which this person appeared as a stunt performer
+          default:
+            - []
+          items:
+            $ref: '#/components/schemas/EpisodeBase'
+        episodesStandInPerformances:
+          type: array
+          description: Episodes in which this person appeared as a stand-in performer
+          default:
+            - []
+          items:
+            $ref: '#/components/schemas/EpisodeBase'
+        moviesPerformances:
+          type: array
+          description: Movies in which this person appeared as a performer
+          default:
+            - []
+          items:
+            $ref: '#/components/schemas/MovieBase'
+        moviesStuntPerformances:
+          type: array
+          description: Movies in which this person appeared as a stunt performer
+          default:
+            - []
+          items:
+            $ref: '#/components/schemas/MovieBase'
+        moviesStandInPerformances:
+          type: array
+          description: Movies in which this person appeared as a stand-in performer
+          default:
+            - []
+          items:
+            $ref: '#/components/schemas/MovieBase'
+        characters:
+          type: array
+          description: Characters played by this performer
+          default:
+            - []
+          items:
+            $ref: '#/components/schemas/CharacterBase'
+        externalLinks:
+          type: array
+          description: Links to pages about this person, sorted by type and address
+          default:
+            - []
+          items:
+            $ref: '#/components/schemas/ExternalLink'
+      description: Full performer, returned when queried using UID (V3)
+    PerformerV3FullResponse:
+      type: object
+      properties:
+        performer:
+          $ref: '#/components/schemas/PerformerV3Full'
+      description: Response object for single performer query (V3)
     Platform:
       type: object
       properties:
@@ -17723,6 +17970,303 @@ components:
         staff:
           $ref: '#/components/schemas/StaffV2Full'
       description: Response object for single staff query (V2)
+    StaffV3Full:
+      required:
+        - name
+        - uid
+      type: object
+      properties:
+        uid:
+          type: string
+          description: Staff unique ID
+        name:
+          type: string
+          description: Staff name
+        birthName:
+          type: string
+          description: Staff birth name
+        gender:
+          $ref: '#/components/schemas/Gender'
+        dateOfBirth:
+          type: string
+          description: Date the staff was born
+          format: date
+        placeOfBirth:
+          type: string
+          description: Place the staff was born
+        dateOfDeath:
+          type: string
+          description: Date the staff died
+          format: date
+        placeOfDeath:
+          type: string
+          description: Place the staff died
+        artDepartment:
+          type: boolean
+          description: Whether this person if from art department
+        artDirector:
+          type: boolean
+          description: Whether this person is an art director
+        productionDesigner:
+          type: boolean
+          description: Whether this person is a production designer
+        cameraAndElectricalDepartment:
+          type: boolean
+          description: Whether this person is from camera and electrical department
+        cinematographer:
+          type: boolean
+          description: Whether this person is a cinematographer
+        castingDepartment:
+          type: boolean
+          description: Whether this person is from casting department
+        costumeDepartment:
+          type: boolean
+          description: Whether this person is from costume department
+        costumeDesigner:
+          type: boolean
+          description: Whether this person is a costume designer
+        director:
+          type: boolean
+          description: Whether this person is a director
+        assistantOrSecondUnitDirector:
+          type: boolean
+          description: Whether this person is an assistant or second unit director
+            director
+        exhibitAndAttractionStaff:
+          type: boolean
+          description: Whether this person is an exhibit and attraction staff
+        filmEditor:
+          type: boolean
+          description: Whether this person is a film editor
+        filmationProductionStaff:
+          type: boolean
+          description: Whether this person is a part of Filmation production staff
+        linguist:
+          type: boolean
+          description: Whether this person is a linguist
+        locationStaff:
+          type: boolean
+          description: Whether this person is a location staff
+        makeupStaff:
+          type: boolean
+          description: Whether this person is a make-up staff
+        merchandiseStaff:
+          type: boolean
+          description: Whether this person is a merchandise staff
+        musicDepartment:
+          type: boolean
+          description: Whether this person is from music department
+        composer:
+          type: boolean
+          description: Whether this person is a composer
+        personalAssistant:
+          type: boolean
+          description: Whether this person is a personal assistant
+        producer:
+          type: boolean
+          description: Whether this person is a producer
+        productionAssociate:
+          type: boolean
+          description: Whether this person is a production associate
+        productionStaff:
+          type: boolean
+          description: Whether this person is a production staff
+        publicationStaff:
+          type: boolean
+          description: Whether this person is a publication staff
+        scienceConsultant:
+          type: boolean
+          description: Whether this person is a science consultant
+        soundDepartment:
+          type: boolean
+          description: Whether this person is from sound department
+        specialAndVisualEffectsStaff:
+          type: boolean
+          description: Whether this person is a special and visual effects staff
+        author:
+          type: boolean
+          description: Whether this person is an author
+        audioAuthor:
+          type: boolean
+          description: Whether this person is an audio author
+        calendarArtist:
+          type: boolean
+          description: Whether this person is a calendar artist
+        comicArtist:
+          type: boolean
+          description: Whether this person is a comic artist
+        comicAuthor:
+          type: boolean
+          description: Whether this person is a comic author
+        comicColorArtist:
+          type: boolean
+          description: Whether this person is a comic color artist
+        comicCoverArtist:
+          type: boolean
+          description: Whether this person is a comic cover artist
+        comicInteriorArtist:
+          type: boolean
+          description: Whether this person is a comic interior artist
+        comicInkArtist:
+          type: boolean
+          description: Whether this person is a comic ink artist
+        comicPencilArtist:
+          type: boolean
+          description: Whether this person is a comic pencil artist
+        comicLetterArtist:
+          type: boolean
+          description: Whether this person is a comic letter artist
+        comicStripArtist:
+          type: boolean
+          description: Whether this person is a comic strip artist
+        gameArtist:
+          type: boolean
+          description: Whether this person is a game artist
+        gameAuthor:
+          type: boolean
+          description: Whether this person is a game author
+        novelArtist:
+          type: boolean
+          description: Whether this person is a novel artist
+        novelAuthor:
+          type: boolean
+          description: Whether this person is a novel author
+        referenceArtist:
+          type: boolean
+          description: Whether this person is a reference artist
+        referenceAuthor:
+          type: boolean
+          description: Whether this person is a reference author
+        publicationArtist:
+          type: boolean
+          description: Whether this person is a publication artist
+        publicationDesigner:
+          type: boolean
+          description: Whether this person is a publication designer
+        publicationEditor:
+          type: boolean
+          description: Whether this person is a publication editor
+        publicityArtist:
+          type: boolean
+          description: Whether this person is a publication artist
+        cbsDigitalStaff:
+          type: boolean
+          description: Whether this person is a part of CBS digital staff
+        ilmProductionStaff:
+          type: boolean
+          description: Whether this person is a part of ILM production staff
+        specialFeaturesStaff:
+          type: boolean
+          description: Whether this person is a special features artist
+        storyEditor:
+          type: boolean
+          description: Whether this person is a story editor
+        studioExecutive:
+          type: boolean
+          description: Whether this person is a studio executive
+        stuntDepartment:
+          type: boolean
+          description: Whether this person is from stunt department
+        transportationDepartment:
+          type: boolean
+          description: Whether this person is from transportation department
+        videoGameProductionStaff:
+          type: boolean
+          description: Whether this person is video game production staff
+        writer:
+          type: boolean
+          description: Whether this person is a writer
+        writtenEpisodes:
+          type: array
+          description: Episodes written by this person
+          default:
+            - []
+          items:
+            $ref: '#/components/schemas/EpisodeBase'
+        teleplayAuthoredEpisodes:
+          type: array
+          description: Episodes to which this person has written teleplay
+          default:
+            - []
+          items:
+            $ref: '#/components/schemas/EpisodeBase'
+        storyAuthoredEpisodes:
+          type: array
+          description: Episodes to which this person has written story
+          default:
+            - []
+          items:
+            $ref: '#/components/schemas/EpisodeBase'
+        directedEpisodes:
+          type: array
+          description: Episodes directed by this person
+          default:
+            - []
+          items:
+            $ref: '#/components/schemas/EpisodeBase'
+        episodes:
+          type: array
+          description: Episodes on which this person worked
+          default:
+            - []
+          items:
+            $ref: '#/components/schemas/EpisodeBase'
+        writtenMovies:
+          type: array
+          description: Movies written by this person
+          default:
+            - []
+          items:
+            $ref: '#/components/schemas/MovieBase'
+        screenplayAuthoredMovies:
+          type: array
+          description: Movies to which this person has written screenplay
+          default:
+            - []
+          items:
+            $ref: '#/components/schemas/MovieBase'
+        storyAuthoredMovies:
+          type: array
+          description: Movies to which this person has written story
+          default:
+            - []
+          items:
+            $ref: '#/components/schemas/MovieBase'
+        directedMovies:
+          type: array
+          description: Movies directed by this person
+          default:
+            - []
+          items:
+            $ref: '#/components/schemas/MovieBase'
+        producedMovies:
+          type: array
+          description: Movies produced by this person
+          default:
+            - []
+          items:
+            $ref: '#/components/schemas/MovieBase'
+        movies:
+          type: array
+          description: Movies on which this person worked
+          default:
+            - []
+          items:
+            $ref: '#/components/schemas/MovieBase'
+        externalLinks:
+          type: array
+          description: Links to pages about this person, sorted by type and address
+          default:
+            - []
+          items:
+            $ref: '#/components/schemas/ExternalLink'
+      description: Full staff, returned when queried using UID (V3)
+    StaffV3FullResponse:
+      type: object
+      properties:
+        staff:
+          $ref: '#/components/schemas/StaffV3Full'
+      description: Response object for single staff query (V3)
     TechnologyHeader:
       required:
         - name
