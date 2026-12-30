@@ -15,7 +15,9 @@ import java.util.Set;
 public class MagazinePageFilter implements MediaWikiPageFilter {
 
 	private static final Set<String> INVALID_TITLES = Sets.newHashSet(PageTitle.MAGAZINES, PageTitle.PARTWORK, "The Case of Jonathan Doe Starship",
-			"Star Trek Magazine - The Archives", "Star Trek: The Motion Picture (comic magazine)", "Starfleet Technical Database");
+			"Star Trek Magazine - The Archives", "Star Trek: The Motion Picture (comic magazine)", "Starfleet Technical Database",
+			// in-universe magazine
+			"A-List Intrigues");
 
 	private final MagazineSeriesDetector magazineSeriesDetector;
 
