@@ -65,6 +65,22 @@ openApiGenerate {
 	httpUserAgent = "STAPI/java/$stapiVersion"
 }
 
+tasks.named('openApiGenerate') {
+	def modelDir = layout.buildDirectory.dir('generated/openapi/src/main/java/com/cezarykluczynski/stapi/client/rest/model')
+	doLast {
+		// Generated classes throw an exception for every field they don't know, so no field could ever be added to a response. The generator's own
+		// option, disallowAdditionalPropertiesIfNotPresent, would add a field to all classes, and the server would return it.
+		modelDir.get().asFile.eachFileMatch(~/.+\.java/) { file ->
+			String source = file.getText('UTF-8')
+			String tolerantSource = source.replaceAll(
+					/(?s)\R\h*Set<Map\.Entry<String, JsonElement>> entries = [^;]+;\R\h*\/\/ check to see if the JSON string contains additional.+?\R {6}}\R/, '\n')
+			if (tolerantSource != source) {
+				file.setText(tolerantSource, 'UTF-8')
+			}
+		}
+	}
+}
+
 sourceSets.main.java.srcDir(layout.buildDirectory.dir("generated/openapi/src/main/java"))
 
 // generated sources used to live in src/main/java; remove leftovers so they don't clash with build/generated
