@@ -20,7 +20,7 @@ STAPI can be accessed freely and without the need of API keys.
 
 [API overview](https://stapi.co/api-overview) describes key API concepts.
 
-[Swagger editor with STAPI specs loaded](https://editor.swagger.io/?url=https://stapi.co/api/v1/rest/common/download/stapi.yaml) can also be used to browser the API.
+[Swagger editor with STAPI specs loaded](https://editor.swagger.io/?url=https://stapi.co/api/v1/rest/common/download/stapi.yaml) can also be used to browse the API.
 
 ## Clients
 Available clients are:
@@ -32,7 +32,7 @@ Available clients are:
 
 ## Contributing
 
-Contributions to STAPI are most welcome. [Contributing guildlines](https://github.com/cezarykluczynski/stapi/wiki/Contributing) are available.
+Contributions to STAPI are most welcome. [Contributing guidelines](https://github.com/cezarykluczynski/stapi/wiki/Contributing) are available.
 
 ## Bug reports and feature requests
 

@@ -11,10 +11,14 @@ public class SpacecraftClassRestBeanParams extends PageSortBeanParams {
 	private String name;
 
 	@FormParam("warpCapable")
-	private String warpCapable;
+	private Boolean warpCapable;
+
+	// name used in the API documentation and by the clients
+	@FormParam("warpCapableSpecies")
+	private Boolean warpCapableSpecies;
 
 	@FormParam("alternateReality")
-	private String alternateReality;
+	private Boolean alternateReality;
 
 	public String getUid() {
 		return uid;
@@ -28,11 +32,11 @@ public class SpacecraftClassRestBeanParams extends PageSortBeanParams {
 		return name;
 	}
 
-	public String getWarpCapable() {
-		return warpCapable;
+	public Boolean getWarpCapable() {
+		return warpCapable == null ? warpCapableSpecies : warpCapable;
 	}
 
-	public String getAlternateReality() {
+	public Boolean getAlternateReality() {
 		return alternateReality;
 	}
 

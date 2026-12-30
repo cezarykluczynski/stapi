@@ -2,6 +2,7 @@ package com.cezarykluczynski.stapi.server.literature.dto
 
 import com.cezarykluczynski.stapi.server.common.dto.AbstractsRestBeanParamsTest
 import com.cezarykluczynski.stapi.server.common.dto.PageSortBeanParams
+import spock.lang.Unroll
 
 class LiteratureRestBeanParamsTest extends AbstractsRestBeanParamsTest {
 
@@ -25,6 +26,19 @@ class LiteratureRestBeanParamsTest extends AbstractsRestBeanParamsTest {
 
 		then:
 		literatureRestBeanParams == null
+	}
+
+	@Unroll('title is #result when title parameter is #title, and name parameter is #name')
+	void "reads title from the documented parameter, or from the one used in the past"() {
+		expect:
+		new LiteratureRestBeanParams(title: title, name: name).title == result
+
+		where:
+		title   | name   | result
+		'TITLE' | null   | 'TITLE'
+		null    | 'NAME' | 'NAME'
+		'TITLE' | 'NAME' | 'TITLE'
+		null    | null   | null
 	}
 
 }

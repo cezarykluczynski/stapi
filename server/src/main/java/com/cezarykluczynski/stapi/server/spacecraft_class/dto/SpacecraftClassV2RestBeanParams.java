@@ -13,6 +13,10 @@ public class SpacecraftClassV2RestBeanParams extends PageSortBeanParams {
 	@FormParam("warpCapable")
 	private Boolean warpCapable;
 
+	// name used in the API documentation and by the clients
+	@FormParam("warpCapableSpecies")
+	private Boolean warpCapableSpecies;
+
 	@FormParam("mirror")
 	private Boolean mirror;
 
@@ -32,7 +36,7 @@ public class SpacecraftClassV2RestBeanParams extends PageSortBeanParams {
 	}
 
 	public Boolean getWarpCapable() {
-		return warpCapable;
+		return warpCapable == null ? warpCapableSpecies : warpCapable;
 	}
 
 	public Boolean getMirror() {

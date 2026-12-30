@@ -2,7 +2,7 @@
 	<div class="row">
 		<div class="col-md-offset-2 col-md-8">
 			<p>
-				This pages describes how to quickly start using STAPI, without caring much for contracts. If you plan on integrating STAPI
+				This page describes how to quickly start using STAPI, without caring much for contracts. If you plan on integrating STAPI
 				into a larger codebase, it would be best to use contracts to <a routerLink="/api-documentation">generate your client</a>,
 				or to use one of the existing <a routerLink="/clients">clients</a>.
 			</p>
@@ -19,9 +19,11 @@
 			</p>
 
 			<h3>API layout</h3>
-			<p>For people just wanting to quick jump into using STAPI, REST version is the best choice.
+			<p>
 				Every entity in the API has two REST endpoints per version, or more (V1, V2, V3 etc.),
 				one for searching and one for retrieving an entire entity, along with entities related to it.
+				When an endpoint has more than one version, the newest one is the best choice, and the older ones are deprecated.
+				Some entities have a newer version only for retrieving an entire entity, and still use an older one for searching.
 				Available endpoints are listed on <a href="/api/">this page</a>, but it's best to use OpenAPI specs available
 				<a routerLink="/api-documentation">here</a>.
 			</p>
@@ -38,17 +40,25 @@
 				Similar to listing entities, sending POST request to the same URL,
 				<a href="/api/v1/rest/season/search">/api/v1/rest/season/search</a>,
 				allows searching for entities using predefined criteria.
+				Names of the criteria for every entity can be found in OpenAPI specs. A criterion with an unknown name is ignored.
 			</p>
 
 			<p>
 				When searching STAPI, remember to send POST requests as <strong>application/x-www-form-urlencoded</strong>.
 			</p>
 
+			<h4>Paging and sorting</h4>
+			<p>
+				Both listing and searching accept <code>pageNumber</code> (starting from 0), <code>pageSize</code> (100 at most),
+				and <code>sort</code> as parameters in the URL, for example:
+				<a href="/api/v1/rest/season/search?pageSize=10&sort=title,ASC">/api/v1/rest/season/search?pageSize=10&sort=title,ASC</a>.
+			</p>
+
 			<h4>Single entity</h4>
 			<p>
 				Single entities can also be retrieved, using previously obtained UID.
 				UIDs rarely change over time, but when you store them, they could be no good in a few years time.
-				UIDs are generated based on Memory Alpha and Memory Beta unique page IDs, so when wiki pages gets moved, it's ID can change.
+				UIDs are generated based on Memory Alpha and Memory Beta unique page IDs, so when a wiki page gets moved, its ID can change.
 			</p>
 			<p>
 				After searching for seasons, you will find that season one of The Next Generation happens to have UID SAMA0000001633.
@@ -58,7 +68,7 @@
 
 			<h4>Tips</h4>
 			<ul>
-				<li>You can prepend <code>pretty</code> to any REST request URL to pretty print JSON, for example:
+				<li>You can add the <code>pretty</code> parameter to any request URL to pretty print JSON, for example:
 					<a href="/api/v1/rest/season?uid=SAMA0000001633&pretty">/api/v1/rest/season?uid=SAMA0000001633&pretty</a>.
 				</li>
 			</ul>

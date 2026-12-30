@@ -54,6 +54,11 @@ paths:
           schema:
             type: integer
             format: int32
+        - name: sort
+          in: query
+          description: 'Sorting, serialized like this: fieldName,ASC;anotherFieldName,DESC'
+          schema:
+            type: string
       responses:
         200:
           description: OK
@@ -120,6 +125,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/AnimalBaseResponse'
+        default:
+          description: Unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
   /v1/rest/astronomicalObject:
     get:
       tags:
@@ -167,6 +178,11 @@ paths:
           schema:
             type: integer
             format: int32
+        - name: sort
+          in: query
+          description: 'Sorting, serialized like this: fieldName,ASC;anotherFieldName,DESC'
+          schema:
+            type: string
       responses:
         200:
           description: OK
@@ -226,6 +242,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/AstronomicalObjectBaseResponse'
+        default:
+          description: Unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
   /v2/rest/astronomicalObject:
     get:
       tags:
@@ -271,6 +293,11 @@ paths:
           schema:
             type: integer
             format: int32
+        - name: sort
+          in: query
+          description: 'Sorting, serialized like this: fieldName,ASC;anotherFieldName,DESC'
+          schema:
+            type: string
       responses:
         200:
           description: OK
@@ -287,7 +314,7 @@ paths:
     post:
       tags:
         - AstronomicalObject
-      description: Searching astronomical objects (v2)
+      description: Searching astronomical objects (V2)
       operationId: v2SearchAstronomicalObjects
       parameters:
         - name: pageNumber
@@ -329,6 +356,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/AstronomicalObjectV2BaseResponse'
+        default:
+          description: Unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
   /v1/rest/book:
     get:
       tags:
@@ -376,6 +409,11 @@ paths:
           schema:
             type: integer
             format: int32
+        - name: sort
+          in: query
+          description: 'Sorting, serialized like this: fieldName,ASC;anotherFieldName,DESC'
+          schema:
+            type: string
       responses:
         200:
           description: OK
@@ -503,6 +541,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/BookBaseResponse'
+        default:
+          description: Unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
   /v2/rest/book:
     get:
       tags:
@@ -548,6 +592,11 @@ paths:
           schema:
             type: integer
             format: int32
+        - name: sort
+          in: query
+          description: 'Sorting, serialized like this: fieldName,ASC;anotherFieldName,DESC'
+          schema:
+            type: string
       responses:
         200:
           description: OK
@@ -677,6 +726,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/BookV2BaseResponse'
+        default:
+          description: Unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
   /v1/rest/bookCollection:
     get:
       tags:
@@ -722,6 +777,11 @@ paths:
           schema:
             type: integer
             format: int32
+        - name: sort
+          in: query
+          description: 'Sorting, serialized like this: fieldName,ASC;anotherFieldName,DESC'
+          schema:
+            type: string
       responses:
         200:
           description: OK
@@ -805,6 +865,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/BookCollectionBaseResponse'
+        default:
+          description: Unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
   /v1/rest/bookSeries:
     get:
       tags:
@@ -850,6 +916,11 @@ paths:
           schema:
             type: integer
             format: int32
+        - name: sort
+          in: query
+          description: 'Sorting, serialized like this: fieldName,ASC;anotherFieldName,DESC'
+          schema:
+            type: string
       responses:
         200:
           description: OK
@@ -931,6 +1002,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/BookSeriesBaseResponse'
+        default:
+          description: Unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
   /v1/rest/character:
     get:
       tags:
@@ -976,6 +1053,11 @@ paths:
           schema:
             type: integer
             format: int32
+        - name: sort
+          in: query
+          description: 'Sorting, serialized like this: fieldName,ASC;anotherFieldName,DESC'
+          schema:
+            type: string
       responses:
         200:
           description: OK
@@ -1046,6 +1128,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/CharacterBaseResponse'
+        default:
+          description: Unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
   /v1/rest/comics:
     get:
       tags:
@@ -1091,6 +1179,11 @@ paths:
           schema:
             type: integer
             format: int32
+        - name: sort
+          in: query
+          description: 'Sorting, serialized like this: fieldName,ASC;anotherFieldName,DESC'
+          schema:
+            type: string
       responses:
         200:
           description: OK
@@ -1181,6 +1274,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ComicsBaseResponse'
+        default:
+          description: Unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
   /v1/rest/comicCollection:
     get:
       tags:
@@ -1227,6 +1326,11 @@ paths:
           schema:
             type: integer
             format: int32
+        - name: sort
+          in: query
+          description: 'Sorting, serialized like this: fieldName,ASC;anotherFieldName,DESC'
+          schema:
+            type: string
       responses:
         200:
           description: OK
@@ -1313,6 +1417,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ComicCollectionBaseResponse'
+        default:
+          description: Unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
   /v2/rest/comicCollection:
     get:
       tags:
@@ -1384,6 +1494,11 @@ paths:
           schema:
             type: integer
             format: int32
+        - name: sort
+          in: query
+          description: 'Sorting, serialized like this: fieldName,ASC;anotherFieldName,DESC'
+          schema:
+            type: string
       responses:
         200:
           description: OK
@@ -1473,6 +1588,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ComicSeriesBaseResponse'
+        default:
+          description: Unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
   /v1/rest/comicStrip:
     get:
       tags:
@@ -1518,6 +1639,11 @@ paths:
           schema:
             type: integer
             format: int32
+        - name: sort
+          in: query
+          description: 'Sorting, serialized like this: fieldName,ASC;anotherFieldName,DESC'
+          schema:
+            type: string
       responses:
         200:
           description: OK
@@ -1593,6 +1719,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ComicStripBaseResponse'
+        default:
+          description: Unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
   /v1/rest/company:
     get:
       tags:
@@ -1640,6 +1772,11 @@ paths:
           schema:
             type: integer
             format: int32
+        - name: sort
+          in: query
+          description: 'Sorting, serialized like this: fieldName,ASC;anotherFieldName,DESC'
+          schema:
+            type: string
       responses:
         200:
           description: OK
@@ -1744,6 +1881,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/CompanyBaseResponse'
+        default:
+          description: Unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
   /v2/rest/company:
     get:
       tags:
@@ -1789,6 +1932,11 @@ paths:
           schema:
             type: integer
             format: int32
+        - name: sort
+          in: query
+          description: 'Sorting, serialized like this: fieldName,ASC;anotherFieldName,DESC'
+          schema:
+            type: string
       responses:
         200:
           description: OK
@@ -1904,6 +2052,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/CompanyV2BaseResponse'
+        default:
+          description: Unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
   /v1/rest/conflict:
     get:
       tags:
@@ -1950,6 +2104,11 @@ paths:
           schema:
             type: integer
             format: int32
+        - name: sort
+          in: query
+          description: 'Sorting, serialized like this: fieldName,ASC;anotherFieldName,DESC'
+          schema:
+            type: string
       responses:
         200:
           description: OK
@@ -2026,6 +2185,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ConflictBaseResponse'
+        default:
+          description: Unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
   /v2/rest/conflict:
     get:
       tags:
@@ -2118,6 +2283,11 @@ paths:
           schema:
             type: integer
             format: int32
+        - name: sort
+          in: query
+          description: 'Sorting, serialized like this: fieldName,ASC;anotherFieldName,DESC'
+          schema:
+            type: string
       responses:
         200:
           description: OK
@@ -2194,6 +2364,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ElementBaseResponse'
+        default:
+          description: Unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
   /v2/rest/element:
     get:
       tags:
@@ -2239,6 +2415,11 @@ paths:
           schema:
             type: integer
             format: int32
+        - name: sort
+          in: query
+          description: 'Sorting, serialized like this: fieldName,ASC;anotherFieldName,DESC'
+          schema:
+            type: string
       responses:
         200:
           description: OK
@@ -2314,6 +2495,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ElementV2BaseResponse'
+        default:
+          description: Unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
   /v1/rest/episode:
     get:
       tags:
@@ -2359,6 +2546,11 @@ paths:
           schema:
             type: integer
             format: int32
+        - name: sort
+          in: query
+          description: 'Sorting, serialized like this: fieldName,ASC;anotherFieldName,DESC'
+          schema:
+            type: string
       responses:
         200:
           description: OK
@@ -2466,6 +2658,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/EpisodeBaseResponse'
+        default:
+          description: Unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
   /v1/rest/food:
     get:
       tags:
@@ -2511,6 +2709,11 @@ paths:
           schema:
             type: integer
             format: int32
+        - name: sort
+          in: query
+          description: 'Sorting, serialized like this: fieldName,ASC;anotherFieldName,DESC'
+          schema:
+            type: string
       responses:
         200:
           description: OK
@@ -2592,6 +2795,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/FoodBaseResponse'
+        default:
+          description: Unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
   /v1/rest/literature:
     get:
       tags:
@@ -2637,6 +2846,11 @@ paths:
           schema:
             type: integer
             format: int32
+        - name: sort
+          in: query
+          description: 'Sorting, serialized like this: fieldName,ASC;anotherFieldName,DESC'
+          schema:
+            type: string
       responses:
         200:
           description: OK
@@ -2706,6 +2920,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/LiteratureBaseResponse'
+        default:
+          description: Unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
   /v1/rest/location:
     get:
       tags:
@@ -2753,6 +2973,11 @@ paths:
           schema:
             type: integer
             format: int32
+        - name: sort
+          in: query
+          description: 'Sorting, serialized like this: fieldName,ASC;anotherFieldName,DESC'
+          schema:
+            type: string
       responses:
         200:
           description: OK
@@ -2874,6 +3099,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/LocationBaseResponse'
+        default:
+          description: Unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
   /v2/rest/location:
     get:
       tags:
@@ -2919,6 +3150,11 @@ paths:
           schema:
             type: integer
             format: int32
+        - name: sort
+          in: query
+          description: 'Sorting, serialized like this: fieldName,ASC;anotherFieldName,DESC'
+          schema:
+            type: string
       responses:
         200:
           description: OK
@@ -2968,7 +3204,7 @@ paths:
                   description: Whether it should be an earthly location
                 qonosLocation:
                   type: boolean
-                  description: Whether it should be a Qo'nos location
+                  description: Whether it should be a Qo'noS location
                 fictionalLocation:
                   type: boolean
                   description: Whether it should be a fictional location
@@ -3048,6 +3284,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/LocationV2BaseResponse'
+        default:
+          description: Unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
   /v1/rest/magazine:
     get:
       tags:
@@ -3093,6 +3335,11 @@ paths:
           schema:
             type: integer
             format: int32
+        - name: sort
+          in: query
+          description: 'Sorting, serialized like this: fieldName,ASC;anotherFieldName,DESC'
+          schema:
+            type: string
       responses:
         200:
           description: OK
@@ -3160,6 +3407,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/MagazineBaseResponse'
+        default:
+          description: Unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
   /v1/rest/magazineSeries:
     get:
       tags:
@@ -3205,6 +3458,11 @@ paths:
           schema:
             type: integer
             format: int32
+        - name: sort
+          in: query
+          description: 'Sorting, serialized like this: fieldName,ASC;anotherFieldName,DESC'
+          schema:
+            type: string
       responses:
         200:
           description: OK
@@ -3272,6 +3530,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/MagazineSeriesBaseResponse'
+        default:
+          description: Unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
   /v1/rest/material:
     get:
       tags:
@@ -3317,6 +3581,11 @@ paths:
           schema:
             type: integer
             format: int32
+        - name: sort
+          in: query
+          description: 'Sorting, serialized like this: fieldName,ASC;anotherFieldName,DESC'
+          schema:
+            type: string
       responses:
         200:
           description: OK
@@ -3398,6 +3667,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/MaterialBaseResponse'
+        default:
+          description: Unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
   /v1/rest/medicalCondition:
     get:
       tags:
@@ -3443,6 +3718,11 @@ paths:
           schema:
             type: integer
             format: int32
+        - name: sort
+          in: query
+          description: 'Sorting, serialized like this: fieldName,ASC;anotherFieldName,DESC'
+          schema:
+            type: string
       responses:
         200:
           description: OK
@@ -3497,6 +3777,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/MedicalConditionBaseResponse'
+        default:
+          description: Unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
   /v1/rest/movie:
     get:
       tags:
@@ -3542,6 +3828,11 @@ paths:
           schema:
             type: integer
             format: int32
+        - name: sort
+          in: query
+          description: 'Sorting, serialized like this: fieldName,ASC;anotherFieldName,DESC'
+          schema:
+            type: string
       responses:
         200:
           description: OK
@@ -3619,6 +3910,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/MovieBaseResponse'
+        default:
+          description: Unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
   /v1/rest/occupation:
     get:
       tags:
@@ -3666,6 +3963,11 @@ paths:
           schema:
             type: integer
             format: int32
+        - name: sort
+          in: query
+          description: 'Sorting, serialized like this: fieldName,ASC;anotherFieldName,DESC'
+          schema:
+            type: string
       responses:
         200:
           description: OK
@@ -3727,6 +4029,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/OccupationBaseResponse'
+        default:
+          description: Unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
   /v2/rest/occupation:
     get:
       tags:
@@ -3772,6 +4080,11 @@ paths:
           schema:
             type: integer
             format: int32
+        - name: sort
+          in: query
+          description: 'Sorting, serialized like this: fieldName,ASC;anotherFieldName,DESC'
+          schema:
+            type: string
       responses:
         200:
           description: OK
@@ -3856,6 +4169,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/OccupationV2BaseResponse'
+        default:
+          description: Unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
   /v1/rest/organization:
     get:
       tags:
@@ -3901,6 +4220,11 @@ paths:
           schema:
             type: integer
             format: int32
+        - name: sort
+          in: query
+          description: 'Sorting, serialized like this: fieldName,ASC;anotherFieldName,DESC'
+          schema:
+            type: string
       responses:
         200:
           description: OK
@@ -3988,6 +4312,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/OrganizationBaseResponse'
+        default:
+          description: Unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
   /v1/rest/performer:
     get:
       tags:
@@ -4035,6 +4365,11 @@ paths:
           schema:
             type: integer
             format: int32
+        - name: sort
+          in: query
+          description: 'Sorting, serialized like this: fieldName,ASC;anotherFieldName,DESC'
+          schema:
+            type: string
       responses:
         200:
           description: OK
@@ -4162,6 +4497,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/PerformerBaseResponse'
+        default:
+          description: Unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
   /v2/rest/performer:
     get:
       tags:
@@ -4207,6 +4548,11 @@ paths:
           schema:
             type: integer
             format: int32
+        - name: sort
+          in: query
+          description: 'Sorting, serialized like this: fieldName,ASC;anotherFieldName,DESC'
+          schema:
+            type: string
       responses:
         200:
           description: OK
@@ -4350,6 +4696,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/PerformerV2BaseResponse'
+        default:
+          description: Unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
   /v1/rest/season:
     get:
       tags:
@@ -4395,6 +4747,11 @@ paths:
           schema:
             type: integer
             format: int32
+        - name: sort
+          in: query
+          description: 'Sorting, serialized like this: fieldName,ASC;anotherFieldName,DESC'
+          schema:
+            type: string
       responses:
         200:
           description: OK
@@ -4462,6 +4819,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/SeasonBaseResponse'
+        default:
+          description: Unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
   /v1/rest/series:
     get:
       tags:
@@ -4507,6 +4870,11 @@ paths:
           schema:
             type: integer
             format: int32
+        - name: sort
+          in: query
+          description: 'Sorting, serialized like this: fieldName,ASC;anotherFieldName,DESC'
+          schema:
+            type: string
       responses:
         200:
           description: OK
@@ -4593,6 +4961,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/SeriesBaseResponse'
+        default:
+          description: Unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
   /v1/rest/soundtrack:
     get:
       tags:
@@ -4638,6 +5012,11 @@ paths:
           schema:
             type: integer
             format: int32
+        - name: sort
+          in: query
+          description: 'Sorting, serialized like this: fieldName,ASC;anotherFieldName,DESC'
+          schema:
+            type: string
       responses:
         200:
           description: OK
@@ -4705,6 +5084,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/SoundtrackBaseResponse'
+        default:
+          description: Unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
   /v1/rest/spacecraft:
     get:
       tags:
@@ -4752,6 +5137,11 @@ paths:
           schema:
             type: integer
             format: int32
+        - name: sort
+          in: query
+          description: 'Sorting, serialized like this: fieldName,ASC;anotherFieldName,DESC'
+          schema:
+            type: string
       responses:
         200:
           description: OK
@@ -4804,6 +5194,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/SpacecraftBaseResponse'
+        default:
+          description: Unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
   /v2/rest/spacecraft:
     get:
       tags:
@@ -4849,6 +5245,11 @@ paths:
           schema:
             type: integer
             format: int32
+        - name: sort
+          in: query
+          description: 'Sorting, serialized like this: fieldName,ASC;anotherFieldName,DESC'
+          schema:
+            type: string
       responses:
         200:
           description: OK
@@ -4906,6 +5307,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/SpacecraftV2BaseResponse'
+        default:
+          description: Unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
   /v1/rest/spacecraftClass:
     get:
       tags:
@@ -4916,7 +5323,7 @@ paths:
       parameters:
         - name: uid
           in: query
-          description: SpacecraftClass unique ID
+          description: Spacecraft class unique ID
           required: true
           schema:
             type: string
@@ -4953,6 +5360,11 @@ paths:
           schema:
             type: integer
             format: int32
+        - name: sort
+          in: query
+          description: 'Sorting, serialized like this: fieldName,ASC;anotherFieldName,DESC'
+          schema:
+            type: string
       responses:
         200:
           description: OK
@@ -5012,6 +5424,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/SpacecraftClassBaseResponse'
+        default:
+          description: Unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
   /v2/rest/spacecraftClass:
     get:
       tags:
@@ -5022,7 +5440,7 @@ paths:
       parameters:
         - name: uid
           in: query
-          description: SpacecraftClass unique ID
+          description: Spacecraft class unique ID
           required: true
           schema:
             type: string
@@ -5058,6 +5476,11 @@ paths:
           schema:
             type: integer
             format: int32
+        - name: sort
+          in: query
+          description: 'Sorting, serialized like this: fieldName,ASC;anotherFieldName,DESC'
+          schema:
+            type: string
       responses:
         200:
           description: OK
@@ -5118,6 +5541,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/SpacecraftClassV2BaseResponse'
+        default:
+          description: Unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
   /v3/rest/spacecraftClass:
     get:
       tags:
@@ -5191,6 +5620,11 @@ paths:
           schema:
             type: integer
             format: int32
+        - name: sort
+          in: query
+          description: 'Sorting, serialized like this: fieldName,ASC;anotherFieldName,DESC'
+          schema:
+            type: string
       responses:
         200:
           description: OK
@@ -5279,6 +5713,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/SpeciesBaseResponse'
+        default:
+          description: Unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
   /v2/rest/species:
     get:
       tags:
@@ -5324,6 +5764,11 @@ paths:
           schema:
             type: integer
             format: int32
+        - name: sort
+          in: query
+          description: 'Sorting, serialized like this: fieldName,ASC;anotherFieldName,DESC'
+          schema:
+            type: string
       responses:
         200:
           description: OK
@@ -5414,6 +5859,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/SpeciesV2BaseResponse'
+        default:
+          description: Unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
   /v1/rest/staff:
     get:
       tags:
@@ -5461,6 +5912,11 @@ paths:
           schema:
             type: integer
             format: int32
+        - name: sort
+          in: query
+          description: 'Sorting, serialized like this: fieldName,ASC;anotherFieldName,DESC'
+          schema:
+            type: string
       responses:
         200:
           description: OK
@@ -5558,7 +6014,7 @@ paths:
                   description: Whether this person should be from costume department
                 costumeDesigner:
                   type: boolean
-                  description: Whether this person should be a custume designer
+                  description: Whether this person should be a costume designer
                 director:
                   type: boolean
                   description: Whether this person should be a director
@@ -5711,6 +6167,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/StaffBaseResponse'
+        default:
+          description: Unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
   /v2/rest/staff:
     get:
       tags:
@@ -5756,6 +6218,11 @@ paths:
           schema:
             type: integer
             format: int32
+        - name: sort
+          in: query
+          description: 'Sorting, serialized like this: fieldName,ASC;anotherFieldName,DESC'
+          schema:
+            type: string
       responses:
         200:
           description: OK
@@ -5772,7 +6239,7 @@ paths:
     post:
       tags:
         - Staff
-      description: Searching staff members (v2)
+      description: Searching staff members (V2)
       operationId: v2SearchStaff
       parameters:
         - name: pageNumber
@@ -5852,7 +6319,7 @@ paths:
                   description: Whether this person should be from costume department
                 costumeDesigner:
                   type: boolean
-                  description: Whether this person should be a custume designer
+                  description: Whether this person should be a costume designer
                 director:
                   type: boolean
                   description: Whether this person should be a director
@@ -6015,6 +6482,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/StaffV2BaseResponse'
+        default:
+          description: Unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
   /v1/rest/technology:
     get:
       tags:
@@ -6062,6 +6535,11 @@ paths:
           schema:
             type: integer
             format: int32
+        - name: sort
+          in: query
+          description: 'Sorting, serialized like this: fieldName,ASC;anotherFieldName,DESC'
+          schema:
+            type: string
       responses:
         200:
           description: OK
@@ -6174,6 +6652,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/TechnologyBaseResponse'
+        default:
+          description: Unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
   /v2/rest/technology:
     get:
       tags:
@@ -6219,6 +6703,11 @@ paths:
           schema:
             type: integer
             format: int32
+        - name: sort
+          in: query
+          description: 'Sorting, serialized like this: fieldName,ASC;anotherFieldName,DESC'
+          schema:
+            type: string
       responses:
         200:
           description: OK
@@ -6363,6 +6852,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/TechnologyV2BaseResponse'
+        default:
+          description: Unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
   /v1/rest/title:
     get:
       tags:
@@ -6410,6 +6905,11 @@ paths:
           schema:
             type: integer
             format: int32
+        - name: sort
+          in: query
+          description: 'Sorting, serialized like this: fieldName,ASC;anotherFieldName,DESC'
+          schema:
+            type: string
       responses:
         200:
           description: OK
@@ -6477,6 +6977,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/TitleBaseResponse'
+        default:
+          description: Unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
   /v2/rest/title:
     get:
       tags:
@@ -6522,6 +7028,11 @@ paths:
           schema:
             type: integer
             format: int32
+        - name: sort
+          in: query
+          description: 'Sorting, serialized like this: fieldName,ASC;anotherFieldName,DESC'
+          schema:
+            type: string
       responses:
         200:
           description: OK
@@ -6588,6 +7099,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/TitleV2BaseResponse'
+        default:
+          description: Unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
   /v1/rest/tradingCard:
     get:
       tags:
@@ -6633,6 +7150,11 @@ paths:
           schema:
             type: integer
             format: int32
+        - name: sort
+          in: query
+          description: 'Sorting, serialized like this: fieldName,ASC;anotherFieldName,DESC'
+          schema:
+            type: string
       responses:
         200:
           description: OK
@@ -6690,6 +7212,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/TradingCardBaseResponse'
+        default:
+          description: Unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
   /v1/rest/tradingCardDeck:
     get:
       tags:
@@ -6735,6 +7263,11 @@ paths:
           schema:
             type: integer
             format: int32
+        - name: sort
+          in: query
+          description: 'Sorting, serialized like this: fieldName,ASC;anotherFieldName,DESC'
+          schema:
+            type: string
       responses:
         200:
           description: OK
@@ -6789,6 +7322,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/TradingCardDeckBaseResponse'
+        default:
+          description: Unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
   /v1/rest/tradingCardSet:
     get:
       tags:
@@ -6834,6 +7373,11 @@ paths:
           schema:
             type: integer
             format: int32
+        - name: sort
+          in: query
+          description: 'Sorting, serialized like this: fieldName,ASC;anotherFieldName,DESC'
+          schema:
+            type: string
       responses:
         200:
           description: OK
@@ -6944,6 +7488,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/TradingCardSetBaseResponse'
+        default:
+          description: Unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
   /v1/rest/videoGame:
     get:
       tags:
@@ -6953,7 +7503,7 @@ paths:
       parameters:
         - name: uid
           in: query
-          description: VideoGame unique ID
+          description: Video game unique ID
           required: true
           schema:
             type: string
@@ -6989,6 +7539,11 @@ paths:
           schema:
             type: integer
             format: int32
+        - name: sort
+          in: query
+          description: 'Sorting, serialized like this: fieldName,ASC;anotherFieldName,DESC'
+          schema:
+            type: string
       responses:
         200:
           description: OK
@@ -7048,6 +7603,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/VideoGameBaseResponse'
+        default:
+          description: Unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
   /v1/rest/videoRelease:
     get:
       tags:
@@ -7095,6 +7656,11 @@ paths:
           schema:
             type: integer
             format: int32
+        - name: sort
+          in: query
+          description: 'Sorting, serialized like this: fieldName,ASC;anotherFieldName,DESC'
+          schema:
+            type: string
       responses:
         200:
           description: OK
@@ -7163,6 +7729,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/VideoReleaseBaseResponse'
+        default:
+          description: Unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
   /v2/rest/videoRelease:
     get:
       tags:
@@ -7208,13 +7780,18 @@ paths:
           schema:
             type: integer
             format: int32
+        - name: sort
+          in: query
+          description: 'Sorting, serialized like this: fieldName,ASC;anotherFieldName,DESC'
+          schema:
+            type: string
       responses:
         200:
           description: OK
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/VideoReleaseBaseResponse'
+                $ref: '#/components/schemas/VideoReleaseV2BaseResponse'
         default:
           description: Unexpected error
           content:
@@ -7281,6 +7858,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/VideoReleaseV2BaseResponse'
+        default:
+          description: Unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
   /v1/rest/weapon:
     get:
       tags:
@@ -7328,6 +7911,11 @@ paths:
           schema:
             type: integer
             format: int32
+        - name: sort
+          in: query
+          description: 'Sorting, serialized like this: fieldName,ASC;anotherFieldName,DESC'
+          schema:
+            type: string
       responses:
         200:
           description: OK
@@ -7401,6 +7989,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/WeaponBaseResponse'
+        default:
+          description: Unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
   /v2/rest/weapon:
     get:
       tags:
@@ -7446,6 +8040,11 @@ paths:
           schema:
             type: integer
             format: int32
+        - name: sort
+          in: query
+          description: 'Sorting, serialized like this: fieldName,ASC;anotherFieldName,DESC'
+          schema:
+            type: string
       responses:
         200:
           description: OK
@@ -7530,6 +8129,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/WeaponV2BaseResponse'
+        default:
+          description: Unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
 components:
   schemas:
     AnimalSearchCriteria:
@@ -7720,6 +8325,7 @@ components:
           $ref: '#/components/schemas/ResponseSort'
         astronomicalObjects:
           type: array
+          description: List of astronomical objects matching given criteria
           default:
             - []
           items:
@@ -7801,7 +8407,7 @@ components:
           $ref: '#/components/schemas/AstronomicalObjectV2Type'
         locationUid:
           type: string
-          description: Astronomical object's location unique ID
+          description: Unique ID of astronomical object containing objects being searched
     AstronomicalObjectV2Full:
       required:
         - astronomicalObjectType
@@ -8856,7 +9462,7 @@ components:
           description: Month to which the book series was published
         numberOfBooks:
           type: integer
-          description: Number of pages
+          description: Number of books
         yearFrom:
           type: integer
           description: Starting year of book series stories
@@ -8868,7 +9474,7 @@ components:
           description: Whether it's a miniseries
         ebookSeries:
           type: boolean
-          description: Whether it's a e-book series # In V2 it should be eBookSeries
+          description: Whether it's an e-book series # In V2 it should be eBookSeries
       description: Base book series, returned in search results
     BookSeriesFull:
       required:
@@ -8908,7 +9514,7 @@ components:
           description: Whether it's a miniseries
         ebookSeries:
           type: boolean
-          description: Whether it's a e-book series  # In V2 it should be eBookSeries
+          description: Whether it's an e-book series  # In V2 it should be eBookSeries
         parentSeries:
           type: array
           description: Book series this book series is included in
@@ -9970,7 +10576,7 @@ components:
         title:
           type: string
           description: Comic series title
-      description: Header book series, embedded in other objects
+      description: Header comic series, embedded in other objects
     ComicSeriesBase:
       required:
         - title
@@ -10409,7 +11015,7 @@ components:
           description: Company unique ID
         name:
           type: string
-          description: Company title
+          description: Company name
       description: Header company, embedded in other objects
     CompanyBase:
       required:
@@ -11013,7 +11619,7 @@ components:
         iso6391Code:
           type: string
           description: ISO 639-1 code
-      description: Content langauge
+      description: Content language
     ContentRatingSystem:
       type: string
       description: Content rating system
@@ -11243,7 +11849,7 @@ components:
       description: Base element, returned in search results (v2)
     ElementV2SearchCriteria:
       type: object
-      description: Element search criteria
+      description: Element search criteria (V2)
       properties:
         pageNumber:
           type: integer
@@ -11638,10 +12244,13 @@ components:
         message:
           type: string
           description: Error message
+        description:
+          type: string
+          description: Error description, the same as the message
       description: Error object
     FoodSearchCriteria:
       type: object
-      description: Animal search criteria
+      description: Food search criteria
       properties:
         pageNumber:
           type: integer
@@ -12173,7 +12782,7 @@ components:
           description: Whether it should be an earthly location
         qonosLocation:
           type: boolean
-          description: Whether it should be a Qo'nos location
+          description: Whether it should be a Qo'noS location
         fictionalLocation:
           type: boolean
           description: Whether it should be a fictional location
@@ -12613,7 +13222,7 @@ components:
       description: Response object for single magazine query
     MagazineSeriesSearchCriteria:
       type: object
-      description: Animal search criteria
+      description: Magazine series search criteria
       properties:
         pageNumber:
           type: integer
@@ -12656,7 +13265,7 @@ components:
         title:
           type: string
           description: Magazine series title
-      description: Header book series, embedded in other objects
+      description: Header magazine series, embedded in other objects
     MagazineSeriesBase:
       required:
         - title
@@ -13550,7 +14159,7 @@ components:
       description: Response object for single occupation query (V2)
     OrganizationSearchCriteria:
       type: object
-      description: Animal search criteria
+      description: Organization search criteria
       properties:
         pageNumber:
           type: integer
@@ -14582,7 +15191,7 @@ components:
             - []
           items:
             $ref: '#/components/schemas/EpisodeBase'
-      description: Full location, returned when queried using UID
+      description: Full season, returned when queried using UID
     SeasonBaseResponse:
       type: object
       properties:
@@ -14793,7 +15402,7 @@ components:
       description: Response object for single series query
     SoundtrackSearchCriteria:
       type: object
-      description: Animal search criteria
+      description: Soundtrack search criteria
       properties:
         pageNumber:
           type: integer
@@ -15034,7 +15643,7 @@ components:
       description: Response object for single spacecraft query
     SpacecraftV2SearchCriteria:
       type: object
-      description: Animal search criteria
+      description: Spacecraft search criteria (V2)
       properties:
         pageNumber:
           type: integer
@@ -15267,7 +15876,7 @@ components:
       description: Response object for single spacecraft class query
     SpacecraftClassV2SearchCriteria:
       type: object
-      description: Animal search criteria
+      description: Spacecraft class search criteria (V2)
       properties:
         pageNumber:
           type: integer
@@ -15676,7 +16285,7 @@ components:
       description: Response object for single species query
     SpeciesV2SearchCriteria:
       type: object
-      description: Animal search criteria
+      description: Species search criteria (V2)
       properties:
         pageNumber:
           type: integer
@@ -15937,7 +16546,7 @@ components:
           description: Whether this person is from costume department
         costumeDesigner:
           type: boolean
-          description: Whether this person is a custume designer
+          description: Whether this person is a costume designer
         director:
           type: boolean
           description: Whether this person is a director
@@ -16135,7 +16744,7 @@ components:
           description: Whether this person is from costume department
         costumeDesigner:
           type: boolean
-          description: Whether this person is a custume designer
+          description: Whether this person is a costume designer
         director:
           type: boolean
           description: Whether this person is a director
@@ -16379,7 +16988,7 @@ components:
       description: Response object for single staff query
     StaffV2SearchCriteria:
       type: object
-      description: Animal search criteria
+      description: Staff search criteria (V2)
       properties:
         pageNumber:
           type: integer
@@ -16446,7 +17055,7 @@ components:
           description: Whether this person should be from costume department
         costumeDesigner:
           type: boolean
-          description: Whether this person should be a custume designer
+          description: Whether this person should be a costume designer
         director:
           type: boolean
           description: Whether this person should be a director
@@ -16656,7 +17265,7 @@ components:
           description: Whether this person is from costume department
         costumeDesigner:
           type: boolean
-          description: Whether this person is a custume designer
+          description: Whether this person is a costume designer
         director:
           type: boolean
           description: Whether this person is a director
@@ -16863,7 +17472,7 @@ components:
           description: Whether this person is from costume department
         costumeDesigner:
           type: boolean
-          description: Whether this person is a custume designer
+          description: Whether this person is a costume designer
         director:
           type: boolean
           description: Whether this person is a director
@@ -17296,7 +17905,7 @@ components:
       description: Response object for single technology query
     TechnologyV2SearchCriteria:
       type: object
-      description: Animal search criteria
+      description: Technology search criteria (V2)
       properties:
         pageNumber:
           type: integer
@@ -17736,7 +18345,7 @@ components:
       description: Response object for single title query
     TitleV2SearchCriteria:
       type: object
-      description: Animal search criteria
+      description: Title search criteria (V2)
       properties:
         pageNumber:
           type: integer
@@ -17852,7 +18461,7 @@ components:
       description: Response object for single title query (V2)
     TradingCardSearchCriteria:
       type: object
-      description: Animal search criteria
+      description: Trading card search criteria
       properties:
         pageNumber:
           type: integer
@@ -18286,7 +18895,7 @@ components:
       description: Response object for single trading card set query
     VideoGameSearchCriteria:
       type: object
-      description: Animal search criteria
+      description: Video game search criteria
       properties:
         pageNumber:
           type: integer
@@ -18532,34 +19141,34 @@ components:
           format: date
         amazonDigitalRelease:
           type: boolean
-          description: Whether this video has been release on Amazon.com
+          description: Whether this video has been released on Amazon.com
         dailymotionDigitalRelease:
           type: boolean
-          description: Whether this video has been release on Dailymotion
+          description: Whether this video has been released on Dailymotion
         googlePlayDigitalRelease:
           type: boolean
-          description: Whether this video has been release on Google Play
+          description: Whether this video has been released on Google Play
         itunesDigitalRelease:
           type: boolean
-          description: Whether this video has been release on iTunes
+          description: Whether this video has been released on iTunes
         ultraVioletDigitalRelease:
           type: boolean
-          description: Whether this video has been release on UltraViolet
+          description: Whether this video has been released on UltraViolet
         vimeoDigitalRelease:
           type: boolean
-          description: Whether this video has been release on Vimeo
+          description: Whether this video has been released on Vimeo
         vuduDigitalRelease:
           type: boolean
-          description: Whether this video has been release on VUDU
+          description: Whether this video has been released on VUDU
         xboxSmartGlassDigitalRelease:
           type: boolean
-          description: Whether this video has been release on Xbox SmartGlass
+          description: Whether this video has been released on Xbox SmartGlass
         youTubeDigitalRelease:
           type: boolean
-          description: Whether this video has been release on YouTube
+          description: Whether this video has been released on YouTube
         netflixDigitalRelease:
           type: boolean
-          description: Whether this video has been release on Netflix
+          description: Whether this video has been released on Netflix
       description: Base video release, returned in search results
     VideoReleaseFormat:
       type: string
@@ -18645,34 +19254,34 @@ components:
           format: date
         amazonDigitalRelease:
           type: boolean
-          description: Whether this video has been release on Amazon.com
+          description: Whether this video has been released on Amazon.com
         dailymotionDigitalRelease:
           type: boolean
-          description: Whether this video has been release on Dailymotion
+          description: Whether this video has been released on Dailymotion
         googlePlayDigitalRelease:
           type: boolean
-          description: Whether this video has been release on Google Play
+          description: Whether this video has been released on Google Play
         itunesDigitalRelease:
           type: boolean
-          description: Whether this video has been release on iTunes
+          description: Whether this video has been released on iTunes
         ultraVioletDigitalRelease:
           type: boolean
-          description: Whether this video has been release on UltraViolet
+          description: Whether this video has been released on UltraViolet
         vimeoDigitalRelease:
           type: boolean
-          description: Whether this video has been release on Vimeo
+          description: Whether this video has been released on Vimeo
         vuduDigitalRelease:
           type: boolean
-          description: Whether this video has been release on VUDU
+          description: Whether this video has been released on VUDU
         xboxSmartGlassDigitalRelease:
           type: boolean
-          description: Whether this video has been release on Xbox SmartGlass
+          description: Whether this video has been released on Xbox SmartGlass
         youTubeDigitalRelease:
           type: boolean
-          description: Whether this video has been release on YouTube
+          description: Whether this video has been released on YouTube
         netflixDigitalRelease:
           type: boolean
-          description: Whether this video has been release on Netflix
+          description: Whether this video has been released on Netflix
         references:
           type: array
           description: References
@@ -18831,34 +19440,34 @@ components:
           format: date
         amazonDigitalRelease:
           type: boolean
-          description: Whether this video has been release on Amazon.com
+          description: Whether this video has been released on Amazon.com
         dailymotionDigitalRelease:
           type: boolean
-          description: Whether this video has been release on Dailymotion
+          description: Whether this video has been released on Dailymotion
         googlePlayDigitalRelease:
           type: boolean
-          description: Whether this video has been release on Google Play
+          description: Whether this video has been released on Google Play
         itunesDigitalRelease:
           type: boolean
-          description: Whether this video has been release on iTunes # In V3 it should be iTunesDigitalRelease
+          description: Whether this video has been released on iTunes # In V3 it should be iTunesDigitalRelease
         ultraVioletDigitalRelease:
           type: boolean
-          description: Whether this video has been release on UltraViolet
+          description: Whether this video has been released on UltraViolet
         vimeoDigitalRelease:
           type: boolean
-          description: Whether this video has been release on Vimeo
+          description: Whether this video has been released on Vimeo
         vuduDigitalRelease:
           type: boolean
-          description: Whether this video has been release on VUDU
+          description: Whether this video has been released on VUDU
         xboxSmartGlassDigitalRelease:
           type: boolean
-          description: Whether this video has been release on Xbox SmartGlass
+          description: Whether this video has been released on Xbox SmartGlass
         youTubeDigitalRelease:
           type: boolean
-          description: Whether this video has been release on YouTube
+          description: Whether this video has been released on YouTube
         netflixDigitalRelease:
           type: boolean
-          description: Whether this video has been release on Netflix
+          description: Whether this video has been released on Netflix
         documentary:
           type: boolean
           description: Whether this is a documentary
@@ -18949,34 +19558,34 @@ components:
           format: date
         amazonDigitalRelease:
           type: boolean
-          description: Whether this video has been release on Amazon.com
+          description: Whether this video has been released on Amazon.com
         dailymotionDigitalRelease:
           type: boolean
-          description: Whether this video has been release on Dailymotion
+          description: Whether this video has been released on Dailymotion
         googlePlayDigitalRelease:
           type: boolean
-          description: Whether this video has been release on Google Play
+          description: Whether this video has been released on Google Play
         itunesDigitalRelease:
           type: boolean
-          description: Whether this video has been release on iTunes # In V3 it should be iTunesDigitalRelease
+          description: Whether this video has been released on iTunes # In V3 it should be iTunesDigitalRelease
         ultraVioletDigitalRelease:
           type: boolean
-          description: Whether this video has been release on UltraViolet
+          description: Whether this video has been released on UltraViolet
         vimeoDigitalRelease:
           type: boolean
-          description: Whether this video has been release on Vimeo
+          description: Whether this video has been released on Vimeo
         vuduDigitalRelease:
           type: boolean
-          description: Whether this video has been release on VUDU
+          description: Whether this video has been released on VUDU
         xboxSmartGlassDigitalRelease:
           type: boolean
-          description: Whether this video has been release on Xbox SmartGlass
+          description: Whether this video has been released on Xbox SmartGlass
         youTubeDigitalRelease:
           type: boolean
-          description: Whether this video has been release on YouTube
+          description: Whether this video has been released on YouTube
         netflixDigitalRelease:
           type: boolean
-          description: Whether this video has been release on Netflix
+          description: Whether this video has been released on Netflix
         documentary:
           type: boolean
           description: Whether this is a documentary
@@ -19144,7 +19753,7 @@ components:
       description: Response object for single weapon query
     WeaponV2SearchCriteria:
       type: object
-      description: Animal search criteria
+      description: Weapon search criteria (V2)
       properties:
         pageNumber:
           type: integer

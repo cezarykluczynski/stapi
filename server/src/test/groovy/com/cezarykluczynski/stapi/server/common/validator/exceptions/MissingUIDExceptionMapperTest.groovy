@@ -21,6 +21,7 @@ class MissingUIDExceptionMapperTest extends Specification {
 		then:
 		response.status == Response.Status.BAD_REQUEST.statusCode
 		((RestError) response.entity).code == 'MISSING_UID'
+		((RestError) response.entity).message == 'UID is required'
 		((RestError) response.entity).description == 'UID is required'
 	}
 

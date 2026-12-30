@@ -2,6 +2,7 @@ package com.cezarykluczynski.stapi.server.spacecraft_class.dto
 
 import com.cezarykluczynski.stapi.server.common.dto.AbstractsRestBeanParamsTest
 import com.cezarykluczynski.stapi.server.common.dto.PageSortBeanParams
+import spock.lang.Unroll
 
 class SpacecraftClassRestBeanParamsTest extends AbstractsRestBeanParamsTest {
 
@@ -25,6 +26,20 @@ class SpacecraftClassRestBeanParamsTest extends AbstractsRestBeanParamsTest {
 
 		then:
 		spacecraftClassRestBeanParams == null
+	}
+
+	@Unroll('warpCapable is #result when warpCapable parameter is #warpCapable, and warpCapableSpecies parameter is #warpCapableSpecies')
+	void "reads whether spacecraft class is warp capable from both parameters"() {
+		expect:
+		new SpacecraftClassRestBeanParams(warpCapable: warpCapable, warpCapableSpecies: warpCapableSpecies).warpCapable == result
+
+		where:
+		warpCapable | warpCapableSpecies | result
+		true        | null               | true
+		null        | true               | true
+		null        | false              | false
+		false       | true               | false
+		null        | null               | null
 	}
 
 }

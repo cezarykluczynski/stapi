@@ -7,8 +7,12 @@ public class LiteratureRestBeanParams extends PageSortBeanParams {
 
 	private String uid;
 
-	@FormParam("name")
+	@FormParam("title")
 	private String title;
+
+	// read instead of the documented title in the past, kept for API users that send it
+	@FormParam("name")
+	private String name;
 
 	@FormParam("earthlyOrigin")
 	private Boolean earthlyOrigin;
@@ -37,7 +41,7 @@ public class LiteratureRestBeanParams extends PageSortBeanParams {
 	}
 
 	public String getTitle() {
-		return title;
+		return title == null ? name : title;
 	}
 
 	public Boolean getEarthlyOrigin() {
