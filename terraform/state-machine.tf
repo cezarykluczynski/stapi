@@ -1,6 +1,7 @@
-# Runs the ETL task, resumes it after interruptions, builds the image, and sends an email. When a step fails twice, or its check stops
-# the ETL, Claude writes a correction (fix.tf), and the run goes on after the maintainer has merged it. Started by run-etl.sh with input
-# {"runId": "...", "maxSteps": "...", "acceptedStep": "..."}; without a runId, as from schedule.tf, the run is named after the current month.
+# Runs the ETL task, resumes it after interruptions, builds the image, and sends an email at the start and at the end. When a step
+# fails twice, or its check stops the ETL, Claude writes a correction (fix.tf), and the run goes on after the maintainer has merged it.
+# Started by run-etl.sh with input {"runId": "...", "maxSteps": "...", "acceptedStep": "..."}; without a runId, as from schedule.tf,
+# the run is named after the current month.
 
 locals {
   # exit codes of docker/etl/run.sh (see HeadlessEtlRunner), and 124 for a timeout; after any other one the run is resumed
@@ -166,7 +167,20 @@ resource "aws_sfn_state_machine" "etl" {
       IsAnotherRunning = {
         Type    = "Choice"
         Choices = [{ Condition = "{% $executions > 1 %}", Next = "AnotherIsRunning" }]
-        Default = "RunEtl"
+        Default = "SendStartEmail"
+      }
+
+      # when none comes on the day of the schedule, the run has not started
+      SendStartEmail = {
+        Type     = "Task"
+        Resource = "arn:aws:states:::sns:publish"
+        Arguments = {
+          TopicArn = aws_sns_topic.alerts.arn
+          Subject  = "STAPI ETL started"
+          Message  = "{% 'Run: ' & $runId & '\\nAnother email comes when it ends, or when a correction waits for your review.' %}"
+        }
+        Catch = [{ ErrorEquals = ["States.ALL"], Next = "RunEtl" }]
+        Next  = "RunEtl"
       }
 
       AnotherIsRunning = {

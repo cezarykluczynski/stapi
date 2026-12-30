@@ -81,7 +81,8 @@ From March 2027, a run starts by itself on the first Friday of every month at 05
 turns this off. Runs are named after the month, which also becomes the data version. The same name in `run-etl.sh` resumes such a run,
 and a run of the month that is started by hand should have it, too.
 
-The script starts the state machine in `state-machine.tf`, which runs the task and sends an email when the run ends. When the
+The script starts the state machine in `state-machine.tf`, which runs the task and sends an email when the run starts, and
+another one when it ends. If none comes on the first Friday of a month, the schedule could not start the run. When the
 task is interrupted, for example because it was killed or could not start, it is started again after 10 minutes and continues
 after the last checkpoint, up to 3 times. A step that fails is also tried again, once, in case the cause was a passing one, like a source
 that did not answer.
