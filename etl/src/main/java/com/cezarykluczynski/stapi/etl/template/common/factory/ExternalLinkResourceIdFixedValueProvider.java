@@ -17,6 +17,21 @@ public class ExternalLinkResourceIdFixedValueProvider implements FixedValueProvi
 		RESOURCE_ID_MAP.put("nm 6568673", "nm6568673");
 		// Mario West
 		RESOURCE_ID_MAP.put("scoutdonavan Scout Donavan", "scoutdonavan");
+		// Greg Brodeur
+		RESOURCE_ID_MAP.put("nmm3096312", "nm3096312");
+		// Brent Spiner
+		RESOURCE_ID_MAP.put("/brentspiner.html", "brentspiner.html");
+		// Roxann Dawson
+		RESOURCE_ID_MAP.put("/roxanndawson.html", "roxanndawson.html");
+		// Mark Kosakura
+		RESOURCE_ID_MAP.put("/KOSAKURA", "KOSAKURA");
+		// Kairon John
+		RESOURCE_ID_MAP.put("#!/KaironJohn", "KaironJohn");
+		// Katie Cockrell
+		RESOURCE_ID_MAP.put("#!/KatieCockrell", "KatieCockrell");
+		RESOURCE_ID_MAP.put("@Jaysway_will", "Jaysway_will");
+		RESOURCE_ID_MAP.put("atticuswebsite@", "atticuswebsite");
+		RESOURCE_ID_MAP.put("tahirihvejdani@", "tahirihvejdani");
 	}
 
 	@Override

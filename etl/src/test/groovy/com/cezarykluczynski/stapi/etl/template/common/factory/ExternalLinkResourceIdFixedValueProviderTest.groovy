@@ -16,6 +16,8 @@ class ExternalLinkResourceIdFixedValueProviderTest extends Specification {
 		externalLinkResourceIdFixedValueProvider.getSearchedValue('nm 6568673').value == 'nm6568673'
 		externalLinkResourceIdFixedValueProvider.getSearchedValue('scoutdonavan Scout Donavan').found
 		externalLinkResourceIdFixedValueProvider.getSearchedValue('scoutdonavan Scout Donavan').value == 'scoutdonavan'
+		externalLinkResourceIdFixedValueProvider.getSearchedValue('/brentspiner.html').value == 'brentspiner.html'
+		externalLinkResourceIdFixedValueProvider.getSearchedValue('#!/KaironJohn').value == 'KaironJohn'
 	}
 
 	void "tells when there is no fixed resource id"() {

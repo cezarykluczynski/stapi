@@ -17,9 +17,15 @@ public class ExternalLinkFactory {
 	private final UidGenerator uidGenerator;
 	private final ExternalLinkResourceIdFixedValueProvider externalLinkResourceIdFixedValueProvider;
 
+	/**
+	 * @return link, or null when resource id is empty, because such a link would lead only to the main page of a website
+	 */
 	@SuppressWarnings("ParameterAssignment")
 	public ExternalLink ofTypeVariantAndResourceId(ExternalLinkType type, ExternalLinkTypeVariant variant, String resourceId) {
 		resourceId = fixWikiResource(type, fixResourceId(resourceId));
+		if (StringUtils.isEmpty(resourceId)) {
+			return null;
+		}
 		String fullLink = fullLink(type, resourceId);
 		if (fullLink == null) {
 			fullLink = fullLink(variant, resourceId);
@@ -47,16 +53,16 @@ public class ExternalLinkFactory {
 		return switch (type) {
 			case FACEBOOK -> String.format("https://www.facebook.com/%s", resourceId);
 			case INSTAGRAM -> String.format("https://instagram.com/%s", resourceId);
-			case MEMORY_ALPHA -> String.format("https://memory-alpha.fandom.com/wiki/%s", resourceId);
-			case MEMORY_BETA -> String.format("https://memory-beta.fandom.com/wiki/%s", resourceId);
+			case MEMORY_ALPHA -> String.format("https://memory-alpha.fandom.com/wiki/%s", encodeTitle(resourceId));
+			case MEMORY_BETA -> String.format("https://memory-beta.fandom.com/wiki/%s", encodeTitle(resourceId));
 			case MYSPACE -> String.format("https://www.myspace.com/%s", resourceId);
 			case STAR_TREK_COM -> String.format("https://www.startrek.com/%s", resourceId);
 			case STAR_TREK_MINUTIAE -> String.format("https://www.st-minutiae.com/%s", resourceId);
-			case STAR_TREK_ONLINE_WIKI -> String.format("https://stowiki.net/wiki/%s", resourceId);
+			case STAR_TREK_ONLINE_WIKI -> String.format("https://stowiki.net/wiki/%s", encodeTitle(resourceId));
 			case TRIVIA_TRIBUTE -> String.format("https://triviatribute.com/%s", resourceId);
 			case TWITTER -> String.format("https://x.com/%s", resourceId);
-			case WIKIPEDIA -> String.format("https://en.wikipedia.org/wiki/%s", resourceId);
-			case WIKIQUOTE -> String.format("https://en.wikiquote.org/wiki/%s", resourceId);
+			case WIKIPEDIA -> String.format("https://en.wikipedia.org/wiki/%s", encodeTitle(resourceId));
+			case WIKIQUOTE -> String.format("https://en.wikiquote.org/wiki/%s", encodeTitle(resourceId));
 			default -> null;
 		};
 	}
@@ -81,7 +87,7 @@ public class ExternalLinkFactory {
 	}
 
 	private String fixResourceId(String resourceId) {
-		String trimmedResourceId = StringUtils.trim(resourceId);
+		String trimmedResourceId = StringUtils.stripEnd(StringUtils.trim(resourceId), "/");
 		FixedValueHolder<String> resourceIdFixedValueHolder = externalLinkResourceIdFixedValueProvider.getSearchedValue(trimmedResourceId);
 		return resourceIdFixedValueHolder.isFound() ? resourceIdFixedValueHolder.getValue() : trimmedResourceId;
 	}
@@ -94,6 +100,13 @@ public class ExternalLinkFactory {
 			case MEMORY_ALPHA, MEMORY_BETA, STAR_TREK_ONLINE_WIKI, WIKIPEDIA, WIKIQUOTE -> wikiResource(resourceId);
 			default -> resourceId;
 		};
+	}
+
+	/**
+	 * Encodes only what would break the link: a question mark starts parameters, and quotation marks are not allowed in addresses.
+	 */
+	private String encodeTitle(String title) {
+		return title.replace("?", "%3F").replace("\"", "%22");
 	}
 
 	private String wikiResource(String resourceId) {

@@ -66,6 +66,44 @@ class ExternalLinkFactoryTest extends Specification {
 		externalLink.link == "https://www.imdb.com/name/$RESOURCE_ID"
 	}
 
+	void "removes slash from the end of resource id"() {
+		when:
+		ExternalLink externalLink = externalLinkFactory
+				.ofTypeVariantAndResourceId(ExternalLinkType.IMDB, ExternalLinkTypeVariant.IMDB_NAME, "$RESOURCE_ID/")
+
+		then:
+		1 * externalLinkResourceIdFixedValueProviderMock.getSearchedValue(RESOURCE_ID) >> FixedValueHolder.notFound()
+		1 * uidGeneratorMock.generateForExternalLink("https://www.imdb.com/name/$RESOURCE_ID") >> UID
+		0 * _
+		externalLink.resourceId == RESOURCE_ID
+		externalLink.link == "https://www.imdb.com/name/$RESOURCE_ID"
+	}
+
+	void "encodes characters that would break a link to a wiki page"() {
+		when:
+		ExternalLink externalLink = externalLinkFactory.ofTypeVariantAndResourceId(ExternalLinkType.MEMORY_ALPHA, null, 'Stacey "X" Smith?')
+
+		then:
+		1 * externalLinkResourceIdFixedValueProviderMock.getSearchedValue('Stacey "X" Smith?') >> FixedValueHolder.notFound()
+		1 * uidGeneratorMock.generateForExternalLink('https://memory-alpha.fandom.com/wiki/Stacey_%22X%22_Smith%3F') >> UID
+		0 * _
+		externalLink.resourceId == 'Stacey_"X"_Smith?'
+		externalLink.link == 'https://memory-alpha.fandom.com/wiki/Stacey_%22X%22_Smith%3F'
+	}
+
+	void "returns null when resource id is empty"() {
+		when:
+		ExternalLink externalLink = externalLinkFactory.ofTypeVariantAndResourceId(ExternalLinkType.FACEBOOK, null, resourceId)
+
+		then:
+		1 * externalLinkResourceIdFixedValueProviderMock.getSearchedValue(_) >> FixedValueHolder.notFound()
+		0 * _
+		externalLink == null
+
+		where:
+		resourceId << [null, '', ' ', '/']
+	}
+
 	void "uses fixed resource id, when there is one"() {
 		when:
 		ExternalLink externalLink = externalLinkFactory
