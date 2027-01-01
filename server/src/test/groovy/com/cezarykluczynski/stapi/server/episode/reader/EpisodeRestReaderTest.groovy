@@ -10,6 +10,7 @@ import com.cezarykluczynski.stapi.model.episode.entity.Episode
 import com.cezarykluczynski.stapi.server.common.mapper.PageMapper
 import com.cezarykluczynski.stapi.server.common.mapper.SortMapper
 import com.cezarykluczynski.stapi.server.common.validator.exceptions.MissingUIDException
+import com.cezarykluczynski.stapi.server.common.validator.exceptions.UidNotFoundException
 import com.cezarykluczynski.stapi.server.episode.dto.EpisodeRestBeanParams
 import com.cezarykluczynski.stapi.server.episode.mapper.EpisodeBaseRestMapper
 import com.cezarykluczynski.stapi.server.episode.mapper.EpisodeFullRestMapper
@@ -91,6 +92,20 @@ class EpisodeRestReaderTest extends Specification {
 		1 * episodeFullRestMapperMock.mapFull(episode) >> episodeFull
 		0 * _
 		episodeResponseOutput.episode == episodeFull
+	}
+
+	void "throws exception when there is no entity with the given UID"() {
+		given:
+		Page<Episode> episodePage = Mock()
+
+		when:
+		episodeRestReader.readFull(UID)
+
+		then:
+		1 * episodeRestQueryBuilderMock.query(_ as EpisodeRestBeanParams) >> episodePage
+		1 * episodePage.content >> []
+		0 * _
+		thrown(UidNotFoundException)
 	}
 
 	void "requires UID in full request"() {

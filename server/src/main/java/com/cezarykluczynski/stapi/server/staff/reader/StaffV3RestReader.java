@@ -7,7 +7,6 @@ import com.cezarykluczynski.stapi.server.common.validator.StaticValidator;
 import com.cezarykluczynski.stapi.server.staff.dto.StaffV2RestBeanParams;
 import com.cezarykluczynski.stapi.server.staff.mapper.StaffFullRestMapper;
 import com.cezarykluczynski.stapi.server.staff.query.StaffRestQuery;
-import com.google.common.collect.Iterables;
 import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Service;
 
@@ -32,7 +31,7 @@ public class StaffV3RestReader implements FullReader<StaffV3FullResponse> {
 		Page<Staff> staffPage = staffRestQuery.query(staffV3RestBeanParams);
 		StaffV3FullResponse staffResponse = new StaffV3FullResponse();
 		staffResponse.setStaff(staffFullRestMapper
-				.mapV3Full(Iterables.getOnlyElement(staffPage.getContent(), null)));
+				.mapV3Full(StaticValidator.requireFound(staffPage.getContent())));
 		return staffResponse;
 	}
 

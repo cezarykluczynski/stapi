@@ -12,7 +12,6 @@ import com.cezarykluczynski.stapi.server.title.dto.TitleV2RestBeanParams;
 import com.cezarykluczynski.stapi.server.title.mapper.TitleBaseRestMapper;
 import com.cezarykluczynski.stapi.server.title.mapper.TitleFullRestMapper;
 import com.cezarykluczynski.stapi.server.title.query.TitleRestQuery;
-import com.google.common.collect.Iterables;
 import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Service;
 
@@ -56,7 +55,7 @@ public class TitleV2RestReader implements BaseReader<TitleV2RestBeanParams, Titl
 		titleV2RestBeanParams.setUid(uid);
 		Page<Title> titlePage = titleRestQuery.query(titleV2RestBeanParams);
 		TitleV2FullResponse titleV2Response = new TitleV2FullResponse();
-		titleV2Response.setTitle(titleFullRestMapper.mapV2Full(Iterables.getOnlyElement(titlePage.getContent(), null)));
+		titleV2Response.setTitle(titleFullRestMapper.mapV2Full(StaticValidator.requireFound(titlePage.getContent())));
 		return titleV2Response;
 	}
 }

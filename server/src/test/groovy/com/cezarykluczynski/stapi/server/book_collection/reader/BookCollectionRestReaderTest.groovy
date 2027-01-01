@@ -14,6 +14,7 @@ import com.cezarykluczynski.stapi.server.book_collection.query.BookCollectionRes
 import com.cezarykluczynski.stapi.server.common.mapper.PageMapper
 import com.cezarykluczynski.stapi.server.common.mapper.SortMapper
 import com.cezarykluczynski.stapi.server.common.validator.exceptions.MissingUIDException
+import com.cezarykluczynski.stapi.server.common.validator.exceptions.UidNotFoundException
 import com.google.common.collect.Lists
 import org.springframework.data.domain.Page
 import spock.lang.Specification
@@ -92,6 +93,20 @@ class BookCollectionRestReaderTest extends Specification {
 		1 * bookCollectionFullRestMapperMock.mapFull(bookCollection) >> bookCollectionFull
 		0 * _
 		bookCollectionResponseOutput.bookCollection == bookCollectionFull
+	}
+
+	void "throws exception when there is no entity with the given UID"() {
+		given:
+		Page<BookCollection> bookCollectionPage = Mock()
+
+		when:
+		bookCollectionRestReader.readFull(UID)
+
+		then:
+		1 * bookCollectionRestQueryBuilderMock.query(_ as BookCollectionRestBeanParams) >> bookCollectionPage
+		1 * bookCollectionPage.content >> []
+		0 * _
+		thrown(UidNotFoundException)
 	}
 
 	void "requires UID in full request"() {

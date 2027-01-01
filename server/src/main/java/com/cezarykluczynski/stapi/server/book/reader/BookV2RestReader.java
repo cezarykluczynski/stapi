@@ -12,7 +12,6 @@ import com.cezarykluczynski.stapi.server.common.mapper.SortMapper;
 import com.cezarykluczynski.stapi.server.common.reader.BaseReader;
 import com.cezarykluczynski.stapi.server.common.reader.FullReader;
 import com.cezarykluczynski.stapi.server.common.validator.StaticValidator;
-import com.google.common.collect.Iterables;
 import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Service;
 
@@ -55,7 +54,7 @@ public class BookV2RestReader implements BaseReader<BookV2RestBeanParams, BookV2
 		bookV2RestBeanParams.setUid(uid);
 		Page<Book> bookPage = bookRestQuery.query(bookV2RestBeanParams);
 		BookV2FullResponse bookResponse = new BookV2FullResponse();
-		bookResponse.setBook(bookFullRestMapper.mapV2Full(Iterables.getOnlyElement(bookPage.getContent(), null)));
+		bookResponse.setBook(bookFullRestMapper.mapV2Full(StaticValidator.requireFound(bookPage.getContent())));
 		return bookResponse;
 	}
 

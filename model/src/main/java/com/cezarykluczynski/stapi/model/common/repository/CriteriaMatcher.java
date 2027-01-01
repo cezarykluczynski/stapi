@@ -7,7 +7,8 @@ import org.springframework.data.domain.Pageable;
 public interface CriteriaMatcher<C, E> {
 
 	@SuppressWarnings("SpringCacheAnnotationsOnInterfaceInspection")
-	@Cacheable(cacheNames = "entitiesCache", condition = "@entitiesCacheService.isCacheable(#p0)", key = "@entitiesCacheService.resolveKey(#p0)")
+	@Cacheable(cacheNames = "entitiesCache", condition = "@entitiesCacheService.isCacheable(#p0)", key = "@entitiesCacheService.resolveKey(#p0)",
+			unless = "#result.isEmpty()")
 	Page<E> findMatching(C criteria, Pageable pageable);
 
 }

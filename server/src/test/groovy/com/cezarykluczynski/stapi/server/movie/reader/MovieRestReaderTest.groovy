@@ -10,6 +10,7 @@ import com.cezarykluczynski.stapi.model.movie.entity.Movie
 import com.cezarykluczynski.stapi.server.common.mapper.PageMapper
 import com.cezarykluczynski.stapi.server.common.mapper.SortMapper
 import com.cezarykluczynski.stapi.server.common.validator.exceptions.MissingUIDException
+import com.cezarykluczynski.stapi.server.common.validator.exceptions.UidNotFoundException
 import com.cezarykluczynski.stapi.server.movie.dto.MovieRestBeanParams
 import com.cezarykluczynski.stapi.server.movie.mapper.MovieBaseRestMapper
 import com.cezarykluczynski.stapi.server.movie.mapper.MovieFullRestMapper
@@ -91,6 +92,20 @@ class MovieRestReaderTest extends Specification {
 		1 * movieFullRestMapperMock.mapFull(movie) >> movieFull
 		0 * _
 		movieResponseOutput.movie == movieFull
+	}
+
+	void "throws exception when there is no entity with the given UID"() {
+		given:
+		Page<Movie> moviePage = Mock()
+
+		when:
+		movieRestReader.readFull(UID)
+
+		then:
+		1 * movieRestQueryBuilderMock.query(_ as MovieRestBeanParams) >> moviePage
+		1 * moviePage.content >> []
+		0 * _
+		thrown(UidNotFoundException)
 	}
 
 	void "requires UID in full request"() {

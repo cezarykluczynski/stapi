@@ -12,7 +12,6 @@ import com.cezarykluczynski.stapi.server.magazine_series.dto.MagazineSeriesRestB
 import com.cezarykluczynski.stapi.server.magazine_series.mapper.MagazineSeriesBaseRestMapper;
 import com.cezarykluczynski.stapi.server.magazine_series.mapper.MagazineSeriesFullRestMapper;
 import com.cezarykluczynski.stapi.server.magazine_series.query.MagazineSeriesRestQuery;
-import com.google.common.collect.Iterables;
 import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Service;
 
@@ -57,7 +56,7 @@ public class MagazineSeriesRestReader implements BaseReader<MagazineSeriesRestBe
 		Page<MagazineSeries> magazineSeriesPage = magazineSeriesRestQuery.query(magazineSeriesRestBeanParams);
 		MagazineSeriesFullResponse magazineSeriesFullResponse = new MagazineSeriesFullResponse();
 		magazineSeriesFullResponse.setMagazineSeries(magazineSeriesFullRestMapper
-				.mapFull(Iterables.getOnlyElement(magazineSeriesPage.getContent(), null)));
+				.mapFull(StaticValidator.requireFound(magazineSeriesPage.getContent())));
 		return magazineSeriesFullResponse;
 	}
 

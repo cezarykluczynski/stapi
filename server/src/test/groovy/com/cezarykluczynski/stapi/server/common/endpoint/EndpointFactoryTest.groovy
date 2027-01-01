@@ -2,6 +2,7 @@ package com.cezarykluczynski.stapi.server.common.endpoint
 
 import com.cezarykluczynski.stapi.server.common.converter.LocalDateRestParamConverterProvider
 import com.cezarykluczynski.stapi.server.common.validator.exceptions.MissingUIDExceptionMapper
+import com.cezarykluczynski.stapi.server.common.validator.exceptions.UidNotFoundExceptionMapper
 import com.cezarykluczynski.stapi.server.configuration.CxfRestPrettyPrintContainerResponseFilter
 import com.cezarykluczynski.stapi.server.series.endpoint.SeriesRestEndpoint
 import com.fasterxml.jackson.databind.ObjectMapper
@@ -34,6 +35,7 @@ class EndpointFactoryTest extends Specification {
 		CxfRestPrettyPrintContainerResponseFilter cxfRestPrettyPrintContainerResponseFilter = Mock()
 		LocalDateRestParamConverterProvider localDateRestParamConverterProvider = Mock()
 		MissingUIDExceptionMapper missingUIDExceptionMapper = Mock()
+		UidNotFoundExceptionMapper uidNotFoundExceptionMapper = Mock()
 		CrossOriginResourceSharingFilter crossOriginResourceSharingFilter = Mock()
 
 		when:
@@ -47,6 +49,7 @@ class EndpointFactoryTest extends Specification {
 		1 * applicationContextMock.getBean(LocalDateRestParamConverterProvider) >> localDateRestParamConverterProvider
 		1 * applicationContextMock.getBean(CrossOriginResourceSharingFilter) >> crossOriginResourceSharingFilter
 		1 * applicationContextMock.getBean(MissingUIDExceptionMapper) >> missingUIDExceptionMapper
+		1 * applicationContextMock.getBean(UidNotFoundExceptionMapper) >> uidNotFoundExceptionMapper
 		0 * _
 		server != null
 		((ServerImpl) server).bus == bus

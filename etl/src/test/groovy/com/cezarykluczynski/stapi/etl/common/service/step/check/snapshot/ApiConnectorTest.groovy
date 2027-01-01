@@ -68,8 +68,8 @@ class ApiConnectorTest extends Specification {
 		then:
 		1 * httpClientMock.send(_, _) >> httpResponseMock
 		httpResponseMock.statusCode() >> 404
-		ApiSnapshotException apiSnapshotException = thrown(ApiSnapshotException)
-		apiSnapshotException.message.endsWith('status 404')
+		ApiRecordNotFoundException apiRecordNotFoundException = thrown(ApiRecordNotFoundException)
+		apiRecordNotFoundException.message.endsWith('status 404')
 	}
 
 	void "keeps the interrupted status"() {

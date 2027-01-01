@@ -13,7 +13,6 @@ import com.cezarykluczynski.stapi.server.common.mapper.SortMapper;
 import com.cezarykluczynski.stapi.server.common.reader.BaseReader;
 import com.cezarykluczynski.stapi.server.common.reader.FullReader;
 import com.cezarykluczynski.stapi.server.common.validator.StaticValidator;
-import com.google.common.collect.Iterables;
 import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Service;
 
@@ -59,7 +58,7 @@ public class AstronomicalObjectV2RestReader implements BaseReader<AstronomicalOb
 		Page<AstronomicalObject> astronomicalObjectPage = astronomicalObjectRestQuery.query(astronomicalObjectV2RestBeanParams);
 		AstronomicalObjectV2FullResponse astronomicalObjectResponse = new AstronomicalObjectV2FullResponse();
 		astronomicalObjectResponse.setAstronomicalObject(astronomicalObjectFullRestMapper
-				.mapV2Full(Iterables.getOnlyElement(astronomicalObjectPage.getContent(), null)));
+				.mapV2Full(StaticValidator.requireFound(astronomicalObjectPage.getContent())));
 		return astronomicalObjectResponse;
 	}
 

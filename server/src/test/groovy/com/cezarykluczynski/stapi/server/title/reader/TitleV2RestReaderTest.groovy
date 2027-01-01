@@ -10,6 +10,7 @@ import com.cezarykluczynski.stapi.model.title.entity.Title
 import com.cezarykluczynski.stapi.server.common.mapper.PageMapper
 import com.cezarykluczynski.stapi.server.common.mapper.SortMapper
 import com.cezarykluczynski.stapi.server.common.validator.exceptions.MissingUIDException
+import com.cezarykluczynski.stapi.server.common.validator.exceptions.UidNotFoundException
 import com.cezarykluczynski.stapi.server.title.dto.TitleV2RestBeanParams
 import com.cezarykluczynski.stapi.server.title.mapper.TitleBaseRestMapper
 import com.cezarykluczynski.stapi.server.title.mapper.TitleFullRestMapper
@@ -91,6 +92,20 @@ class TitleV2RestReaderTest extends Specification {
 		1 * titleFullRestMapperMock.mapV2Full(title) >> titleV2Full
 		0 * _
 		titleResponseOutput.title == titleV2Full
+	}
+
+	void "throws exception when there is no entity with the given UID"() {
+		given:
+		Page<Title> titlePage = Mock()
+
+		when:
+		titleV2RestReader.readFull(UID)
+
+		then:
+		1 * titleRestQueryBuilderMock.query(_ as TitleV2RestBeanParams) >> titlePage
+		1 * titlePage.content >> []
+		0 * _
+		thrown(UidNotFoundException)
 	}
 
 	void "requires UID in full request"() {

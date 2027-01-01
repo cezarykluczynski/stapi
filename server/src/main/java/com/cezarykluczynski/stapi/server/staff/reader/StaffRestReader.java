@@ -12,7 +12,6 @@ import com.cezarykluczynski.stapi.server.staff.dto.StaffRestBeanParams;
 import com.cezarykluczynski.stapi.server.staff.mapper.StaffBaseRestMapper;
 import com.cezarykluczynski.stapi.server.staff.mapper.StaffFullRestMapper;
 import com.cezarykluczynski.stapi.server.staff.query.StaffRestQuery;
-import com.google.common.collect.Iterables;
 import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Service;
 
@@ -55,7 +54,7 @@ public class StaffRestReader implements BaseReader<StaffRestBeanParams, StaffBas
 		staffRestBeanParams.setUid(uid);
 		Page<Staff> staffPage = staffRestQuery.query(staffRestBeanParams);
 		StaffFullResponse staffResponse = new StaffFullResponse();
-		staffResponse.setStaff(staffFullRestMapper.mapFull(Iterables.getOnlyElement(staffPage.getContent(), null)));
+		staffResponse.setStaff(staffFullRestMapper.mapFull(StaticValidator.requireFound(staffPage.getContent())));
 		return staffResponse;
 	}
 

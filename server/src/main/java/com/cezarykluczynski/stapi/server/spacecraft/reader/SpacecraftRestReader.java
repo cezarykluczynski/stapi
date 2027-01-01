@@ -12,7 +12,6 @@ import com.cezarykluczynski.stapi.server.spacecraft.dto.SpacecraftRestBeanParams
 import com.cezarykluczynski.stapi.server.spacecraft.mapper.SpacecraftBaseRestMapper;
 import com.cezarykluczynski.stapi.server.spacecraft.mapper.SpacecraftFullRestMapper;
 import com.cezarykluczynski.stapi.server.spacecraft.query.SpacecraftRestQuery;
-import com.google.common.collect.Iterables;
 import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Service;
 
@@ -56,7 +55,7 @@ public class SpacecraftRestReader implements BaseReader<SpacecraftRestBeanParams
 		spacecraftRestBeanParams.setUid(uid);
 		Page<Spacecraft> spacecraftPage = spacecraftRestQuery.query(spacecraftRestBeanParams);
 		SpacecraftFullResponse spacecraftResponse = new SpacecraftFullResponse();
-		spacecraftResponse.setSpacecraft(spacecraftFullRestMapper.mapFull(Iterables.getOnlyElement(spacecraftPage.getContent(), null)));
+		spacecraftResponse.setSpacecraft(spacecraftFullRestMapper.mapFull(StaticValidator.requireFound(spacecraftPage.getContent())));
 		return spacecraftResponse;
 	}
 

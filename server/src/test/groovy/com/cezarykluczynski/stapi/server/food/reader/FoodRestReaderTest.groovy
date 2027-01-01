@@ -10,6 +10,7 @@ import com.cezarykluczynski.stapi.model.food.entity.Food
 import com.cezarykluczynski.stapi.server.common.mapper.PageMapper
 import com.cezarykluczynski.stapi.server.common.mapper.SortMapper
 import com.cezarykluczynski.stapi.server.common.validator.exceptions.MissingUIDException
+import com.cezarykluczynski.stapi.server.common.validator.exceptions.UidNotFoundException
 import com.cezarykluczynski.stapi.server.food.dto.FoodRestBeanParams
 import com.cezarykluczynski.stapi.server.food.mapper.FoodBaseRestMapper
 import com.cezarykluczynski.stapi.server.food.mapper.FoodFullRestMapper
@@ -90,6 +91,20 @@ class FoodRestReaderTest extends Specification {
 		1 * foodFullRestMapperMock.mapFull(food) >> foodFull
 		0 * _
 		foodResponseOutput.food == foodFull
+	}
+
+	void "throws exception when there is no entity with the given UID"() {
+		given:
+		Page<Food> foodPage = Mock()
+
+		when:
+		foodRestReader.readFull(UID)
+
+		then:
+		1 * foodRestQueryBuilderMock.query(_ as FoodRestBeanParams) >> foodPage
+		1 * foodPage.content >> []
+		0 * _
+		thrown(UidNotFoundException)
 	}
 
 	void "requires UID in full request"() {

@@ -10,6 +10,7 @@ import com.cezarykluczynski.stapi.model.spacecraft_class.entity.SpacecraftClass
 import com.cezarykluczynski.stapi.server.common.mapper.PageMapper
 import com.cezarykluczynski.stapi.server.common.mapper.SortMapper
 import com.cezarykluczynski.stapi.server.common.validator.exceptions.MissingUIDException
+import com.cezarykluczynski.stapi.server.common.validator.exceptions.UidNotFoundException
 import com.cezarykluczynski.stapi.server.spacecraft_class.dto.SpacecraftClassRestBeanParams
 import com.cezarykluczynski.stapi.server.spacecraft_class.mapper.SpacecraftClassBaseRestMapper
 import com.cezarykluczynski.stapi.server.spacecraft_class.mapper.SpacecraftClassFullRestMapper
@@ -92,6 +93,20 @@ class SpacecraftClassRestReaderTest extends Specification {
 		1 * spacecraftClassFullRestMapperMock.mapFull(spacecraftClass) >> spacecraftClassFull
 		0 * _
 		spacecraftClassResponseOutput.spacecraftClass == spacecraftClassFull
+	}
+
+	void "throws exception when there is no entity with the given UID"() {
+		given:
+		Page<SpacecraftClass> spacecraftClassPage = Mock()
+
+		when:
+		spacecraftClassRestReader.readFull(UID)
+
+		then:
+		1 * spacecraftClassRestQueryBuilderMock.query(_ as SpacecraftClassRestBeanParams) >> spacecraftClassPage
+		1 * spacecraftClassPage.content >> []
+		0 * _
+		thrown(UidNotFoundException)
 	}
 
 	void "requires UID in full request"() {

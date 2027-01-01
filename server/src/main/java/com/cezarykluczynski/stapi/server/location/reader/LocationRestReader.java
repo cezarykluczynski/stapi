@@ -12,7 +12,6 @@ import com.cezarykluczynski.stapi.server.location.dto.LocationRestBeanParams;
 import com.cezarykluczynski.stapi.server.location.mapper.LocationBaseRestMapper;
 import com.cezarykluczynski.stapi.server.location.mapper.LocationFullRestMapper;
 import com.cezarykluczynski.stapi.server.location.query.LocationRestQuery;
-import com.google.common.collect.Iterables;
 import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Service;
 
@@ -55,7 +54,7 @@ public class LocationRestReader implements BaseReader<LocationRestBeanParams, Lo
 		locationRestBeanParams.setUid(uid);
 		Page<Location> locationPage = locationRestQuery.query(locationRestBeanParams);
 		LocationFullResponse locationResponse = new LocationFullResponse();
-		locationResponse.setLocation(locationFullRestMapper.mapFull(Iterables.getOnlyElement(locationPage.getContent(), null)));
+		locationResponse.setLocation(locationFullRestMapper.mapFull(StaticValidator.requireFound(locationPage.getContent())));
 		return locationResponse;
 	}
 }

@@ -24,6 +24,7 @@ public class ApiConnector {
 
 	private static final int ATTEMPTS = 4;
 	private static final int STATUS_OK = 200;
+	private static final int STATUS_NOT_FOUND = 404;
 	private static final int STATUS_SERVER_ERROR = 500;
 
 	private final ObjectMapper objectMapper;
@@ -68,7 +69,8 @@ public class ApiConnector {
 			throw new IOException("status " + httpResponse.statusCode());
 		}
 		if (httpResponse.statusCode() != STATUS_OK) {
-			throw new ApiSnapshotException(String.format("Could not read %s, status %d", url, httpResponse.statusCode()));
+			String message = String.format("Could not read %s, status %d", url, httpResponse.statusCode());
+			throw httpResponse.statusCode() == STATUS_NOT_FOUND ? new ApiRecordNotFoundException(message) : new ApiSnapshotException(message);
 		}
 		try {
 			return objectMapper.readTree(httpResponse.body());

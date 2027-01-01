@@ -10,6 +10,7 @@ import com.cezarykluczynski.stapi.model.element.entity.Element
 import com.cezarykluczynski.stapi.server.common.mapper.PageMapper
 import com.cezarykluczynski.stapi.server.common.mapper.SortMapper
 import com.cezarykluczynski.stapi.server.common.validator.exceptions.MissingUIDException
+import com.cezarykluczynski.stapi.server.common.validator.exceptions.UidNotFoundException
 import com.cezarykluczynski.stapi.server.element.dto.ElementRestBeanParams
 import com.cezarykluczynski.stapi.server.element.mapper.ElementBaseRestMapper
 import com.cezarykluczynski.stapi.server.element.mapper.ElementFullRestMapper
@@ -91,6 +92,20 @@ class ElementRestReaderTest extends Specification {
 		1 * elementFullRestMapperMock.mapFull(element) >> elementFull
 		0 * _
 		elementResponseOutput.element == elementFull
+	}
+
+	void "throws exception when there is no entity with the given UID"() {
+		given:
+		Page<Element> elementPage = Mock()
+
+		when:
+		elementRestReader.readFull(UID)
+
+		then:
+		1 * elementRestQueryBuilderMock.query(_ as ElementRestBeanParams) >> elementPage
+		1 * elementPage.content >> []
+		0 * _
+		thrown(UidNotFoundException)
 	}
 
 	void "requires UID in full request"() {

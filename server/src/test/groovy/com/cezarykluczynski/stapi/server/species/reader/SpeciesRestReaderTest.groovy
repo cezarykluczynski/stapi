@@ -10,6 +10,7 @@ import com.cezarykluczynski.stapi.model.species.entity.Species
 import com.cezarykluczynski.stapi.server.common.mapper.PageMapper
 import com.cezarykluczynski.stapi.server.common.mapper.SortMapper
 import com.cezarykluczynski.stapi.server.common.validator.exceptions.MissingUIDException
+import com.cezarykluczynski.stapi.server.common.validator.exceptions.UidNotFoundException
 import com.cezarykluczynski.stapi.server.species.dto.SpeciesRestBeanParams
 import com.cezarykluczynski.stapi.server.species.mapper.SpeciesBaseRestMapper
 import com.cezarykluczynski.stapi.server.species.mapper.SpeciesFullRestMapper
@@ -91,6 +92,20 @@ class SpeciesRestReaderTest extends Specification {
 		1 * speciesFullRestMapperMock.mapFull(species) >> speciesFull
 		0 * _
 		speciesResponseOutput.species == speciesFull
+	}
+
+	void "throws exception when there is no entity with the given UID"() {
+		given:
+		Page<Species> speciesPage = Mock()
+
+		when:
+		speciesRestReader.readFull(UID)
+
+		then:
+		1 * speciesRestQueryBuilderMock.query(_ as SpeciesRestBeanParams) >> speciesPage
+		1 * speciesPage.content >> []
+		0 * _
+		thrown(UidNotFoundException)
 	}
 
 	void "requires UID in full request"() {

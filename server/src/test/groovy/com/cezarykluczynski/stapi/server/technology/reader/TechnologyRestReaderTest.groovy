@@ -10,6 +10,7 @@ import com.cezarykluczynski.stapi.model.technology.entity.Technology
 import com.cezarykluczynski.stapi.server.common.mapper.PageMapper
 import com.cezarykluczynski.stapi.server.common.mapper.SortMapper
 import com.cezarykluczynski.stapi.server.common.validator.exceptions.MissingUIDException
+import com.cezarykluczynski.stapi.server.common.validator.exceptions.UidNotFoundException
 import com.cezarykluczynski.stapi.server.technology.dto.TechnologyRestBeanParams
 import com.cezarykluczynski.stapi.server.technology.mapper.TechnologyBaseRestMapper
 import com.cezarykluczynski.stapi.server.technology.mapper.TechnologyFullRestMapper
@@ -91,6 +92,20 @@ class TechnologyRestReaderTest extends Specification {
 		1 * technologyFullRestMapperMock.mapFull(technology) >> technologyFull
 		0 * _
 		technologyResponseOutput.technology == technologyFull
+	}
+
+	void "throws exception when there is no entity with the given UID"() {
+		given:
+		Page<Technology> technologyPage = Mock()
+
+		when:
+		technologyRestReader.readFull(UID)
+
+		then:
+		1 * technologyRestQueryBuilderMock.query(_ as TechnologyRestBeanParams) >> technologyPage
+		1 * technologyPage.content >> []
+		0 * _
+		thrown(UidNotFoundException)
 	}
 
 	void "requires UID in full request"() {

@@ -12,7 +12,6 @@ import com.cezarykluczynski.stapi.server.season.dto.SeasonRestBeanParams;
 import com.cezarykluczynski.stapi.server.season.mapper.SeasonBaseRestMapper;
 import com.cezarykluczynski.stapi.server.season.mapper.SeasonFullRestMapper;
 import com.cezarykluczynski.stapi.server.season.query.SeasonRestQuery;
-import com.google.common.collect.Iterables;
 import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Service;
 
@@ -55,7 +54,7 @@ public class SeasonRestReader implements BaseReader<SeasonRestBeanParams, Season
 		seasonRestBeanParams.setUid(uid);
 		Page<Season> seasonPage = seasonRestQuery.query(seasonRestBeanParams);
 		SeasonFullResponse seasonResponse = new SeasonFullResponse();
-		seasonResponse.setSeason(seasonFullRestMapper.mapFull(Iterables.getOnlyElement(seasonPage.getContent(), null)));
+		seasonResponse.setSeason(seasonFullRestMapper.mapFull(StaticValidator.requireFound(seasonPage.getContent())));
 		return seasonResponse;
 	}
 }

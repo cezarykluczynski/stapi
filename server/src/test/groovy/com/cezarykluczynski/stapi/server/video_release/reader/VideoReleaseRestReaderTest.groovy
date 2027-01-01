@@ -10,6 +10,7 @@ import com.cezarykluczynski.stapi.model.video_release.entity.VideoRelease
 import com.cezarykluczynski.stapi.server.common.mapper.PageMapper
 import com.cezarykluczynski.stapi.server.common.mapper.SortMapper
 import com.cezarykluczynski.stapi.server.common.validator.exceptions.MissingUIDException
+import com.cezarykluczynski.stapi.server.common.validator.exceptions.UidNotFoundException
 import com.cezarykluczynski.stapi.server.video_release.dto.VideoReleaseRestBeanParams
 import com.cezarykluczynski.stapi.server.video_release.mapper.VideoReleaseBaseRestMapper
 import com.cezarykluczynski.stapi.server.video_release.mapper.VideoReleaseFullRestMapper
@@ -91,6 +92,20 @@ class VideoReleaseRestReaderTest extends Specification {
 		1 * videoReleaseFullRestMapperMock.mapFull(videoRelease) >> videoReleaseFull
 		0 * _
 		videoReleaseResponseOutput.videoRelease == videoReleaseFull
+	}
+
+	void "throws exception when there is no entity with the given UID"() {
+		given:
+		Page<VideoRelease> videoReleasePage = Mock()
+
+		when:
+		videoReleaseRestReader.readFull(UID)
+
+		then:
+		1 * videoReleaseRestQueryBuilderMock.query(_ as VideoReleaseRestBeanParams) >> videoReleasePage
+		1 * videoReleasePage.content >> []
+		0 * _
+		thrown(UidNotFoundException)
 	}
 
 	void "requires UID in full request"() {

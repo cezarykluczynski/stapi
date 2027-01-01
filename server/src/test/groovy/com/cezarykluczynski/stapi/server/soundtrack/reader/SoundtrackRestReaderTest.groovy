@@ -10,6 +10,7 @@ import com.cezarykluczynski.stapi.model.soundtrack.entity.Soundtrack
 import com.cezarykluczynski.stapi.server.common.mapper.PageMapper
 import com.cezarykluczynski.stapi.server.common.mapper.SortMapper
 import com.cezarykluczynski.stapi.server.common.validator.exceptions.MissingUIDException
+import com.cezarykluczynski.stapi.server.common.validator.exceptions.UidNotFoundException
 import com.cezarykluczynski.stapi.server.soundtrack.dto.SoundtrackRestBeanParams
 import com.cezarykluczynski.stapi.server.soundtrack.mapper.SoundtrackBaseRestMapper
 import com.cezarykluczynski.stapi.server.soundtrack.mapper.SoundtrackFullRestMapper
@@ -91,6 +92,20 @@ class SoundtrackRestReaderTest extends Specification {
 		1 * soundtrackFullRestMapperMock.mapFull(soundtrack) >> soundtrackFull
 		0 * _
 		soundtrackResponseOutput.soundtrack == soundtrackFull
+	}
+
+	void "throws exception when there is no entity with the given UID"() {
+		given:
+		Page<Soundtrack> soundtrackPage = Mock()
+
+		when:
+		soundtrackRestReader.readFull(UID)
+
+		then:
+		1 * soundtrackRestQueryBuilderMock.query(_ as SoundtrackRestBeanParams) >> soundtrackPage
+		1 * soundtrackPage.content >> []
+		0 * _
+		thrown(UidNotFoundException)
 	}
 
 	void "requires UID in full request"() {

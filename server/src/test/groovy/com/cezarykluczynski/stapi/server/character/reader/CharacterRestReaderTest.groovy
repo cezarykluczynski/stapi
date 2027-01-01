@@ -14,6 +14,7 @@ import com.cezarykluczynski.stapi.server.character.query.CharacterRestQuery
 import com.cezarykluczynski.stapi.server.common.mapper.PageMapper
 import com.cezarykluczynski.stapi.server.common.mapper.SortMapper
 import com.cezarykluczynski.stapi.server.common.validator.exceptions.MissingUIDException
+import com.cezarykluczynski.stapi.server.common.validator.exceptions.UidNotFoundException
 import com.google.common.collect.Lists
 import org.springframework.data.domain.Page
 import spock.lang.Specification
@@ -91,6 +92,20 @@ class CharacterRestReaderTest extends Specification {
 		1 * characterFullRestMapperMock.mapFull(character) >> characterFull
 		0 * _
 		characterResponseOutput.character == characterFull
+	}
+
+	void "throws exception when there is no entity with the given UID"() {
+		given:
+		Page<Character> characterPage = Mock()
+
+		when:
+		characterRestReader.readFull(UID)
+
+		then:
+		1 * characterRestQueryBuilderMock.query(_ as CharacterRestBeanParams) >> characterPage
+		1 * characterPage.content >> []
+		0 * _
+		thrown(UidNotFoundException)
 	}
 
 	void "requires UID in full request"() {

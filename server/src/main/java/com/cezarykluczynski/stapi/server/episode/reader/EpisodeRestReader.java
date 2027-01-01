@@ -12,7 +12,6 @@ import com.cezarykluczynski.stapi.server.episode.dto.EpisodeRestBeanParams;
 import com.cezarykluczynski.stapi.server.episode.mapper.EpisodeBaseRestMapper;
 import com.cezarykluczynski.stapi.server.episode.mapper.EpisodeFullRestMapper;
 import com.cezarykluczynski.stapi.server.episode.query.EpisodeRestQuery;
-import com.google.common.collect.Iterables;
 import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Service;
 
@@ -55,7 +54,7 @@ public class EpisodeRestReader implements BaseReader<EpisodeRestBeanParams, Epis
 		episodeRestBeanParams.setUid(uid);
 		Page<Episode> episodePage = episodeRestQuery.query(episodeRestBeanParams);
 		EpisodeFullResponse episodeResponse = new EpisodeFullResponse();
-		episodeResponse.setEpisode(episodeFullRestMapper.mapFull(Iterables.getOnlyElement(episodePage.getContent(), null)));
+		episodeResponse.setEpisode(episodeFullRestMapper.mapFull(StaticValidator.requireFound(episodePage.getContent())));
 		return episodeResponse;
 	}
 

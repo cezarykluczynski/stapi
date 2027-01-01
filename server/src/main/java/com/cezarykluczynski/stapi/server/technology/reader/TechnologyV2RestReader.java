@@ -12,7 +12,6 @@ import com.cezarykluczynski.stapi.server.technology.dto.TechnologyV2RestBeanPara
 import com.cezarykluczynski.stapi.server.technology.mapper.TechnologyBaseRestMapper;
 import com.cezarykluczynski.stapi.server.technology.mapper.TechnologyFullRestMapper;
 import com.cezarykluczynski.stapi.server.technology.query.TechnologyRestQuery;
-import com.google.common.collect.Iterables;
 import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Service;
 
@@ -56,7 +55,7 @@ public class TechnologyV2RestReader implements BaseReader<TechnologyV2RestBeanPa
 		technologyV2RestBeanParams.setUid(uid);
 		Page<Technology> technologyPage = technologyRestQuery.query(technologyV2RestBeanParams);
 		TechnologyV2FullResponse technologyV2Response = new TechnologyV2FullResponse();
-		technologyV2Response.setTechnology(technologyFullRestMapper.mapV2Full(Iterables.getOnlyElement(technologyPage.getContent(), null)));
+		technologyV2Response.setTechnology(technologyFullRestMapper.mapV2Full(StaticValidator.requireFound(technologyPage.getContent())));
 		return technologyV2Response;
 	}
 }

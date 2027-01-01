@@ -12,7 +12,6 @@ import com.cezarykluczynski.stapi.server.common.mapper.SortMapper;
 import com.cezarykluczynski.stapi.server.common.reader.BaseReader;
 import com.cezarykluczynski.stapi.server.common.reader.FullReader;
 import com.cezarykluczynski.stapi.server.common.validator.StaticValidator;
-import com.google.common.collect.Iterables;
 import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Service;
 
@@ -55,7 +54,7 @@ public class AnimalRestReader implements BaseReader<AnimalRestBeanParams, Animal
 		animalRestBeanParams.setUid(uid);
 		Page<Animal> animalPage = animalRestQuery.query(animalRestBeanParams);
 		AnimalFullResponse animalResponse = new AnimalFullResponse();
-		animalResponse.setAnimal(animalFullRestMapper.mapFull(Iterables.getOnlyElement(animalPage.getContent(), null)));
+		animalResponse.setAnimal(animalFullRestMapper.mapFull(StaticValidator.requireFound(animalPage.getContent())));
 		return animalResponse;
 	}
 }

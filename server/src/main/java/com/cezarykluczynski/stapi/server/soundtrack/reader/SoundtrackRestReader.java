@@ -12,7 +12,6 @@ import com.cezarykluczynski.stapi.server.soundtrack.dto.SoundtrackRestBeanParams
 import com.cezarykluczynski.stapi.server.soundtrack.mapper.SoundtrackBaseRestMapper;
 import com.cezarykluczynski.stapi.server.soundtrack.mapper.SoundtrackFullRestMapper;
 import com.cezarykluczynski.stapi.server.soundtrack.query.SoundtrackRestQuery;
-import com.google.common.collect.Iterables;
 import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Service;
 
@@ -56,7 +55,7 @@ public class SoundtrackRestReader implements BaseReader<SoundtrackRestBeanParams
 		soundtrackRestBeanParams.setUid(uid);
 		Page<Soundtrack> soundtrackPage = soundtrackRestQuery.query(soundtrackRestBeanParams);
 		SoundtrackFullResponse soundtrackResponse = new SoundtrackFullResponse();
-		soundtrackResponse.setSoundtrack(soundtrackFullRestMapper.mapFull(Iterables.getOnlyElement(soundtrackPage.getContent(), null)));
+		soundtrackResponse.setSoundtrack(soundtrackFullRestMapper.mapFull(StaticValidator.requireFound(soundtrackPage.getContent())));
 		return soundtrackResponse;
 	}
 

@@ -7,7 +7,6 @@ import com.cezarykluczynski.stapi.server.common.validator.StaticValidator;
 import com.cezarykluczynski.stapi.server.conflict.dto.ConflictRestBeanParams;
 import com.cezarykluczynski.stapi.server.conflict.mapper.ConflictFullRestMapper;
 import com.cezarykluczynski.stapi.server.conflict.query.ConflictRestQuery;
-import com.google.common.collect.Iterables;
 import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Service;
 
@@ -30,7 +29,7 @@ public class ConflictV2RestReader implements FullReader<ConflictV2FullResponse> 
 		conflictRestBeanParams.setUid(uid);
 		Page<Conflict> conflictPage = conflictRestQuery.query(conflictRestBeanParams);
 		ConflictV2FullResponse conflictV2Response = new ConflictV2FullResponse();
-		conflictV2Response.setConflict(conflictFullRestMapper.mapV2Full(Iterables.getOnlyElement(conflictPage.getContent(), null)));
+		conflictV2Response.setConflict(conflictFullRestMapper.mapV2Full(StaticValidator.requireFound(conflictPage.getContent())));
 		return conflictV2Response;
 	}
 

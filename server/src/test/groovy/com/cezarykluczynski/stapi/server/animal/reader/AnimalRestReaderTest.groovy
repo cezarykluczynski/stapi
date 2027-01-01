@@ -14,6 +14,7 @@ import com.cezarykluczynski.stapi.server.animal.query.AnimalRestQuery
 import com.cezarykluczynski.stapi.server.common.mapper.PageMapper
 import com.cezarykluczynski.stapi.server.common.mapper.SortMapper
 import com.cezarykluczynski.stapi.server.common.validator.exceptions.MissingUIDException
+import com.cezarykluczynski.stapi.server.common.validator.exceptions.UidNotFoundException
 import com.google.common.collect.Lists
 import org.springframework.data.domain.Page
 import spock.lang.Specification
@@ -91,6 +92,20 @@ class AnimalRestReaderTest extends Specification {
 		1 * animalFullRestMapperMock.mapFull(animal) >> animalFull
 		0 * _
 		animalResponseOutput.animal == animalFull
+	}
+
+	void "throws exception when there is no entity with the given UID"() {
+		given:
+		Page<Animal> animalPage = Mock()
+
+		when:
+		animalRestReader.readFull(UID)
+
+		then:
+		1 * animalRestQueryBuilderMock.query(_ as AnimalRestBeanParams) >> animalPage
+		1 * animalPage.content >> []
+		0 * _
+		thrown(UidNotFoundException)
 	}
 
 	void "requires UID in full request"() {

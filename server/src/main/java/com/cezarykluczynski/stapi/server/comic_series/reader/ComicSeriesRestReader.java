@@ -12,7 +12,6 @@ import com.cezarykluczynski.stapi.server.common.mapper.SortMapper;
 import com.cezarykluczynski.stapi.server.common.reader.BaseReader;
 import com.cezarykluczynski.stapi.server.common.reader.FullReader;
 import com.cezarykluczynski.stapi.server.common.validator.StaticValidator;
-import com.google.common.collect.Iterables;
 import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Service;
 
@@ -56,7 +55,7 @@ public class ComicSeriesRestReader implements BaseReader<ComicSeriesRestBeanPara
 		comicSeriesRestBeanParams.setUid(uid);
 		Page<ComicSeries> comicSeriesPage = comicSeriesRestQuery.query(comicSeriesRestBeanParams);
 		ComicSeriesFullResponse comicSeriesResponse = new ComicSeriesFullResponse();
-		comicSeriesResponse.setComicSeries(comicSeriesFullRestMapper.mapFull(Iterables.getOnlyElement(comicSeriesPage.getContent(), null)));
+		comicSeriesResponse.setComicSeries(comicSeriesFullRestMapper.mapFull(StaticValidator.requireFound(comicSeriesPage.getContent())));
 		return comicSeriesResponse;
 	}
 

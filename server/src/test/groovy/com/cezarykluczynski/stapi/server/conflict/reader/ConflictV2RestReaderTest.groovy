@@ -4,6 +4,7 @@ import com.cezarykluczynski.stapi.client.rest.model.ConflictV2Full
 import com.cezarykluczynski.stapi.client.rest.model.ConflictV2FullResponse
 import com.cezarykluczynski.stapi.model.conflict.entity.Conflict
 import com.cezarykluczynski.stapi.server.common.validator.exceptions.MissingUIDException
+import com.cezarykluczynski.stapi.server.common.validator.exceptions.UidNotFoundException
 import com.cezarykluczynski.stapi.server.conflict.dto.ConflictRestBeanParams
 import com.cezarykluczynski.stapi.server.conflict.mapper.ConflictFullRestMapper
 import com.cezarykluczynski.stapi.server.conflict.query.ConflictRestQuery
@@ -46,6 +47,20 @@ class ConflictV2RestReaderTest extends Specification {
 		1 * conflictFullRestMapperMock.mapV2Full(conflict) >> conflictV2Full
 		0 * _
 		conflictResponseOutput.conflict == conflictV2Full
+	}
+
+	void "throws exception when there is no entity with the given UID"() {
+		given:
+		Page<Conflict> conflictPage = Mock()
+
+		when:
+		conflictV2RestReader.readFull(UID)
+
+		then:
+		1 * conflictRestQueryBuilderMock.query(_ as ConflictRestBeanParams) >> conflictPage
+		1 * conflictPage.content >> []
+		0 * _
+		thrown(UidNotFoundException)
 	}
 
 	void "requires UID in full request"() {

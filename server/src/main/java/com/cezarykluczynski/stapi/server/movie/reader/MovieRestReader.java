@@ -12,7 +12,6 @@ import com.cezarykluczynski.stapi.server.movie.dto.MovieRestBeanParams;
 import com.cezarykluczynski.stapi.server.movie.mapper.MovieBaseRestMapper;
 import com.cezarykluczynski.stapi.server.movie.mapper.MovieFullRestMapper;
 import com.cezarykluczynski.stapi.server.movie.query.MovieRestQuery;
-import com.google.common.collect.Iterables;
 import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Service;
 
@@ -55,7 +54,7 @@ public class MovieRestReader implements BaseReader<MovieRestBeanParams, MovieBas
 		movieRestBeanParams.setUid(uid);
 		Page<Movie> moviePage = movieRestQuery.query(movieRestBeanParams);
 		MovieFullResponse movieResponse = new MovieFullResponse();
-		movieResponse.setMovie(movieFullRestMapper.mapFull(Iterables.getOnlyElement(moviePage.getContent(), null)));
+		movieResponse.setMovie(movieFullRestMapper.mapFull(StaticValidator.requireFound(moviePage.getContent())));
 		return movieResponse;
 	}
 

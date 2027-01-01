@@ -12,7 +12,6 @@ import com.cezarykluczynski.stapi.server.video_release.dto.VideoReleaseRestBeanP
 import com.cezarykluczynski.stapi.server.video_release.mapper.VideoReleaseBaseRestMapper;
 import com.cezarykluczynski.stapi.server.video_release.mapper.VideoReleaseFullRestMapper;
 import com.cezarykluczynski.stapi.server.video_release.query.VideoReleaseRestQuery;
-import com.google.common.collect.Iterables;
 import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Service;
 
@@ -57,7 +56,7 @@ public class VideoReleaseRestReader implements BaseReader<VideoReleaseRestBeanPa
 		videoReleaseRestBeanParams.setUid(uid);
 		Page<VideoRelease> videoReleasePage = videoReleaseRestQuery.query(videoReleaseRestBeanParams);
 		VideoReleaseFullResponse videoReleaseResponse = new VideoReleaseFullResponse();
-		videoReleaseResponse.setVideoRelease(videoReleaseFullRestMapper.mapFull(Iterables.getOnlyElement(videoReleasePage.getContent(), null)));
+		videoReleaseResponse.setVideoRelease(videoReleaseFullRestMapper.mapFull(StaticValidator.requireFound(videoReleasePage.getContent())));
 		return videoReleaseResponse;
 	}
 

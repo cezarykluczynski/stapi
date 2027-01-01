@@ -15,6 +15,7 @@ import com.cezarykluczynski.stapi.server.astronomical_object.query.AstronomicalO
 import com.cezarykluczynski.stapi.server.common.mapper.PageMapper
 import com.cezarykluczynski.stapi.server.common.mapper.SortMapper
 import com.cezarykluczynski.stapi.server.common.validator.exceptions.MissingUIDException
+import com.cezarykluczynski.stapi.server.common.validator.exceptions.UidNotFoundException
 import com.google.common.collect.Lists
 import org.springframework.data.domain.Page
 import spock.lang.Specification
@@ -93,6 +94,20 @@ class AstronomicalObjectV2RestReaderTest extends Specification {
 		1 * astronomicalObjectFullRestMapperMock.mapV2Full(astronomicalObject) >> astronomicalObjectV2Full
 		0 * _
 		astronomicalObjectResponseOutput.astronomicalObject == astronomicalObjectV2Full
+	}
+
+	void "throws exception when there is no entity with the given UID"() {
+		given:
+		Page<AstronomicalObject> astronomicalObjectPage = Mock()
+
+		when:
+		astronomicalObjectV2RestReader.readFull(UID)
+
+		then:
+		1 * astronomicalObjectRestQueryBuilderMock.query(_ as AstronomicalObjectRestBeanParams) >> astronomicalObjectPage
+		1 * astronomicalObjectPage.content >> []
+		0 * _
+		thrown(UidNotFoundException)
 	}
 
 	void "requires UID in full request"() {

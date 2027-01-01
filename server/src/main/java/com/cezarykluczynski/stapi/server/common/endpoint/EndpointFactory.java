@@ -2,6 +2,7 @@ package com.cezarykluczynski.stapi.server.common.endpoint;
 
 import com.cezarykluczynski.stapi.server.common.converter.LocalDateRestParamConverterProvider;
 import com.cezarykluczynski.stapi.server.common.validator.exceptions.MissingUIDExceptionMapper;
+import com.cezarykluczynski.stapi.server.common.validator.exceptions.UidNotFoundExceptionMapper;
 import com.cezarykluczynski.stapi.server.configuration.CxfRestPrettyPrintContainerResponseFilter;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.jakarta.rs.json.JacksonJsonProvider;
@@ -30,7 +31,8 @@ public class EndpointFactory {
 				applicationContext.getBean(CxfRestPrettyPrintContainerResponseFilter.class),
 				applicationContext.getBean(LocalDateRestParamConverterProvider.class),
 				applicationContext.getBean(CrossOriginResourceSharingFilter.class),
-				applicationContext.getBean(MissingUIDExceptionMapper.class)));
+				applicationContext.getBean(MissingUIDExceptionMapper.class),
+				applicationContext.getBean(UidNotFoundExceptionMapper.class)));
 		factory.setServiceBeans(Lists.newArrayList(implementor));
 		return factory.create();
 	}

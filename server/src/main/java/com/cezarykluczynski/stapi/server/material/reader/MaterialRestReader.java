@@ -12,7 +12,6 @@ import com.cezarykluczynski.stapi.server.material.dto.MaterialRestBeanParams;
 import com.cezarykluczynski.stapi.server.material.mapper.MaterialBaseRestMapper;
 import com.cezarykluczynski.stapi.server.material.mapper.MaterialFullRestMapper;
 import com.cezarykluczynski.stapi.server.material.query.MaterialRestQuery;
-import com.google.common.collect.Iterables;
 import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Service;
 
@@ -55,7 +54,7 @@ public class MaterialRestReader implements BaseReader<MaterialRestBeanParams, Ma
 		materialRestBeanParams.setUid(uid);
 		Page<Material> materialPage = materialRestQuery.query(materialRestBeanParams);
 		MaterialFullResponse materialResponse = new MaterialFullResponse();
-		materialResponse.setMaterial(materialFullRestMapper.mapFull(Iterables.getOnlyElement(materialPage.getContent(), null)));
+		materialResponse.setMaterial(materialFullRestMapper.mapFull(StaticValidator.requireFound(materialPage.getContent())));
 		return materialResponse;
 	}
 }

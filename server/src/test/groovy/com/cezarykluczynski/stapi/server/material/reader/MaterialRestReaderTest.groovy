@@ -10,6 +10,7 @@ import com.cezarykluczynski.stapi.model.material.entity.Material
 import com.cezarykluczynski.stapi.server.common.mapper.PageMapper
 import com.cezarykluczynski.stapi.server.common.mapper.SortMapper
 import com.cezarykluczynski.stapi.server.common.validator.exceptions.MissingUIDException
+import com.cezarykluczynski.stapi.server.common.validator.exceptions.UidNotFoundException
 import com.cezarykluczynski.stapi.server.material.dto.MaterialRestBeanParams
 import com.cezarykluczynski.stapi.server.material.mapper.MaterialBaseRestMapper
 import com.cezarykluczynski.stapi.server.material.mapper.MaterialFullRestMapper
@@ -91,6 +92,20 @@ class MaterialRestReaderTest extends Specification {
 		1 * materialFullRestMapperMock.mapFull(material) >> materialFull
 		0 * _
 		materialResponseOutput.material == materialFull
+	}
+
+	void "throws exception when there is no entity with the given UID"() {
+		given:
+		Page<Material> materialPage = Mock()
+
+		when:
+		materialRestReader.readFull(UID)
+
+		then:
+		1 * materialRestQueryBuilderMock.query(_ as MaterialRestBeanParams) >> materialPage
+		1 * materialPage.content >> []
+		0 * _
+		thrown(UidNotFoundException)
 	}
 
 	void "requires UID in full request"() {

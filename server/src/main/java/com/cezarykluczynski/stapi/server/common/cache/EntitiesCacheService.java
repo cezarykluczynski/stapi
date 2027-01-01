@@ -33,12 +33,16 @@ public class EntitiesCacheService {
 			return false;
 		}
 
-		final Class entityClass = uidGenerator.retrieveEntityClassFromUid(uidOptional.get());
-		return cacheableClassForFullEntitiesSearchProvider.isClassCacheable(entityClass);
+		return uidGenerator.retrieveEntityClassFromUid(uidOptional.get())
+				.filter(cacheableClassForFullEntitiesSearchProvider::isClassCacheable)
+				.isPresent();
 	}
 
 	public String resolveKey(Object criteria) {
-		return cacheUidExtractor.extractUid(criteria).orElse(null);
+		// all entities share one cache, so an UID requested from an endpoint of another entity needs a key of its own
+		return cacheUidExtractor.extractUid(criteria)
+				.map(uid -> criteria.getClass().getSimpleName() + ":" + uid)
+				.orElse(null);
 	}
 
 }

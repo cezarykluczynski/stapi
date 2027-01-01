@@ -50,8 +50,13 @@ public class ApiSnapshotReader {
 	 * @return full record, if the API has it
 	 */
 	public Optional<JsonNode> readRecord(String apiUrl, EntityType entityType, String uid) {
-		JsonNode response = apiConnector.get(createRecordUrl(apiUrl, entityType) + URLEncoder.encode(uid, StandardCharsets.UTF_8));
-		return response.valueStream().filter(JsonNode::isObject).findFirst();
+		try {
+			JsonNode response = apiConnector.get(createRecordUrl(apiUrl, entityType) + URLEncoder.encode(uid, StandardCharsets.UTF_8));
+			// releases up to 2023-05 answer with null instead of status 404
+			return response.valueStream().filter(JsonNode::isObject).findFirst();
+		} catch (ApiRecordNotFoundException e) {
+			return Optional.empty();
+		}
 	}
 
 	private Set<String> readUids(String apiUrl, EntityType entityType) {

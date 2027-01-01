@@ -12,7 +12,6 @@ import com.cezarykluczynski.stapi.server.weapon.dto.WeaponRestBeanParams;
 import com.cezarykluczynski.stapi.server.weapon.mapper.WeaponBaseRestMapper;
 import com.cezarykluczynski.stapi.server.weapon.mapper.WeaponFullRestMapper;
 import com.cezarykluczynski.stapi.server.weapon.query.WeaponRestQuery;
-import com.google.common.collect.Iterables;
 import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Service;
 
@@ -55,7 +54,7 @@ public class WeaponRestReader implements BaseReader<WeaponRestBeanParams, Weapon
 		weaponRestBeanParams.setUid(uid);
 		Page<Weapon> weaponPage = weaponRestQuery.query(weaponRestBeanParams);
 		WeaponFullResponse weaponResponse = new WeaponFullResponse();
-		weaponResponse.setWeapon(weaponFullRestMapper.mapFull(Iterables.getOnlyElement(weaponPage.getContent(), null)));
+		weaponResponse.setWeapon(weaponFullRestMapper.mapFull(StaticValidator.requireFound(weaponPage.getContent())));
 		return weaponResponse;
 	}
 }

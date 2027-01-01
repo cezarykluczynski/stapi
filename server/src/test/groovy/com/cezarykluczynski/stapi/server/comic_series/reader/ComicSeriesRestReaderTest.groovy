@@ -14,6 +14,7 @@ import com.cezarykluczynski.stapi.server.comic_series.mapper.ComicSeriesFullRest
 import com.cezarykluczynski.stapi.server.comic_series.query.ComicSeriesRestQuery
 import com.cezarykluczynski.stapi.server.common.mapper.SortMapper
 import com.cezarykluczynski.stapi.server.common.validator.exceptions.MissingUIDException
+import com.cezarykluczynski.stapi.server.common.validator.exceptions.UidNotFoundException
 import com.google.common.collect.Lists
 import org.springframework.data.domain.Page
 import spock.lang.Specification
@@ -91,6 +92,20 @@ class ComicSeriesRestReaderTest extends Specification {
 		1 * comicSeriesFullRestMapperMock.mapFull(comicSeries) >> comicSeriesFull
 		0 * _
 		comicSeriesResponseOutput.comicSeries == comicSeriesFull
+	}
+
+	void "throws exception when there is no entity with the given UID"() {
+		given:
+		Page<ComicSeries> comicSeriesPage = Mock()
+
+		when:
+		comicSeriesRestReader.readFull(UID)
+
+		then:
+		1 * comicSeriesRestQueryBuilderMock.query(_ as ComicSeriesRestBeanParams) >> comicSeriesPage
+		1 * comicSeriesPage.content >> []
+		0 * _
+		thrown(UidNotFoundException)
 	}
 
 	void "requires UID in full request"() {

@@ -10,6 +10,7 @@ import com.cezarykluczynski.stapi.model.season.entity.Season
 import com.cezarykluczynski.stapi.server.common.mapper.PageMapper
 import com.cezarykluczynski.stapi.server.common.mapper.SortMapper
 import com.cezarykluczynski.stapi.server.common.validator.exceptions.MissingUIDException
+import com.cezarykluczynski.stapi.server.common.validator.exceptions.UidNotFoundException
 import com.cezarykluczynski.stapi.server.season.dto.SeasonRestBeanParams
 import com.cezarykluczynski.stapi.server.season.mapper.SeasonBaseRestMapper
 import com.cezarykluczynski.stapi.server.season.mapper.SeasonFullRestMapper
@@ -91,6 +92,20 @@ class SeasonRestReaderTest extends Specification {
 		1 * seasonFullRestMapperMock.mapFull(season) >> seasonFull
 		0 * _
 		seasonResponseOutput.season == seasonFull
+	}
+
+	void "throws exception when there is no entity with the given UID"() {
+		given:
+		Page<Season> seasonPage = Mock()
+
+		when:
+		seasonRestReader.readFull(UID)
+
+		then:
+		1 * seasonRestQueryBuilderMock.query(_ as SeasonRestBeanParams) >> seasonPage
+		1 * seasonPage.content >> []
+		0 * _
+		thrown(UidNotFoundException)
 	}
 
 	void "requires UID in full request"() {

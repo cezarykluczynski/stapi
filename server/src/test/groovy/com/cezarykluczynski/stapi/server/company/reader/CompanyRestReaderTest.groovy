@@ -10,6 +10,7 @@ import com.cezarykluczynski.stapi.model.company.entity.Company
 import com.cezarykluczynski.stapi.server.common.mapper.PageMapper
 import com.cezarykluczynski.stapi.server.common.mapper.SortMapper
 import com.cezarykluczynski.stapi.server.common.validator.exceptions.MissingUIDException
+import com.cezarykluczynski.stapi.server.common.validator.exceptions.UidNotFoundException
 import com.cezarykluczynski.stapi.server.company.dto.CompanyRestBeanParams
 import com.cezarykluczynski.stapi.server.company.mapper.CompanyBaseRestMapper
 import com.cezarykluczynski.stapi.server.company.mapper.CompanyFullRestMapper
@@ -91,6 +92,20 @@ class CompanyRestReaderTest extends Specification {
 		1 * companyFullRestMapperMock.mapFull(company) >> companyFull
 		0 * _
 		companyResponseOutput.company == companyFull
+	}
+
+	void "throws exception when there is no entity with the given UID"() {
+		given:
+		Page<Company> companyPage = Mock()
+
+		when:
+		companyRestReader.readFull(UID)
+
+		then:
+		1 * companyRestQueryBuilderMock.query(_ as CompanyRestBeanParams) >> companyPage
+		1 * companyPage.content >> []
+		0 * _
+		thrown(UidNotFoundException)
 	}
 
 	void "requires UID in full request"() {

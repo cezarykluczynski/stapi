@@ -10,6 +10,7 @@ import com.cezarykluczynski.stapi.model.medical_condition.entity.MedicalConditio
 import com.cezarykluczynski.stapi.server.common.mapper.PageMapper
 import com.cezarykluczynski.stapi.server.common.mapper.SortMapper
 import com.cezarykluczynski.stapi.server.common.validator.exceptions.MissingUIDException
+import com.cezarykluczynski.stapi.server.common.validator.exceptions.UidNotFoundException
 import com.cezarykluczynski.stapi.server.medical_condition.dto.MedicalConditionRestBeanParams
 import com.cezarykluczynski.stapi.server.medical_condition.mapper.MedicalConditionBaseRestMapper
 import com.cezarykluczynski.stapi.server.medical_condition.mapper.MedicalConditionFullRestMapper
@@ -92,6 +93,20 @@ class MedicalConditionRestReaderTest extends Specification {
 		1 * medicalConditionFullRestMapperMock.mapFull(medicalCondition) >> medicalConditionFull
 		0 * _
 		medicalConditionResponseOutput.medicalCondition == medicalConditionFull
+	}
+
+	void "throws exception when there is no entity with the given UID"() {
+		given:
+		Page<MedicalCondition> medicalConditionPage = Mock()
+
+		when:
+		medicalConditionRestReader.readFull(UID)
+
+		then:
+		1 * medicalConditionRestQueryBuilderMock.query(_ as MedicalConditionRestBeanParams) >> medicalConditionPage
+		1 * medicalConditionPage.content >> []
+		0 * _
+		thrown(UidNotFoundException)
 	}
 
 	void "requires UID in full request"() {

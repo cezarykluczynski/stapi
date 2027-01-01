@@ -10,6 +10,7 @@ import com.cezarykluczynski.stapi.model.video_game.entity.VideoGame
 import com.cezarykluczynski.stapi.server.common.mapper.PageMapper
 import com.cezarykluczynski.stapi.server.common.mapper.SortMapper
 import com.cezarykluczynski.stapi.server.common.validator.exceptions.MissingUIDException
+import com.cezarykluczynski.stapi.server.common.validator.exceptions.UidNotFoundException
 import com.cezarykluczynski.stapi.server.video_game.dto.VideoGameRestBeanParams
 import com.cezarykluczynski.stapi.server.video_game.mapper.VideoGameBaseRestMapper
 import com.cezarykluczynski.stapi.server.video_game.mapper.VideoGameFullRestMapper
@@ -91,6 +92,20 @@ class VideoGameRestReaderTest extends Specification {
 		1 * videoGameFullRestMapperMock.mapFull(videoGame) >> videoGameFull
 		0 * _
 		videoGameResponseOutput.videoGame == videoGameFull
+	}
+
+	void "throws exception when there is no entity with the given UID"() {
+		given:
+		Page<VideoGame> videoGamePage = Mock()
+
+		when:
+		videoGameRestReader.readFull(UID)
+
+		then:
+		1 * videoGameRestQueryBuilderMock.query(_ as VideoGameRestBeanParams) >> videoGamePage
+		1 * videoGamePage.content >> []
+		0 * _
+		thrown(UidNotFoundException)
 	}
 
 	void "requires UID in full request"() {

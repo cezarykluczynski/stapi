@@ -12,7 +12,6 @@ import com.cezarykluczynski.stapi.server.trading_card_set.dto.TradingCardSetRest
 import com.cezarykluczynski.stapi.server.trading_card_set.mapper.TradingCardSetBaseRestMapper;
 import com.cezarykluczynski.stapi.server.trading_card_set.mapper.TradingCardSetFullRestMapper;
 import com.cezarykluczynski.stapi.server.trading_card_set.query.TradingCardSetRestQuery;
-import com.google.common.collect.Iterables;
 import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Service;
 
@@ -57,7 +56,7 @@ public class TradingCardSetRestReader implements BaseReader<TradingCardSetRestBe
 		Page<TradingCardSet> tradingCardSetPage = tradingCardSetRestQuery.query(tradingCardSetRestBeanParams);
 		TradingCardSetFullResponse tradingCardSetResponse = new TradingCardSetFullResponse();
 		tradingCardSetResponse.setTradingCardSet(tradingCardSetFullRestMapper
-				.mapFull(Iterables.getOnlyElement(tradingCardSetPage.getContent(), null)));
+				.mapFull(StaticValidator.requireFound(tradingCardSetPage.getContent())));
 		return tradingCardSetResponse;
 	}
 

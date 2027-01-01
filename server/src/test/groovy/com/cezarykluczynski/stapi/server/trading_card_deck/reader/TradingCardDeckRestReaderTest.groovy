@@ -10,6 +10,7 @@ import com.cezarykluczynski.stapi.model.trading_card_deck.entity.TradingCardDeck
 import com.cezarykluczynski.stapi.server.common.mapper.PageMapper
 import com.cezarykluczynski.stapi.server.common.mapper.SortMapper
 import com.cezarykluczynski.stapi.server.common.validator.exceptions.MissingUIDException
+import com.cezarykluczynski.stapi.server.common.validator.exceptions.UidNotFoundException
 import com.cezarykluczynski.stapi.server.trading_card_deck.dto.TradingCardDeckRestBeanParams
 import com.cezarykluczynski.stapi.server.trading_card_deck.mapper.TradingCardDeckBaseRestMapper
 import com.cezarykluczynski.stapi.server.trading_card_deck.mapper.TradingCardDeckFullRestMapper
@@ -92,6 +93,20 @@ class TradingCardDeckRestReaderTest extends Specification {
 		1 * tradingCardDeckFullRestMapperMock.mapFull(tradingCardDeck) >> tradingCardDeckFull
 		0 * _
 		tradingCardDeckResponseOutput.tradingCardDeck == tradingCardDeckFull
+	}
+
+	void "throws exception when there is no entity with the given UID"() {
+		given:
+		Page<TradingCardDeck> tradingCardDeckPage = Mock()
+
+		when:
+		tradingCardDeckRestReader.readFull(UID)
+
+		then:
+		1 * tradingCardDeckRestQueryBuilderMock.query(_ as TradingCardDeckRestBeanParams) >> tradingCardDeckPage
+		1 * tradingCardDeckPage.content >> []
+		0 * _
+		thrown(UidNotFoundException)
 	}
 
 	void "requires UID in full request"() {

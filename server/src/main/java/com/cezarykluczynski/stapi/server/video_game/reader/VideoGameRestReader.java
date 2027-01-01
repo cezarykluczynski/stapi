@@ -12,7 +12,6 @@ import com.cezarykluczynski.stapi.server.video_game.dto.VideoGameRestBeanParams;
 import com.cezarykluczynski.stapi.server.video_game.mapper.VideoGameBaseRestMapper;
 import com.cezarykluczynski.stapi.server.video_game.mapper.VideoGameFullRestMapper;
 import com.cezarykluczynski.stapi.server.video_game.query.VideoGameRestQuery;
-import com.google.common.collect.Iterables;
 import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Service;
 
@@ -55,7 +54,7 @@ public class VideoGameRestReader implements BaseReader<VideoGameRestBeanParams, 
 		videoGameRestBeanParams.setUid(uid);
 		Page<VideoGame> videoGamePage = videoGameRestQuery.query(videoGameRestBeanParams);
 		VideoGameFullResponse videoGameResponse = new VideoGameFullResponse();
-		videoGameResponse.setVideoGame(videoGameFullRestMapper.mapFull(Iterables.getOnlyElement(videoGamePage.getContent(), null)));
+		videoGameResponse.setVideoGame(videoGameFullRestMapper.mapFull(StaticValidator.requireFound(videoGamePage.getContent())));
 		return videoGameResponse;
 	}
 

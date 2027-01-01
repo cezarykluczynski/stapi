@@ -12,7 +12,6 @@ import com.cezarykluczynski.stapi.server.species.dto.SpeciesV2RestBeanParams;
 import com.cezarykluczynski.stapi.server.species.mapper.SpeciesBaseRestMapper;
 import com.cezarykluczynski.stapi.server.species.mapper.SpeciesFullRestMapper;
 import com.cezarykluczynski.stapi.server.species.query.SpeciesRestQuery;
-import com.google.common.collect.Iterables;
 import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Service;
 
@@ -55,7 +54,7 @@ public class SpeciesV2RestReader implements BaseReader<SpeciesV2RestBeanParams, 
 		speciesRestBeanParams.setUid(uid);
 		Page<Species> speciesPage = speciesRestQuery.query(speciesRestBeanParams);
 		SpeciesV2FullResponse speciesResponse = new SpeciesV2FullResponse();
-		speciesResponse.setSpecies(speciesFullRestMapper.mapV2Full(Iterables.getOnlyElement(speciesPage.getContent(), null)));
+		speciesResponse.setSpecies(speciesFullRestMapper.mapV2Full(StaticValidator.requireFound(speciesPage.getContent())));
 		return speciesResponse;
 	}
 

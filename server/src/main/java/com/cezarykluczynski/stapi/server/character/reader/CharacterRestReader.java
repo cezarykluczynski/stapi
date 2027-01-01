@@ -12,7 +12,6 @@ import com.cezarykluczynski.stapi.server.common.mapper.SortMapper;
 import com.cezarykluczynski.stapi.server.common.reader.BaseReader;
 import com.cezarykluczynski.stapi.server.common.reader.FullReader;
 import com.cezarykluczynski.stapi.server.common.validator.StaticValidator;
-import com.google.common.collect.Iterables;
 import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Service;
 
@@ -55,7 +54,7 @@ public class CharacterRestReader implements BaseReader<CharacterRestBeanParams, 
 		characterRestBeanParams.setUid(uid);
 		Page<Character> characterPage = characterRestQuery.query(characterRestBeanParams);
 		CharacterFullResponse characterResponse = new CharacterFullResponse();
-		characterResponse.setCharacter(characterFullRestMapper.mapFull(Iterables.getOnlyElement(characterPage.getContent(), null)));
+		characterResponse.setCharacter(characterFullRestMapper.mapFull(StaticValidator.requireFound(characterPage.getContent())));
 		return characterResponse;
 	}
 

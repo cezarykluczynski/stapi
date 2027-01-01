@@ -274,12 +274,23 @@ class UidGeneratorTest extends Specification {
 		final Map<String, String> classNameToSymbolMap = Map.of('com.cezarykluczynski.stapi.model.title.entity.Title', 'TI')
 
 		when:
-		Class classFromUid = uidGenerator.retrieveEntityClassFromUid('TIMA0000001104')
+		Optional<Class> classFromUid = uidGenerator.retrieveEntityClassFromUid('TIMA0000001104')
 
 		then:
 		1 * entityMetadataProvider.provideClassNameToSymbolMap() >> classNameToSymbolMap
 		0 * _
-		classFromUid == Title
+		classFromUid.get() == Title
+	}
+
+	void "UID that does not start with an entity symbol is not mapped to entity class"() {
+		given:
+		entityMetadataProvider.provideClassNameToSymbolMap() >> ['com.cezarykluczynski.stapi.model.title.entity.Title': 'TI']
+
+		expect:
+		uidGenerator.retrieveEntityClassFromUid(uid).empty
+
+		where:
+		uid << [null, '', ' ', '1', 'T', '12', 'XXMA0000001104']
 	}
 
 }

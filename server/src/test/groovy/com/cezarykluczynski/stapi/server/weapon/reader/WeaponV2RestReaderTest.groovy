@@ -10,6 +10,7 @@ import com.cezarykluczynski.stapi.model.weapon.entity.Weapon
 import com.cezarykluczynski.stapi.server.common.mapper.PageMapper
 import com.cezarykluczynski.stapi.server.common.mapper.SortMapper
 import com.cezarykluczynski.stapi.server.common.validator.exceptions.MissingUIDException
+import com.cezarykluczynski.stapi.server.common.validator.exceptions.UidNotFoundException
 import com.cezarykluczynski.stapi.server.weapon.dto.WeaponV2RestBeanParams
 import com.cezarykluczynski.stapi.server.weapon.mapper.WeaponBaseRestMapper
 import com.cezarykluczynski.stapi.server.weapon.mapper.WeaponFullRestMapper
@@ -91,6 +92,20 @@ class WeaponV2RestReaderTest extends Specification {
 		1 * weaponFullRestMapperMock.mapV2Full(weapon) >> weaponV2Full
 		0 * _
 		weaponResponseOutput.weapon == weaponV2Full
+	}
+
+	void "throws exception when there is no entity with the given UID"() {
+		given:
+		Page<Weapon> weaponPage = Mock()
+
+		when:
+		weaponV2RestReader.readFull(UID)
+
+		then:
+		1 * weaponRestQueryBuilderMock.query(_ as WeaponV2RestBeanParams) >> weaponPage
+		1 * weaponPage.content >> []
+		0 * _
+		thrown(UidNotFoundException)
 	}
 
 	void "requires UID in full request"() {

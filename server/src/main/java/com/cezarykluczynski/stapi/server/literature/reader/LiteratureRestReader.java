@@ -12,7 +12,6 @@ import com.cezarykluczynski.stapi.server.literature.dto.LiteratureRestBeanParams
 import com.cezarykluczynski.stapi.server.literature.mapper.LiteratureBaseRestMapper;
 import com.cezarykluczynski.stapi.server.literature.mapper.LiteratureFullRestMapper;
 import com.cezarykluczynski.stapi.server.literature.query.LiteratureRestQuery;
-import com.google.common.collect.Iterables;
 import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Service;
 
@@ -56,7 +55,7 @@ public class LiteratureRestReader implements BaseReader<LiteratureRestBeanParams
 		literatureRestBeanParams.setUid(uid);
 		Page<Literature> literaturePage = literatureRestQuery.query(literatureRestBeanParams);
 		LiteratureFullResponse literatureResponse = new LiteratureFullResponse();
-		literatureResponse.setLiterature(literatureFullRestMapper.mapFull(Iterables.getOnlyElement(literaturePage.getContent(), null)));
+		literatureResponse.setLiterature(literatureFullRestMapper.mapFull(StaticValidator.requireFound(literaturePage.getContent())));
 		return literatureResponse;
 	}
 }

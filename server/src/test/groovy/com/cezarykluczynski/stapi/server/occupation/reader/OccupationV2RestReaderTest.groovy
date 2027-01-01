@@ -10,6 +10,7 @@ import com.cezarykluczynski.stapi.model.occupation.entity.Occupation
 import com.cezarykluczynski.stapi.server.common.mapper.PageMapper
 import com.cezarykluczynski.stapi.server.common.mapper.SortMapper
 import com.cezarykluczynski.stapi.server.common.validator.exceptions.MissingUIDException
+import com.cezarykluczynski.stapi.server.common.validator.exceptions.UidNotFoundException
 import com.cezarykluczynski.stapi.server.occupation.dto.OccupationV2RestBeanParams
 import com.cezarykluczynski.stapi.server.occupation.mapper.OccupationBaseRestMapper
 import com.cezarykluczynski.stapi.server.occupation.mapper.OccupationFullRestMapper
@@ -91,6 +92,20 @@ class OccupationV2RestReaderTest extends Specification {
 		1 * occupationFullRestMapperMock.mapV2Full(occupation) >> occupationV2Full
 		0 * _
 		occupationResponseOutput.occupation == occupationV2Full
+	}
+
+	void "throws exception when there is no entity with the given UID"() {
+		given:
+		Page<Occupation> occupationPage = Mock()
+
+		when:
+		occupationV2RestReader.readFull(UID)
+
+		then:
+		1 * occupationRestQueryBuilderMock.query(_ as OccupationV2RestBeanParams) >> occupationPage
+		1 * occupationPage.content >> []
+		0 * _
+		thrown(UidNotFoundException)
 	}
 
 	void "requires UID in full request"() {

@@ -12,7 +12,6 @@ import com.cezarykluczynski.stapi.server.medical_condition.dto.MedicalConditionR
 import com.cezarykluczynski.stapi.server.medical_condition.mapper.MedicalConditionBaseRestMapper;
 import com.cezarykluczynski.stapi.server.medical_condition.mapper.MedicalConditionFullRestMapper;
 import com.cezarykluczynski.stapi.server.medical_condition.query.MedicalConditionRestQuery;
-import com.google.common.collect.Iterables;
 import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Service;
 
@@ -58,7 +57,7 @@ public class MedicalConditionRestReader implements BaseReader<MedicalConditionRe
 		Page<MedicalCondition> medicalConditionPage = medicalConditionRestQuery.query(medicalConditionRestBeanParams);
 		MedicalConditionFullResponse medicalConditionResponse = new MedicalConditionFullResponse();
 		medicalConditionResponse.setMedicalCondition(medicalConditionFullRestMapper
-				.mapFull(Iterables.getOnlyElement(medicalConditionPage.getContent(), null)));
+				.mapFull(StaticValidator.requireFound(medicalConditionPage.getContent())));
 		return medicalConditionResponse;
 	}
 }

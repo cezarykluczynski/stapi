@@ -12,7 +12,6 @@ import com.cezarykluczynski.stapi.server.occupation.dto.OccupationV2RestBeanPara
 import com.cezarykluczynski.stapi.server.occupation.mapper.OccupationBaseRestMapper;
 import com.cezarykluczynski.stapi.server.occupation.mapper.OccupationFullRestMapper;
 import com.cezarykluczynski.stapi.server.occupation.query.OccupationRestQuery;
-import com.google.common.collect.Iterables;
 import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Service;
 
@@ -56,7 +55,7 @@ public class OccupationV2RestReader implements BaseReader<OccupationV2RestBeanPa
 		occupationV2RestBeanParams.setUid(uid);
 		Page<Occupation> occupationPage = occupationRestQuery.query(occupationV2RestBeanParams);
 		OccupationV2FullResponse occupationV2Response = new OccupationV2FullResponse();
-		occupationV2Response.setOccupation(occupationFullRestMapper.mapV2Full(Iterables.getOnlyElement(occupationPage.getContent(), null)));
+		occupationV2Response.setOccupation(occupationFullRestMapper.mapV2Full(StaticValidator.requireFound(occupationPage.getContent())));
 		return occupationV2Response;
 	}
 }

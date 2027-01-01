@@ -10,6 +10,7 @@ import com.cezarykluczynski.stapi.model.literature.entity.Literature
 import com.cezarykluczynski.stapi.server.common.mapper.PageMapper
 import com.cezarykluczynski.stapi.server.common.mapper.SortMapper
 import com.cezarykluczynski.stapi.server.common.validator.exceptions.MissingUIDException
+import com.cezarykluczynski.stapi.server.common.validator.exceptions.UidNotFoundException
 import com.cezarykluczynski.stapi.server.literature.dto.LiteratureRestBeanParams
 import com.cezarykluczynski.stapi.server.literature.mapper.LiteratureBaseRestMapper
 import com.cezarykluczynski.stapi.server.literature.mapper.LiteratureFullRestMapper
@@ -91,6 +92,20 @@ class LiteratureRestReaderTest extends Specification {
 		1 * literatureFullRestMapperMock.mapFull(literature) >> literatureFull
 		0 * _
 		literatureResponseOutput.literature == literatureFull
+	}
+
+	void "throws exception when there is no entity with the given UID"() {
+		given:
+		Page<Literature> literaturePage = Mock()
+
+		when:
+		literatureRestReader.readFull(UID)
+
+		then:
+		1 * literatureRestQueryBuilderMock.query(_ as LiteratureRestBeanParams) >> literaturePage
+		1 * literaturePage.content >> []
+		0 * _
+		thrown(UidNotFoundException)
 	}
 
 	void "requires UID in full request"() {

@@ -12,7 +12,6 @@ import com.cezarykluczynski.stapi.server.trading_card_deck.dto.TradingCardDeckRe
 import com.cezarykluczynski.stapi.server.trading_card_deck.mapper.TradingCardDeckBaseRestMapper;
 import com.cezarykluczynski.stapi.server.trading_card_deck.mapper.TradingCardDeckFullRestMapper;
 import com.cezarykluczynski.stapi.server.trading_card_deck.query.TradingCardDeckRestQuery;
-import com.google.common.collect.Iterables;
 import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Service;
 
@@ -57,7 +56,7 @@ public class TradingCardDeckRestReader implements BaseReader<TradingCardDeckRest
 		Page<TradingCardDeck> tradingCardDeckPage = tradingCardDeckRestQuery.query(tradingCardDeckRestBeanParams);
 		TradingCardDeckFullResponse tradingCardDeckResponse = new TradingCardDeckFullResponse();
 		tradingCardDeckResponse.setTradingCardDeck(tradingCardDeckFullRestMapper
-				.mapFull(Iterables.getOnlyElement(tradingCardDeckPage.getContent(), null)));
+				.mapFull(StaticValidator.requireFound(tradingCardDeckPage.getContent())));
 		return tradingCardDeckResponse;
 	}
 

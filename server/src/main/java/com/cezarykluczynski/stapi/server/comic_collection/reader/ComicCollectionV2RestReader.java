@@ -7,7 +7,6 @@ import com.cezarykluczynski.stapi.server.comic_collection.mapper.ComicCollection
 import com.cezarykluczynski.stapi.server.comic_collection.query.ComicCollectionRestQuery;
 import com.cezarykluczynski.stapi.server.common.reader.FullReader;
 import com.cezarykluczynski.stapi.server.common.validator.StaticValidator;
-import com.google.common.collect.Iterables;
 import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Service;
 
@@ -32,7 +31,7 @@ public class ComicCollectionV2RestReader implements FullReader<ComicCollectionV2
 		Page<ComicCollection> comicCollectionPage = comicCollectionRestQuery.query(comicCollectionRestBeanParams);
 		ComicCollectionV2FullResponse comicCollectionV2Response = new ComicCollectionV2FullResponse();
 		comicCollectionV2Response.setComicCollection(comicCollectionFullRestMapper
-				.mapV2Full(Iterables.getOnlyElement(comicCollectionPage.getContent(), null)));
+				.mapV2Full(StaticValidator.requireFound(comicCollectionPage.getContent())));
 		return comicCollectionV2Response;
 	}
 }

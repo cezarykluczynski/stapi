@@ -12,7 +12,6 @@ import com.cezarykluczynski.stapi.server.company.dto.CompanyRestBeanParams;
 import com.cezarykluczynski.stapi.server.company.mapper.CompanyBaseRestMapper;
 import com.cezarykluczynski.stapi.server.company.mapper.CompanyFullRestMapper;
 import com.cezarykluczynski.stapi.server.company.query.CompanyRestQuery;
-import com.google.common.collect.Iterables;
 import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Service;
 
@@ -55,7 +54,7 @@ public class CompanyRestReader implements BaseReader<CompanyRestBeanParams, Comp
 		companyRestBeanParams.setUid(uid);
 		Page<Company> companyPage = companyRestQuery.query(companyRestBeanParams);
 		CompanyFullResponse companyResponse = new CompanyFullResponse();
-		companyResponse.setCompany(companyFullRestMapper.mapFull(Iterables.getOnlyElement(companyPage.getContent(), null)));
+		companyResponse.setCompany(companyFullRestMapper.mapFull(StaticValidator.requireFound(companyPage.getContent())));
 		return companyResponse;
 	}
 }

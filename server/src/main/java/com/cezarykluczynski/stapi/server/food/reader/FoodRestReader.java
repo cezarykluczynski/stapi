@@ -12,7 +12,6 @@ import com.cezarykluczynski.stapi.server.food.dto.FoodRestBeanParams;
 import com.cezarykluczynski.stapi.server.food.mapper.FoodBaseRestMapper;
 import com.cezarykluczynski.stapi.server.food.mapper.FoodFullRestMapper;
 import com.cezarykluczynski.stapi.server.food.query.FoodRestQuery;
-import com.google.common.collect.Iterables;
 import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Service;
 
@@ -55,7 +54,7 @@ public class FoodRestReader implements BaseReader<FoodRestBeanParams, FoodBaseRe
 		foodRestBeanParams.setUid(uid);
 		Page<Food> foodPage = foodRestQuery.query(foodRestBeanParams);
 		FoodFullResponse foodResponse = new FoodFullResponse();
-		foodResponse.setFood(foodFullRestMapper.mapFull(Iterables.getOnlyElement(foodPage.getContent(), null)));
+		foodResponse.setFood(foodFullRestMapper.mapFull(StaticValidator.requireFound(foodPage.getContent())));
 		return foodResponse;
 	}
 }

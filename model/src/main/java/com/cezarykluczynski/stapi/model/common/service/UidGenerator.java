@@ -17,6 +17,7 @@ import org.springframework.util.DigestUtils;
 
 import java.nio.charset.StandardCharsets;
 import java.util.Map;
+import java.util.Optional;
 import java.util.regex.Pattern;
 
 @Service
@@ -29,6 +30,7 @@ public class UidGenerator {
 	private static final Pattern EAN = Pattern.compile("^[0-9]{8,13}$");
 	private static final Pattern ISRC = Pattern.compile("^[A-Z]{2}[0-9A-Z]{3}[0-9]{7}$");
 	private static final String ZERO = "0";
+	private static final int ENTITY_SYMBOL_LENGTH = 2;
 
 	private final Map<MediaWikiSource, String> mediaWikiSourceToSymbolMap = Maps.newHashMap();
 
@@ -180,22 +182,25 @@ public class UidGenerator {
 		return "TIMA" + StringUtils.leftPad(page.getPageId().toString(), 8, ZERO) + StringUtils.leftPad(pageSectionIndex.toString(), 2, ZERO);
 	}
 	
-	public Class retrieveEntityClassFromUid(String uid) {
-		if (StringUtils.isBlank(uid)) {
-			throw new RuntimeException(String.format("Invalid UID %s", uid));
+	/**
+	 * @return entity class, or empty when the UID does not start with a symbol of any entity
+	 */
+	public Optional<Class> retrieveEntityClassFromUid(String uid) {
+		if (StringUtils.length(uid) < ENTITY_SYMBOL_LENGTH) {
+			return Optional.empty();
 		}
-		String uidEntityCode = uid.substring(0, 2).toUpperCase();
-		final Map<String, String> classNameToSymbolMap = entityMetadataProvider.provideClassNameToSymbolMap();
-		final String className = classNameToSymbolMap.entrySet().stream()
+		String uidEntityCode = uid.substring(0, ENTITY_SYMBOL_LENGTH).toUpperCase();
+		return entityMetadataProvider.provideClassNameToSymbolMap().entrySet().stream()
 				.filter(classNameToSymbolEntry -> uidEntityCode.equals(classNameToSymbolEntry.getValue()))
 				.map(Map.Entry::getKey)
 				.findFirst()
-				.orElseThrow(() -> new RuntimeException(String.format("Could not map UID code %s to entity class.", uidEntityCode)));
-		try {
-			return Class.forName(className);
-		} catch (ClassNotFoundException e) {
-			throw new RuntimeException(String.format("Could not get entity class from UID %s", uid), e);
-		}
+				.map(className -> {
+					try {
+						return Class.forName(className);
+					} catch (ClassNotFoundException e) {
+						throw new RuntimeException(String.format("Could not get entity class from UID %s", uid), e);
+					}
+				});
 	}
 
 }

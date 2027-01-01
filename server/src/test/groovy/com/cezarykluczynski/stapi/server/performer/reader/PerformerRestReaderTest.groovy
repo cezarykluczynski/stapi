@@ -10,6 +10,7 @@ import com.cezarykluczynski.stapi.model.performer.entity.Performer
 import com.cezarykluczynski.stapi.server.common.mapper.PageMapper
 import com.cezarykluczynski.stapi.server.common.mapper.SortMapper
 import com.cezarykluczynski.stapi.server.common.validator.exceptions.MissingUIDException
+import com.cezarykluczynski.stapi.server.common.validator.exceptions.UidNotFoundException
 import com.cezarykluczynski.stapi.server.performer.dto.PerformerRestBeanParams
 import com.cezarykluczynski.stapi.server.performer.mapper.PerformerBaseRestMapper
 import com.cezarykluczynski.stapi.server.performer.mapper.PerformerFullRestMapper
@@ -91,6 +92,20 @@ class PerformerRestReaderTest extends Specification {
 		1 * performerFullRestMapperMock.mapFull(performer) >> performerFull
 		0 * _
 		performerResponseOutput.performer == performerFull
+	}
+
+	void "throws exception when there is no entity with the given UID"() {
+		given:
+		Page<Performer> performerPage = Mock()
+
+		when:
+		performerRestReader.readFull(UID)
+
+		then:
+		1 * performerRestQueryBuilderMock.query(_ as PerformerRestBeanParams) >> performerPage
+		1 * performerPage.content >> []
+		0 * _
+		thrown(UidNotFoundException)
 	}
 
 	void "requires UID in full request"() {

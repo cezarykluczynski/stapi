@@ -10,6 +10,7 @@ import com.cezarykluczynski.stapi.model.organization.entity.Organization
 import com.cezarykluczynski.stapi.server.common.mapper.PageMapper
 import com.cezarykluczynski.stapi.server.common.mapper.SortMapper
 import com.cezarykluczynski.stapi.server.common.validator.exceptions.MissingUIDException
+import com.cezarykluczynski.stapi.server.common.validator.exceptions.UidNotFoundException
 import com.cezarykluczynski.stapi.server.organization.dto.OrganizationRestBeanParams
 import com.cezarykluczynski.stapi.server.organization.mapper.OrganizationBaseRestMapper
 import com.cezarykluczynski.stapi.server.organization.mapper.OrganizationFullRestMapper
@@ -91,6 +92,20 @@ class OrganizationRestReaderTest extends Specification {
 		1 * organizationFullRestMapperMock.mapFull(organization) >> organizationFull
 		0 * _
 		organizationResponseOutput.organization == organizationFull
+	}
+
+	void "throws exception when there is no entity with the given UID"() {
+		given:
+		Page<Organization> organizationPage = Mock()
+
+		when:
+		organizationRestReader.readFull(UID)
+
+		then:
+		1 * organizationRestQueryBuilderMock.query(_ as OrganizationRestBeanParams) >> organizationPage
+		1 * organizationPage.content >> []
+		0 * _
+		thrown(UidNotFoundException)
 	}
 
 	void "requires UID in full request"() {

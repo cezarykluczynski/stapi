@@ -12,7 +12,6 @@ import com.cezarykluczynski.stapi.server.title.dto.TitleRestBeanParams;
 import com.cezarykluczynski.stapi.server.title.mapper.TitleBaseRestMapper;
 import com.cezarykluczynski.stapi.server.title.mapper.TitleFullRestMapper;
 import com.cezarykluczynski.stapi.server.title.query.TitleRestQuery;
-import com.google.common.collect.Iterables;
 import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Service;
 
@@ -55,7 +54,7 @@ public class TitleRestReader implements BaseReader<TitleRestBeanParams, TitleBas
 		titleRestBeanParams.setUid(uid);
 		Page<Title> titlePage = titleRestQuery.query(titleRestBeanParams);
 		TitleFullResponse titleResponse = new TitleFullResponse();
-		titleResponse.setTitle(titleFullRestMapper.mapFull(Iterables.getOnlyElement(titlePage.getContent(), null)));
+		titleResponse.setTitle(titleFullRestMapper.mapFull(StaticValidator.requireFound(titlePage.getContent())));
 		return titleResponse;
 	}
 }

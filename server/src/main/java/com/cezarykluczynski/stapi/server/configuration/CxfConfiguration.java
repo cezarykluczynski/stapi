@@ -2,6 +2,7 @@ package com.cezarykluczynski.stapi.server.configuration;
 
 import com.cezarykluczynski.stapi.server.common.converter.LocalDateRestParamConverterProvider;
 import com.cezarykluczynski.stapi.server.common.validator.exceptions.MissingUIDExceptionMapper;
+import com.cezarykluczynski.stapi.server.common.validator.exceptions.UidNotFoundExceptionMapper;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
@@ -55,6 +56,11 @@ public class CxfConfiguration {
 	@Bean
 	public MissingUIDExceptionMapper missingUIDExceptionMapper() {
 		return new MissingUIDExceptionMapper();
+	}
+
+	@Bean
+	public UidNotFoundExceptionMapper uidNotFoundExceptionMapper() {
+		return new UidNotFoundExceptionMapper();
 	}
 
 	@Bean

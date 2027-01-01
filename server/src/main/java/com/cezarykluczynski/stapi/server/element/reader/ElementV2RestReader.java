@@ -12,7 +12,6 @@ import com.cezarykluczynski.stapi.server.element.dto.ElementV2RestBeanParams;
 import com.cezarykluczynski.stapi.server.element.mapper.ElementBaseRestMapper;
 import com.cezarykluczynski.stapi.server.element.mapper.ElementFullRestMapper;
 import com.cezarykluczynski.stapi.server.element.query.ElementRestQuery;
-import com.google.common.collect.Iterables;
 import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Service;
 
@@ -56,7 +55,7 @@ public class ElementV2RestReader implements BaseReader<ElementV2RestBeanParams, 
 		elementV2RestBeanParams.setUid(uid);
 		Page<Element> elementPage = elementRestQuery.query(elementV2RestBeanParams);
 		ElementV2FullResponse elementV2Response = new ElementV2FullResponse();
-		elementV2Response.setElement(elementFullRestMapper.mapV2Full(Iterables.getOnlyElement(elementPage.getContent(), null)));
+		elementV2Response.setElement(elementFullRestMapper.mapV2Full(StaticValidator.requireFound(elementPage.getContent())));
 		return elementV2Response;
 	}
 }

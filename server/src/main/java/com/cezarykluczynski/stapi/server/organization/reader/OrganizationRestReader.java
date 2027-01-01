@@ -12,7 +12,6 @@ import com.cezarykluczynski.stapi.server.organization.dto.OrganizationRestBeanPa
 import com.cezarykluczynski.stapi.server.organization.mapper.OrganizationBaseRestMapper;
 import com.cezarykluczynski.stapi.server.organization.mapper.OrganizationFullRestMapper;
 import com.cezarykluczynski.stapi.server.organization.query.OrganizationRestQuery;
-import com.google.common.collect.Iterables;
 import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Service;
 
@@ -57,7 +56,7 @@ public class OrganizationRestReader implements BaseReader<OrganizationRestBeanPa
 		Page<Organization> organizationPage = organizationRestQuery.query(organizationRestBeanParams);
 		OrganizationFullResponse organizationResponse = new OrganizationFullResponse();
 		organizationResponse.setOrganization(organizationFullRestMapper
-				.mapFull(Iterables.getOnlyElement(organizationPage.getContent(), null)));
+				.mapFull(StaticValidator.requireFound(organizationPage.getContent())));
 		return organizationResponse;
 	}
 }

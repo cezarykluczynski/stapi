@@ -12,7 +12,6 @@ import com.cezarykluczynski.stapi.server.performer.dto.PerformerV2RestBeanParams
 import com.cezarykluczynski.stapi.server.performer.mapper.PerformerBaseRestMapper;
 import com.cezarykluczynski.stapi.server.performer.mapper.PerformerFullRestMapper;
 import com.cezarykluczynski.stapi.server.performer.query.PerformerRestQuery;
-import com.google.common.collect.Iterables;
 import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Service;
 
@@ -56,7 +55,7 @@ public class PerformerV2RestReader implements BaseReader<PerformerV2RestBeanPara
 		performerV2RestBeanParams.setUid(uid);
 		Page<Performer> performerPage = performerRestQuery.query(performerV2RestBeanParams);
 		PerformerV2FullResponse performerResponse = new PerformerV2FullResponse();
-		performerResponse.setPerformer(performerFullRestMapper.mapV2Full(Iterables.getOnlyElement(performerPage.getContent(), null)));
+		performerResponse.setPerformer(performerFullRestMapper.mapV2Full(StaticValidator.requireFound(performerPage.getContent())));
 		return performerResponse;
 	}
 

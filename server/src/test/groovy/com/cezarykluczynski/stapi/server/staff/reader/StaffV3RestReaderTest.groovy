@@ -4,6 +4,7 @@ import com.cezarykluczynski.stapi.client.rest.model.StaffV3Full
 import com.cezarykluczynski.stapi.client.rest.model.StaffV3FullResponse
 import com.cezarykluczynski.stapi.model.staff.entity.Staff
 import com.cezarykluczynski.stapi.server.common.validator.exceptions.MissingUIDException
+import com.cezarykluczynski.stapi.server.common.validator.exceptions.UidNotFoundException
 import com.cezarykluczynski.stapi.server.staff.dto.StaffV2RestBeanParams
 import com.cezarykluczynski.stapi.server.staff.mapper.StaffFullRestMapper
 import com.cezarykluczynski.stapi.server.staff.query.StaffRestQuery
@@ -47,6 +48,20 @@ class StaffV3RestReaderTest extends Specification {
 		1 * staffFullRestMapperMock.mapV3Full(staff) >> staffV3Full
 		0 * _
 		staffResponseOutput.staff == staffV3Full
+	}
+
+	void "throws exception when there is no entity with the given UID"() {
+		given:
+		Page<Staff> staffPage = Mock()
+
+		when:
+		staffV3RestReader.readFull(UID)
+
+		then:
+		1 * staffRestQueryBuilderMock.query(_ as StaffV2RestBeanParams) >> staffPage
+		1 * staffPage.content >> []
+		0 * _
+		thrown(UidNotFoundException)
 	}
 
 	void "requires UID in full request"() {

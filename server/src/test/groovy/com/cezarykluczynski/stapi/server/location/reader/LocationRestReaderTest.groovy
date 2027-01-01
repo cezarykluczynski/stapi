@@ -10,6 +10,7 @@ import com.cezarykluczynski.stapi.model.location.entity.Location
 import com.cezarykluczynski.stapi.server.common.mapper.PageMapper
 import com.cezarykluczynski.stapi.server.common.mapper.SortMapper
 import com.cezarykluczynski.stapi.server.common.validator.exceptions.MissingUIDException
+import com.cezarykluczynski.stapi.server.common.validator.exceptions.UidNotFoundException
 import com.cezarykluczynski.stapi.server.location.dto.LocationRestBeanParams
 import com.cezarykluczynski.stapi.server.location.mapper.LocationBaseRestMapper
 import com.cezarykluczynski.stapi.server.location.mapper.LocationFullRestMapper
@@ -91,6 +92,20 @@ class LocationRestReaderTest extends Specification {
 		1 * locationFullRestMapperMock.mapFull(location) >> locationFull
 		0 * _
 		locationResponseOutput.location == locationFull
+	}
+
+	void "throws exception when there is no entity with the given UID"() {
+		given:
+		Page<Location> locationPage = Mock()
+
+		when:
+		locationRestReader.readFull(UID)
+
+		then:
+		1 * locationRestQueryBuilderMock.query(_ as LocationRestBeanParams) >> locationPage
+		1 * locationPage.content >> []
+		0 * _
+		thrown(UidNotFoundException)
 	}
 
 	void "requires UID in full request"() {

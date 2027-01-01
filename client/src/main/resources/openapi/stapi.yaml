@@ -29,6 +29,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/AnimalFullResponse'
+        404:
+          $ref: '#/components/responses/NotFound'
         default:
           description: Unexpected error
           content:
@@ -152,6 +154,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/AstronomicalObjectFullResponse'
+        404:
+          $ref: '#/components/responses/NotFound'
         default:
           description: Unexpected error
           content:
@@ -268,6 +272,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/AstronomicalObjectV2FullResponse'
+        404:
+          $ref: '#/components/responses/NotFound'
         default:
           description: Unexpected error
           content:
@@ -383,6 +389,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/BookFullResponse'
+        404:
+          $ref: '#/components/responses/NotFound'
         default:
           description: Unexpected error
           content:
@@ -567,6 +575,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/BookV2FullResponse'
+        404:
+          $ref: '#/components/responses/NotFound'
         default:
           description: Unexpected error
           content:
@@ -752,6 +762,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/BookCollectionFullResponse'
+        404:
+          $ref: '#/components/responses/NotFound'
         default:
           description: Unexpected error
           content:
@@ -891,6 +903,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/BookSeriesFullResponse'
+        404:
+          $ref: '#/components/responses/NotFound'
         default:
           description: Unexpected error
           content:
@@ -1028,6 +1042,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/CharacterFullResponse'
+        404:
+          $ref: '#/components/responses/NotFound'
         default:
           description: Unexpected error
           content:
@@ -1154,6 +1170,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ComicsFullResponse'
+        404:
+          $ref: '#/components/responses/NotFound'
         default:
           description: Unexpected error
           content:
@@ -1301,6 +1319,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ComicCollectionFullResponse'
+        404:
+          $ref: '#/components/responses/NotFound'
         default:
           description: Unexpected error
           content:
@@ -1443,6 +1463,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ComicCollectionV2FullResponse'
+        404:
+          $ref: '#/components/responses/NotFound'
         default:
           description: Unexpected error
           content:
@@ -1469,6 +1491,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ComicSeriesFullResponse'
+        404:
+          $ref: '#/components/responses/NotFound'
         default:
           description: Unexpected error
           content:
@@ -1614,6 +1638,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ComicStripFullResponse'
+        404:
+          $ref: '#/components/responses/NotFound'
         default:
           description: Unexpected error
           content:
@@ -1746,6 +1772,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/CompanyFullResponse'
+        404:
+          $ref: '#/components/responses/NotFound'
         default:
           description: Unexpected error
           content:
@@ -1907,6 +1935,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/CompanyV2FullResponse'
+        404:
+          $ref: '#/components/responses/NotFound'
         default:
           description: Unexpected error
           content:
@@ -2079,6 +2109,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ConflictFullResponse'
+        404:
+          $ref: '#/components/responses/NotFound'
         default:
           description: Unexpected error
           content:
@@ -2211,6 +2243,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ConflictV2FullResponse'
+        404:
+          $ref: '#/components/responses/NotFound'
         default:
           description: Unexpected error
           content:
@@ -2257,6 +2291,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ElementFullResponse'
+        404:
+          $ref: '#/components/responses/NotFound'
         default:
           description: Unexpected error
           content:
@@ -2390,6 +2426,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ElementV2FullResponse'
+        404:
+          $ref: '#/components/responses/NotFound'
         default:
           description: Unexpected error
           content:
@@ -2521,6 +2559,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/EpisodeFullResponse'
+        404:
+          $ref: '#/components/responses/NotFound'
         default:
           description: Unexpected error
           content:
@@ -2684,6 +2724,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/FoodFullResponse'
+        404:
+          $ref: '#/components/responses/NotFound'
         default:
           description: Unexpected error
           content:
@@ -2821,6 +2863,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/LiteratureFullResponse'
+        404:
+          $ref: '#/components/responses/NotFound'
         default:
           description: Unexpected error
           content:
@@ -2947,6 +2991,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/LocationFullResponse'
+        404:
+          $ref: '#/components/responses/NotFound'
         default:
           description: Unexpected error
           content:
@@ -3125,6 +3171,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/LocationV2FullResponse'
+        404:
+          $ref: '#/components/responses/NotFound'
         default:
           description: Unexpected error
           content:
@@ -3310,6 +3358,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/MagazineFullResponse'
+        404:
+          $ref: '#/components/responses/NotFound'
         default:
           description: Unexpected error
           content:
@@ -3433,6 +3483,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/MagazineSeriesFullResponse'
+        404:
+          $ref: '#/components/responses/NotFound'
         default:
           description: Unexpected error
           content:
@@ -3556,6 +3608,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/MaterialFullResponse'
+        404:
+          $ref: '#/components/responses/NotFound'
         default:
           description: Unexpected error
           content:
@@ -3693,6 +3747,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/MedicalConditionFullResponse'
+        404:
+          $ref: '#/components/responses/NotFound'
         default:
           description: Unexpected error
           content:
@@ -3803,6 +3859,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/MovieFullResponse'
+        404:
+          $ref: '#/components/responses/NotFound'
         default:
           description: Unexpected error
           content:
@@ -3937,6 +3995,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/OccupationFullResponse'
+        404:
+          $ref: '#/components/responses/NotFound'
         default:
           description: Unexpected error
           content:
@@ -4055,6 +4115,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/OccupationV2FullResponse'
+        404:
+          $ref: '#/components/responses/NotFound'
         default:
           description: Unexpected error
           content:
@@ -4195,6 +4257,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/OrganizationFullResponse'
+        404:
+          $ref: '#/components/responses/NotFound'
         default:
           description: Unexpected error
           content:
@@ -4339,6 +4403,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/PerformerFullResponse'
+        404:
+          $ref: '#/components/responses/NotFound'
         default:
           description: Unexpected error
           content:
@@ -4524,6 +4590,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/PerformerV2FullResponse'
+        404:
+          $ref: '#/components/responses/NotFound'
         default:
           description: Unexpected error
           content:
@@ -4723,6 +4791,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/PerformerV3FullResponse'
+        404:
+          $ref: '#/components/responses/NotFound'
         default:
           description: Unexpected error
           content:
@@ -4749,6 +4819,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/SeasonFullResponse'
+        404:
+          $ref: '#/components/responses/NotFound'
         default:
           description: Unexpected error
           content:
@@ -4872,6 +4944,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/SeriesFullResponse'
+        404:
+          $ref: '#/components/responses/NotFound'
         default:
           description: Unexpected error
           content:
@@ -5014,6 +5088,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/SoundtrackFullResponse'
+        404:
+          $ref: '#/components/responses/NotFound'
         default:
           description: Unexpected error
           content:
@@ -5138,6 +5214,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/SpacecraftFullResponse'
+        404:
+          $ref: '#/components/responses/NotFound'
         default:
           description: Unexpected error
           content:
@@ -5247,6 +5325,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/SpacecraftV2FullResponse'
+        404:
+          $ref: '#/components/responses/NotFound'
         default:
           description: Unexpected error
           content:
@@ -5361,6 +5441,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/SpacecraftClassFullResponse'
+        404:
+          $ref: '#/components/responses/NotFound'
         default:
           description: Unexpected error
           content:
@@ -5478,6 +5560,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/SpacecraftClassV2FullResponse'
+        404:
+          $ref: '#/components/responses/NotFound'
         default:
           description: Unexpected error
           content:
@@ -5594,6 +5678,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/SpacecraftClassV3FullResponse'
+        404:
+          $ref: '#/components/responses/NotFound'
         default:
           description: Unexpected error
           content:
@@ -5621,6 +5707,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/SpeciesFullResponse'
+        404:
+          $ref: '#/components/responses/NotFound'
         default:
           description: Unexpected error
           content:
@@ -5766,6 +5854,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/SpeciesV2FullResponse'
+        404:
+          $ref: '#/components/responses/NotFound'
         default:
           description: Unexpected error
           content:
@@ -5913,6 +6003,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/StaffFullResponse'
+        404:
+          $ref: '#/components/responses/NotFound'
         default:
           description: Unexpected error
           content:
@@ -6221,6 +6313,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/StaffV2FullResponse'
+        404:
+          $ref: '#/components/responses/NotFound'
         default:
           description: Unexpected error
           content:
@@ -6536,6 +6630,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/StaffV3FullResponse'
+        404:
+          $ref: '#/components/responses/NotFound'
         default:
           description: Unexpected error
           content:
@@ -6563,6 +6659,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/TechnologyFullResponse'
+        404:
+          $ref: '#/components/responses/NotFound'
         default:
           description: Unexpected error
           content:
@@ -6732,6 +6830,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/TechnologyV2FullResponse'
+        404:
+          $ref: '#/components/responses/NotFound'
         default:
           description: Unexpected error
           content:
@@ -6933,6 +7033,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/TitleFullResponse'
+        404:
+          $ref: '#/components/responses/NotFound'
         default:
           description: Unexpected error
           content:
@@ -7057,6 +7159,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/TitleV2FullResponse'
+        404:
+          $ref: '#/components/responses/NotFound'
         default:
           description: Unexpected error
           content:
@@ -7179,6 +7283,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/TradingCardFullResponse'
+        404:
+          $ref: '#/components/responses/NotFound'
         default:
           description: Unexpected error
           content:
@@ -7292,6 +7398,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/TradingCardDeckFullResponse'
+        404:
+          $ref: '#/components/responses/NotFound'
         default:
           description: Unexpected error
           content:
@@ -7402,6 +7510,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/TradingCardSetFullResponse'
+        404:
+          $ref: '#/components/responses/NotFound'
         default:
           description: Unexpected error
           content:
@@ -7568,6 +7678,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/VideoGameFullResponse'
+        404:
+          $ref: '#/components/responses/NotFound'
         default:
           description: Unexpected error
           content:
@@ -7684,6 +7796,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/VideoReleaseFullResponse'
+        404:
+          $ref: '#/components/responses/NotFound'
         default:
           description: Unexpected error
           content:
@@ -7809,6 +7923,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/VideoReleaseV2FullResponse'
+        404:
+          $ref: '#/components/responses/NotFound'
         default:
           description: Unexpected error
           content:
@@ -7939,6 +8055,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/WeaponFullResponse'
+        404:
+          $ref: '#/components/responses/NotFound'
         default:
           description: Unexpected error
           content:
@@ -8069,6 +8187,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/WeaponV2FullResponse'
+        404:
+          $ref: '#/components/responses/NotFound'
         default:
           description: Unexpected error
           content:
@@ -8190,6 +8310,13 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error'
 components:
+  responses:
+    NotFound:
+      description: There is no entity with the given unique ID
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
   schemas:
     AnimalSearchCriteria:
       type: object

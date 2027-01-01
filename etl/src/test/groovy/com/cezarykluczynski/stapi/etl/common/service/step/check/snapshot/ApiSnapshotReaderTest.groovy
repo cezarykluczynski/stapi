@@ -47,6 +47,16 @@ class ApiSnapshotReaderTest extends Specification {
 		'A&b' | 'A%26b'    | JsonMapper.builder().build().readTree('{"spacecraftClass": null}')   | false
 	}
 
+	void "record is empty when the API answers that it does not exist"() {
+		when:
+		Optional<JsonNode> record = apiSnapshotReader.readRecord('https://stapi.co', EntityType.SPACECRAFT_CLASS, 'A')
+
+		then:
+		1 * apiConnectorMock.get(FULL_URL + 'A') >> { throw new ApiRecordNotFoundException('status 404') }
+		0 * _
+		record.empty
+	}
+
 	void "reads an empty list"() {
 		when:
 		ApiSnapshot apiSnapshot = apiSnapshotReader.read('https://stapi.co', EntityType.SPACECRAFT_CLASS)
