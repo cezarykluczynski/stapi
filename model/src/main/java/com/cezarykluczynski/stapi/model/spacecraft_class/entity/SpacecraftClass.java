@@ -37,7 +37,7 @@ import java.util.Set;
 @EqualsAndHashCode(callSuper = true, exclude = {"species", "owners", "operators", "affiliations", "spacecraftTypes", "armaments", "spacecrafts",
 		"defenses"})
 @TrackedEntity(type = TrackedEntityType.FICTIONAL_PRIMARY, repository = SpacecraftClassRepository.class, singularName = "spacecraft class",
-		pluralName = "spacecraft classes", restApiVersion = "v2")
+		pluralName = "spacecraft classes", restApiVersion = "v2", fullRestApiVersion = "v3")
 public class SpacecraftClass extends PageAwareEntity implements PageAware {
 
 	@Id

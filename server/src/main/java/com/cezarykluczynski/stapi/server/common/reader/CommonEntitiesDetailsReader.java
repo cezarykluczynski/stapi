@@ -5,6 +5,7 @@ import com.cezarykluczynski.stapi.model.common.service.EntityMetadataProvider;
 import com.cezarykluczynski.stapi.server.common.dto.RestEndpointDetailDTO;
 import com.cezarykluczynski.stapi.server.common.dto.RestEndpointDetailsDTO;
 import com.cezarykluczynski.stapi.util.tool.StringUtil;
+import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.tuple.Pair;
 import org.hibernate.persister.entity.EntityPersister;
 import org.springframework.stereotype.Service;
@@ -79,6 +80,7 @@ public class CommonEntitiesDetailsReader {
 		restEndpointDetailDTO.setSingularName(trackedEntity.singularName());
 		restEndpointDetailDTO.setPluralName(trackedEntity.pluralName());
 		restEndpointDetailDTO.setVersion(trackedEntity.restApiVersion());
+		restEndpointDetailDTO.setFullVersion(StringUtils.defaultIfEmpty(trackedEntity.fullRestApiVersion(), trackedEntity.restApiVersion()));
 		return restEndpointDetailDTO;
 	}
 

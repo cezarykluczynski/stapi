@@ -4,14 +4,22 @@ import RestClient from 'another-rest-client/dist/rest-client';
 
 import { RestApiService } from '../rest-api/rest-api.service';
 
+// UIDs of these come from static data, and do not start with the symbol of the entity
+const UID_SYMBOLS: Record<string, string> = {
+	tradingCardSet: 'TCS',
+	tradingCardDeck: 'TCD'
+};
+
 @Injectable()
 export class ApiBrowserApi {
 
 	private api: RestClient;
 	private apiV2: RestClient;
 	private details: any;
+	private restApiService: RestApiService;
 
 	constructor(restApiService: RestApiService) {
+		this.restApiService = restApiService;
 		this.api = restApiService.getApi();
 		this.apiV2 = restApiService.getApiV2();
 		this.register();
@@ -64,6 +72,15 @@ export class ApiBrowserApi {
 		});
 	}
 
+	getEntityUrl(uid: string): string | null {
+		const restEndpointDetails = this.findByUid(uid);
+		if (!restEndpointDetails) {
+			return null;
+		}
+		const baseUrl = this.restApiService.getBaseUrl(restEndpointDetails.fullVersion);
+		return `${baseUrl}/${restEndpointDetails.apiEndpointSuffix}?uid=${uid}&pretty`;
+	}
+
 	private register() {
 		this.api.res('common').res('details');
 	}
@@ -75,6 +92,14 @@ export class ApiBrowserApi {
 				return url;
 			}
 		}
+	}
+
+	private findByUid(uid: string) {
+		// symbol, then wiki symbol, which trading cards do not have, then number
+		return this.details.find((restEndpointDetails: any) => {
+			const symbol = UID_SYMBOLS[restEndpointDetails.apiEndpointSuffix] || restEndpointDetails.symbol;
+			return new RegExp(`^${symbol}(MA|MB)?\\d+$`).test(uid);
+		});
 	}
 
 	private getContentKey(response: any) {

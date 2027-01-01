@@ -50,4 +50,8 @@ describe('RestApiService', () => {
 	it('is has API V2 RestClient', inject([RestApiService], (service: RestApiService) => {
 		expect(service.getApiV2()).toBe(restClientMock);
 	}));
+
+	it('gets base URL of API version', inject([RestApiService], (service: RestApiService) => {
+		expect(service.getBaseUrl('v3')).toBe('/api/v3/rest');
+	}));
 });

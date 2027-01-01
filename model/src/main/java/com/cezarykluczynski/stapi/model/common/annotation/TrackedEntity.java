@@ -26,4 +26,6 @@ public @interface TrackedEntity {
 
 	String restApiVersion() default "v1";
 
+	String fullRestApiVersion() default "";
+
 }

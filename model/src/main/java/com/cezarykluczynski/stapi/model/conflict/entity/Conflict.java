@@ -33,7 +33,7 @@ import java.util.Set;
 @EqualsAndHashCode(callSuper = true, exclude = {"locations", "firstSideBelligerents", "secondSideBelligerents", "firstSideLocations",
 		"secondSideLocations", "firstSideCommanders", "secondSideCommanders"})
 @TrackedEntity(type = TrackedEntityType.FICTIONAL_PRIMARY, repository = ConflictRepository.class, singularName = "conflict",
-		pluralName = "conflicts")
+		pluralName = "conflicts", fullRestApiVersion = "v2")
 public class Conflict extends PageAwareEntity implements PageAware {
 
 	@Id

@@ -47,8 +47,14 @@
 					<div class="api-browser__response">
 						@for (item of getContent(); track item; let last = $last) {
 							<ul>
-								@for (property of getProperties(item); track property) {
+								@for (property of getProperties(item); track property.key) {
 									<li class="api-browser__level-0">
+										@if (getEntityUrl(property); as url) {
+											<span>
+												<span class="api-browser__label">{{property.key}}:&nbsp;</span>
+												&ngsp;<a [href]="url" target="_blank">{{property.value}}</a>
+											</span>
+										}
 										@if (isQualifiedItemProperty(property)) {
 											<span>
 												<span class="api-browser__label">{{property.key}}:&nbsp;</span>
@@ -61,8 +67,13 @@
 													<ul>
 														@if (!valueIsScalar(property.value)) {
 															<div class="api-browser__level-wrapper">
-																@for (childProperty of getProperties(property.value); track childProperty) {
+																@for (childProperty of getProperties(property.value); track childProperty.key) {
 																	<li class="api-browser__level-1">
+																		@if (getEntityUrl(childProperty); as url) {
+																			<span>
+																				<span class="api-browser__label">{{childProperty.key}}:&nbsp;</span><a [href]="url" target="_blank">{{childProperty.value}}</a>
+																			</span>
+																		}
 																		@if (isQualifiedItemProperty(childProperty)) {
 																			<span>
 																				@if (valueIsScalar(childProperty.value)) {

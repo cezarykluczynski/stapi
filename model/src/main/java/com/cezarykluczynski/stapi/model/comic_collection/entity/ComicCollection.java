@@ -36,7 +36,7 @@ import java.util.Set;
 @EqualsAndHashCode(callSuper = true, exclude = {"comicSeries", "writers", "artists", "editors", "staff", "publishers", "characters", "references",
 		"comics", "childComicSeries"})
 @TrackedEntity(type = TrackedEntityType.REAL_WORLD_PRIMARY, repository = ComicCollectionRepository.class, singularName = "comic collection",
-		pluralName = "comic collections")
+		pluralName = "comic collections", fullRestApiVersion = "v2")
 public class ComicCollection extends PageAwareEntity implements PageAware {
 
 	@Id

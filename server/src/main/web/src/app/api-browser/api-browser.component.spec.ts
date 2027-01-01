@@ -11,6 +11,9 @@ class ApiBrowserApiMock {
 	public getStatistics(): any {}
 	public getDetails(): any {}
 	public search(): any {}
+	public getEntityUrl(uid: string): string | null {
+		return uid.startsWith('AS') ? `/entity/${uid}` : null;
+	}
 }
 
 class RestApiServiceMock {
@@ -173,6 +176,37 @@ describe('ApiBrowserComponent', () => {
 				expect(component.hasMoreThanLimitResults()).toBeTrue();
 			});
 		});
+	});
+
+	it('links to entities and nested entities', async () => {
+		spyOn(apiBrowserApiMock, 'search').and.returnValue(Promise.resolve({
+			page: {
+				totalElements: 1
+			},
+			content: [{
+				uid: 'ASMA0000264533',
+				name: 'Achernar',
+				location: {
+					uid: 'ASMA0000002015',
+					name: 'Beta Quadrant'
+				},
+				other: {
+					uid: 'GENR0000000000'
+				}
+			}]
+		}));
+
+		fixture.debugElement.query(By.css('button[type=submit]')).nativeElement.click();
+		await fixture.whenStable();
+		fixture.detectChanges();
+
+		const links = fixture.debugElement.queryAll(By.css('.api-browser__response a')).map((link) => {
+			return [link.nativeElement.getAttribute('href'), link.nativeElement.textContent];
+		});
+		expect(links).toEqual([
+			['/entity/ASMA0000264533', 'ASMA0000264533'],
+			['/entity/ASMA0000002015', 'ASMA0000002015']
+		]);
 	});
 
 	it('gets item properties', () => {

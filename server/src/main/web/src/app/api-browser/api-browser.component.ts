@@ -111,6 +111,10 @@ export class ApiBrowserComponent implements OnInit {
 		return !!(property.key !== 'uid' && property.value);
 	}
 
+	getEntityUrl(property: any): string | null {
+		return property.key === 'uid' && property.value ? this.apiBrowserApi.getEntityUrl(property.value) : null;
+	}
+
 	getInfo() {
 		return 'This is API Browser. Existing API entities can be queried here by name or title. <br>' +
 				'Pick resource to search in, type in full name or title, or part of name or title, then press enter or click "Submit".';

@@ -18,6 +18,8 @@ public class RestEndpointDetailDTO {
 
 	private String version;
 
+	private String fullVersion;
+
 	public String getName() {
 		return name;
 	}
@@ -72,5 +74,13 @@ public class RestEndpointDetailDTO {
 
 	public void setVersion(String version) {
 		this.version = version;
+	}
+
+	public String getFullVersion() {
+		return fullVersion;
+	}
+
+	public void setFullVersion(String fullVersion) {
+		this.fullVersion = fullVersion;
 	}
 }

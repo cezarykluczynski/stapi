@@ -34,7 +34,7 @@ import java.util.Set;
 @EqualsAndHashCode(callSuper = true, exclude = {"episodesPerformances", "episodesStuntPerformances", "episodesStandInPerformances",
 		"moviesPerformances", "moviesStuntPerformances", "moviesStandInPerformances", "characters", "externalLinks"})
 @TrackedEntity(type = TrackedEntityType.REAL_WORLD_PRIMARY, repository = PerformerRepository.class, singularName = "performer",
-		pluralName = "performers", restApiVersion = "v2")
+		pluralName = "performers", restApiVersion = "v2", fullRestApiVersion = "v3")
 public class Performer extends RealWorldPerson implements PageAware {
 
 	@Id

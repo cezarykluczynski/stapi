@@ -34,7 +34,7 @@ import java.util.Set;
 		"episodes", "writtenMovies", "screenplayAuthoredMovies", "storyAuthoredMovies", "directedMovies", "producedMovies", "movies",
 		"externalLinks"})
 @TrackedEntity(type = TrackedEntityType.REAL_WORLD_PRIMARY, repository = StaffRepository.class, singularName = "staff", pluralName = "staff members",
-		restApiVersion = "v2")
+		restApiVersion = "v2", fullRestApiVersion = "v3")
 public class Staff extends RealWorldPerson implements PageAware {
 
 	@Id

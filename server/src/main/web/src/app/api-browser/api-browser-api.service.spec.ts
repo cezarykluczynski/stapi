@@ -17,6 +17,9 @@ class RestClientV2Mock {
 class RestApiServiceMock {
 	public getApi(): any {}
 	public getApiV2(): any {}
+	public getBaseUrl(version: string): string {
+		return `/api/${version}/rest`;
+	}
 }
 
 describe('ApiBrowserApi', () => {
@@ -76,11 +79,33 @@ describe('ApiBrowserApi', () => {
 					details: [{
 						apiEndpointSuffix: 'performer',
 						symbol: 'PE',
-						version: 'v1'
+						version: 'v1',
+						fullVersion: 'v3'
 					}, {
 						apiEndpointSuffix: 'book',
 						symbol: 'BO',
-						version: 'v2'
+						version: 'v2',
+						fullVersion: 'v2'
+					}, {
+						apiEndpointSuffix: 'astronomicalObject',
+						symbol: 'AS',
+						version: 'v2',
+						fullVersion: 'v2'
+					}, {
+						apiEndpointSuffix: 'tradingCard',
+						symbol: 'TC',
+						version: 'v1',
+						fullVersion: 'v1'
+					}, {
+						apiEndpointSuffix: 'tradingCardSet',
+						symbol: 'TS',
+						version: 'v1',
+						fullVersion: 'v1'
+					}, {
+						apiEndpointSuffix: 'tradingCardDeck',
+						symbol: 'TR',
+						version: 'v1',
+						fullVersion: 'v1'
 					}]
 				});
 			};
@@ -222,6 +247,23 @@ describe('ApiBrowserApi', () => {
 				});
 
 				expect(restClientV2Mock.book.get).toHaveBeenCalled();
+			});
+		})));
+
+		it('gets entity URL by UID', waitForAsync(inject([ApiBrowserApi], (apiBrowserApi: ApiBrowserApi) => {
+			apiBrowserApi.loadDetails().then(() => {
+				expect(apiBrowserApi.getEntityUrl('PEMA0000004852')).toBe('/api/v3/rest/performer?uid=PEMA0000004852&pretty');
+				expect(apiBrowserApi.getEntityUrl('BOMB0000001234')).toBe('/api/v2/rest/book?uid=BOMB0000001234&pretty');
+				expect(apiBrowserApi.getEntityUrl('TC000000026928')).toBe('/api/v1/rest/tradingCard?uid=TC000000026928&pretty');
+				expect(apiBrowserApi.getEntityUrl('TCS00000016833')).toBe('/api/v1/rest/tradingCardSet?uid=TCS00000016833&pretty');
+				expect(apiBrowserApi.getEntityUrl('TCD00001683301')).toBe('/api/v1/rest/tradingCardDeck?uid=TCD00001683301&pretty');
+			});
+		})));
+
+		it('does not get URL of things that are not entities', waitForAsync(inject([ApiBrowserApi], (apiBrowserApi: ApiBrowserApi) => {
+			apiBrowserApi.loadDetails().then(() => {
+				expect(apiBrowserApi.getEntityUrl('ASINB000000000')).toBeNull();
+				expect(apiBrowserApi.getEntityUrl('CU0000000000US')).toBeNull();
 			});
 		})));
 	});
