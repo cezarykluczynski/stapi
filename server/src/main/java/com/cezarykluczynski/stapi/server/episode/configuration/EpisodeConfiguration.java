@@ -2,6 +2,7 @@ package com.cezarykluczynski.stapi.server.episode.configuration;
 
 import com.cezarykluczynski.stapi.server.common.endpoint.EndpointFactory;
 import com.cezarykluczynski.stapi.server.episode.endpoint.EpisodeRestEndpoint;
+import com.cezarykluczynski.stapi.server.episode.endpoint.EpisodeV2RestEndpoint;
 import com.cezarykluczynski.stapi.server.episode.mapper.EpisodeBaseRestMapper;
 import com.cezarykluczynski.stapi.server.episode.mapper.EpisodeFullRestMapper;
 import jakarta.inject.Inject;
@@ -19,6 +20,11 @@ public class EpisodeConfiguration {
 	@Bean
 	public Server episodeServer() {
 		return endpointFactory.createRestEndpoint(EpisodeRestEndpoint.class, EpisodeRestEndpoint.ADDRESS);
+	}
+
+	@Bean
+	public Server episodeV2Server() {
+		return endpointFactory.createRestEndpoint(EpisodeV2RestEndpoint.class, EpisodeV2RestEndpoint.ADDRESS);
 	}
 
 	@Bean

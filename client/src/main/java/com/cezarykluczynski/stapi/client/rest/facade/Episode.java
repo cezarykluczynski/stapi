@@ -6,6 +6,7 @@ import com.cezarykluczynski.stapi.client.rest.invoker.ApiException;
 import com.cezarykluczynski.stapi.client.rest.model.EpisodeBaseResponse;
 import com.cezarykluczynski.stapi.client.rest.model.EpisodeFullResponse;
 import com.cezarykluczynski.stapi.client.rest.model.EpisodeSearchCriteria;
+import com.cezarykluczynski.stapi.client.rest.model.EpisodeV2FullResponse;
 
 public class Episode {
 
@@ -15,8 +16,16 @@ public class Episode {
 		this.episodeApi = episodeApi;
 	}
 
+	/**
+	 * @deprecated use {@link #getV2(String)}, which also has external links
+	 */
+	@Deprecated
 	public EpisodeFullResponse get(String uid) throws ApiException {
 		return episodeApi.v1GetEpisode(uid);
+	}
+
+	public EpisodeV2FullResponse getV2(String uid) throws ApiException {
+		return episodeApi.v2GetEpisode(uid);
 	}
 
 	public EpisodeBaseResponse search(EpisodeSearchCriteria episodeSearchCriteria) throws ApiException {

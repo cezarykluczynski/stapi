@@ -43,6 +43,7 @@ public class ExternalLinkFilter {
 			ExternalLinkType.STAR_TREK_MINUTIAE,
 			ExternalLinkType.MEMORY_ALPHA,
 			ExternalLinkType.MEMORY_BETA,
+			ExternalLinkType.MISSION_LOG,
 			ExternalLinkType.SF_ENCYCLOPEDIA,
 			ExternalLinkType.STAR_TREK_COM,
 			ExternalLinkType.STAR_TREK_ONLINE_WIKI,

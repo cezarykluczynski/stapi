@@ -2,6 +2,7 @@ package com.cezarykluczynski.stapi.server.movie.configuration;
 
 import com.cezarykluczynski.stapi.server.common.endpoint.EndpointFactory;
 import com.cezarykluczynski.stapi.server.movie.endpoint.MovieRestEndpoint;
+import com.cezarykluczynski.stapi.server.movie.endpoint.MovieV2RestEndpoint;
 import com.cezarykluczynski.stapi.server.movie.mapper.MovieBaseRestMapper;
 import com.cezarykluczynski.stapi.server.movie.mapper.MovieFullRestMapper;
 import jakarta.inject.Inject;
@@ -19,6 +20,11 @@ public class MovieConfiguration {
 	@Bean
 	public Server movieServer() {
 		return endpointFactory.createRestEndpoint(MovieRestEndpoint.class, MovieRestEndpoint.ADDRESS);
+	}
+
+	@Bean
+	public Server movieV2Server() {
+		return endpointFactory.createRestEndpoint(MovieV2RestEndpoint.class, MovieV2RestEndpoint.ADDRESS);
 	}
 
 	@Bean

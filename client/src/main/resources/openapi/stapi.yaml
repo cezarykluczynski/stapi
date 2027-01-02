@@ -2545,6 +2545,7 @@ paths:
         - Episode
       description: Retrieval of a single episode
       operationId: v1GetEpisode
+      deprecated: true
       parameters:
         - name: uid
           in: query
@@ -2698,6 +2699,34 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/EpisodeBaseResponse'
+        default:
+          description: Unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /v2/rest/episode:
+    get:
+      tags:
+        - Episode
+      description: Retrieval of a single episode (V2)
+      operationId: v2GetEpisode
+      parameters:
+        - name: uid
+          in: query
+          description: Episode unique ID
+          required: true
+          schema:
+            type: string
+      responses:
+        200:
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EpisodeV2FullResponse'
+        404:
+          $ref: '#/components/responses/NotFound'
         default:
           description: Unexpected error
           content:
@@ -3845,6 +3874,7 @@ paths:
         - Movie
       description: Retrieval of a single movie
       operationId: v1GetMovie
+      deprecated: true
       parameters:
         - name: uid
           in: query
@@ -3968,6 +3998,34 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/MovieBaseResponse'
+        default:
+          description: Unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /v2/rest/movie:
+    get:
+      tags:
+        - Movie
+      description: Retrieval of a single movie (V2)
+      operationId: v2GetMovie
+      parameters:
+        - name: uid
+          in: query
+          description: Movie unique ID
+          required: true
+          schema:
+            type: string
+      responses:
+        200:
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MovieV2FullResponse'
+        404:
+          $ref: '#/components/responses/NotFound'
         default:
           description: Unexpected error
           content:
@@ -12416,6 +12474,135 @@ components:
         episode:
           $ref: '#/components/schemas/EpisodeFull'
       description: Response object for single episode query
+    EpisodeV2Full:
+      required:
+        - title
+        - uid
+      type: object
+      properties:
+        uid:
+          type: string
+          description: Episode unique ID
+        title:
+          type: string
+          description: Episode title
+        titleGerman:
+          type: string
+          description: Episode title in German
+        titleItalian:
+          type: string
+          description: Episode title in Italian
+        titleJapanese:
+          type: string
+          description: Episode title in Japanese
+        series:
+          $ref: '#/components/schemas/SeriesBase'
+        season:
+          $ref: '#/components/schemas/SeasonBase'
+        seasonNumber:
+          type: integer
+          description: Season number
+        episodeNumber:
+          type: integer
+          description: Episode number in season
+        productionSerialNumber:
+          type: string
+          description: Production serial number
+        featureLength:
+          type: boolean
+          description: Whether it's a feature length episode
+        stardateFrom:
+          type: number
+          description: Starting stardate of episode story
+          format: float
+        stardateTo:
+          type: number
+          description: Ending stardate of episode story
+          format: float
+        yearFrom:
+          type: integer
+          description: Starting year of episode story
+        yearTo:
+          type: integer
+          description: Ending year of episode story
+        usAirDate:
+          type: string
+          description: Date the episode was first aired in the United States
+          format: date
+        finalScriptDate:
+          type: string
+          description: Date the episode script was completed
+          format: date
+        writers:
+          type: array
+          description: Writers involved in the episode
+          default:
+            - []
+          items:
+            $ref: '#/components/schemas/StaffBase'
+        teleplayAuthors:
+          type: array
+          description: Teleplay authors involved in the episode
+          default:
+            - []
+          items:
+            $ref: '#/components/schemas/StaffBase'
+        storyAuthors:
+          type: array
+          description: Story authors involved in the episode
+          default:
+            - []
+          items:
+            $ref: '#/components/schemas/StaffBase'
+        directors:
+          type: array
+          description: Directors authors involved in the episode
+          default:
+            - []
+          items:
+            $ref: '#/components/schemas/StaffBase'
+        performers:
+          type: array
+          description: Performers appearing in the episode
+          default:
+            - []
+          items:
+            $ref: '#/components/schemas/PerformerBase'
+        stuntPerformers:
+          type: array
+          description: Stunt performers appearing in the episode
+          default:
+            - []
+          items:
+            $ref: '#/components/schemas/PerformerBase'
+        standInPerformers:
+          type: array
+          description: Stand-in performers appearing in the episode
+          default:
+            - []
+          items:
+            $ref: '#/components/schemas/PerformerBase'
+        characters:
+          type: array
+          description: Characters appearing in the episode
+          default:
+            - []
+          items:
+            $ref: '#/components/schemas/CharacterBase'
+        externalLinks:
+          type: array
+          description: Links to pages about this episode, sorted by type and address
+          default:
+            - []
+          items:
+            $ref: '#/components/schemas/ExternalLink'
+      description: Full episode, returned when queried using UID (V2)
+    EpisodeV2FullResponse:
+      type: object
+      properties:
+        episode:
+          $ref: '#/components/schemas/EpisodeV2Full'
+      description: Response object for single episode query (V2)
     Error:
       type: object
       properties:
@@ -12486,7 +12673,7 @@ components:
           type: string
           description: >-
             Type of the page, one of: CHAKOTEYA, FACEBOOK, IBDB, IMDB,
-            ISFDB, INSTAGRAM, MEMORY_ALPHA, MEMORY_BETA, MYSPACE,
+            ISFDB, INSTAGRAM, MEMORY_ALPHA, MEMORY_BETA, MISSION_LOG, MYSPACE,
             SF_ENCYCLOPEDIA, STAR_TREK_COM, STAR_TREK_MINUTIAE,
             STAR_TREK_ONLINE_WIKI, TRIVIA_TRIBUTE, TWITTER, WIKIPEDIA,
             WIKIQUOTE, YOUTUBE. New types can be added.
@@ -14112,6 +14299,152 @@ components:
         movie:
           $ref: '#/components/schemas/MovieFull'
       description: Response object for single movie query
+    MovieV2Full:
+      required:
+        - title
+        - uid
+      type: object
+      properties:
+        uid:
+          type: string
+          description: Movie unique ID
+        title:
+          type: string
+          description: Movie title
+        mainDirector:
+          $ref: '#/components/schemas/StaffBase'
+        titleBulgarian:
+          type: string
+          description: Movie title in Bulgarian
+        titleCatalan:
+          type: string
+          description: Movie title in Catalan
+        titleChineseTraditional:
+          type: string
+          description: Movie title in Chinese traditional
+        titleGerman:
+          type: string
+          description: Movie title in German
+        titleItalian:
+          type: string
+          description: Movie title in Italian
+        titleJapanese:
+          type: string
+          description: Movie title in Japanese
+        titlePolish:
+          type: string
+          description: Movie title in Polish
+        titleRussian:
+          type: string
+          description: Movie title in Russian
+        titleSerbian:
+          type: string
+          description: Movie title in Serbian
+        titleSpanish:
+          type: string
+          description: Movie title in Spanish
+        stardateFrom:
+          type: number
+          description: Starting stardate of movie story
+          format: float
+        stardateTo:
+          type: number
+          description: Ending stardate of movie story
+          format: float
+        yearFrom:
+          type: integer
+          description: Starting year of movie story
+        yearTo:
+          type: integer
+          description: Ending year of movie story
+        usReleaseDate:
+          type: string
+          description: Date the movie was first released in the United States
+          format: date
+        writers:
+          type: array
+          description: Writers involved in the movie
+          default:
+            - []
+          items:
+            $ref: '#/components/schemas/StaffBase'
+        screenplayAuthors:
+          type: array
+          description: Screenplay authors involved in the movie
+          default:
+            - []
+          items:
+            $ref: '#/components/schemas/StaffBase'
+        storyAuthors:
+          type: array
+          description: Story authors authors involved in the movie
+          default:
+            - []
+          items:
+            $ref: '#/components/schemas/StaffBase'
+        directors:
+          type: array
+          description: Directors authors involved in the movie
+          default:
+            - []
+          items:
+            $ref: '#/components/schemas/StaffBase'
+        producers:
+          type: array
+          description: Producers authors involved in the movie
+          default:
+            - []
+          items:
+            $ref: '#/components/schemas/StaffBase'
+        staff:
+          type: array
+          description: Other staff involved in the movie
+          default:
+            - []
+          items:
+            $ref: '#/components/schemas/StaffBase'
+        performers:
+          type: array
+          description: Performers appearing in the movie
+          default:
+            - []
+          items:
+            $ref: '#/components/schemas/PerformerBase'
+        stuntPerformers:
+          type: array
+          description: Stunt performers appearing in the movie
+          default:
+            - []
+          items:
+            $ref: '#/components/schemas/PerformerBase'
+        standInPerformers:
+          type: array
+          description: Stand-in performers appearing in the movie
+          default:
+            - []
+          items:
+            $ref: '#/components/schemas/PerformerBase'
+        characters:
+          type: array
+          description: Characters appearing in the movie
+          default:
+            - []
+          items:
+            $ref: '#/components/schemas/CharacterBase'
+        externalLinks:
+          type: array
+          description: Links to pages about this movie, sorted by type and address
+          default:
+            - []
+          items:
+            $ref: '#/components/schemas/ExternalLink'
+      description: Full movie, returned when queried using UID (V2)
+    MovieV2FullResponse:
+      type: object
+      properties:
+        movie:
+          $ref: '#/components/schemas/MovieV2Full'
+      description: Response object for single movie query (V2)
     OccupationHeader:
       required:
         - name

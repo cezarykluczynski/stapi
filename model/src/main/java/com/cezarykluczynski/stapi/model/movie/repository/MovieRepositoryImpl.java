@@ -53,6 +53,8 @@ public class MovieRepositoryImpl implements MovieRepositoryCustom {
 		movieQueryBuilder.fetch(Movie_.standInPerformers, doFetch);
 		movieQueryBuilder.divideQueries();
 		movieQueryBuilder.fetch(Movie_.characters, doFetch);
+		movieQueryBuilder.divideQueries();
+		movieQueryBuilder.fetch(Movie_.externalLinks, doFetch);
 
 		return movieQueryBuilder.findPage();
 	}

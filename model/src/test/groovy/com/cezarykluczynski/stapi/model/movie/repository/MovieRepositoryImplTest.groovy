@@ -128,6 +128,8 @@ class MovieRepositoryImplTest extends AbstractMovieTest {
 		1 * movieQueryBuilder.fetch(Movie_.standInPerformers, true)
 		1 * movieQueryBuilder.divideQueries()
 		1 * movieQueryBuilder.fetch(Movie_.characters, true)
+		1 * movieQueryBuilder.divideQueries()
+		1 * movieQueryBuilder.fetch(Movie_.externalLinks, true)
 
 		then: 'page is retrieved'
 		1 * movieQueryBuilder.findPage() >> page

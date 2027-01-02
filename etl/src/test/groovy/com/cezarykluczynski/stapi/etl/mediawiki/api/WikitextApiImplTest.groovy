@@ -140,6 +140,37 @@ class WikitextApiImplTest extends Specification {
 		externalLinks.stream().anyMatch { it.link == 'https://www.facebook.com/note.php?note_id=10150228094203061' }
 	}
 
+	@Unroll('gets #link from #wikitext')
+	void "gets external links of episodes and movies"() {
+		when:
+		List<ExternalLink> externalLinks = wikitextApiImpl.getExternalLinksFromWikitext(wikitext, new Page(title: 'Dax (episode)'))
+
+		then:
+		externalLinks*.link - 'https://memory-alpha.fandom.com/wiki/Dax_(episode)' == [link]
+
+		where:
+		wikitext                                                                    | link
+		'{{IMDb-ep|tt0572225/}}'                                                    | 'https://www.imdb.com/title/tt0572225'
+		'{{IMDb-title|tt0084726}}'                                                  | 'https://www.imdb.com/title/tt0084726'
+		'{{imdb|title/tt0708416/|"Amok Time"|external}}'                            | 'https://www.imdb.com/title/tt0708416'
+		'{{ml|all-good-things|All Good Things...|external}}'                        | 'https://www.missionlogpodcast.com/all-good-things'
+		'{{Mission Log|dax}}'                                                       | 'https://www.missionlogpodcast.com/dax'
+		'{{st-minutiae|resources/scripts/126.txt|"The Neutral Zone" script|external}}' | 'https://www.st-minutiae.com/resources/scripts/126.txt'
+		'{{mbeta-quote||Dax}}'                                                      | 'https://memory-beta.fandom.com/wiki/Dax_(episode)'
+		'{{mbeta-title||Dax}}'                                                      | 'https://memory-beta.fandom.com/wiki/Dax_(episode)'
+	}
+
+	void "leaves out external links that are commented out"() {
+		given:
+		String wikitext = '<!--*{{mbeta-quote|Doc Cerritos}}-->\n* {{IMDb-ep|tt0572225}}\n<!--\n* {{wikipedia-quote}}\n-->'
+
+		when:
+		List<ExternalLink> externalLinks = wikitextApiImpl.getExternalLinksFromWikitext(wikitext, new Page(title: TITLE))
+
+		then:
+		externalLinks*.link == ['https://www.imdb.com/title/tt0572225', "https://memory-alpha.fandom.com/wiki/$TITLE_UNDERSCORE"]
+	}
+
 	void "gets titles from wikitext"() {
 		when:
 		List<String> pageList = wikitextApiImpl.getPageTitlesFromWikitext(WIKITEXT)

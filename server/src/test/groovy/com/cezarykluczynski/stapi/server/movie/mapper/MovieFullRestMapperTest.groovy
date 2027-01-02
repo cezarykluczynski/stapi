@@ -1,10 +1,15 @@
 package com.cezarykluczynski.stapi.server.movie.mapper
 
 import com.cezarykluczynski.stapi.client.rest.model.MovieFull
+import com.cezarykluczynski.stapi.client.rest.model.MovieV2Full
+import com.cezarykluczynski.stapi.model.external_link.entity.ExternalLink
+import com.cezarykluczynski.stapi.model.external_link.entity.enums.ExternalLinkType
 import com.cezarykluczynski.stapi.model.movie.entity.Movie
 import org.mapstruct.factory.Mappers
 
 class MovieFullRestMapperTest extends AbstractMovieMapperTest {
+
+	private static final String LINK = 'LINK'
 
 	private MovieFullRestMapper movieFullRestMapper
 
@@ -49,4 +54,45 @@ class MovieFullRestMapperTest extends AbstractMovieMapperTest {
 		movieFull.standInPerformers.size() == movie.standInPerformers.size()
 		movieFull.characters.size() == movie.characters.size()
 	}
+
+	void "maps DB entity to full REST V2 entity"() {
+		given:
+		Movie movie = createMovie()
+		movie.externalLinks = [new ExternalLink(type: ExternalLinkType.IMDB, link: LINK)] as Set
+
+		when:
+		MovieV2Full movieV2Full = movieFullRestMapper.mapV2Full(movie)
+
+		then:
+		movieV2Full.uid == UID
+		movieV2Full.mainDirector != null
+		movieV2Full.title == TITLE
+		movieV2Full.titleBulgarian == TITLE_BULGARIAN
+		movieV2Full.titleCatalan == TITLE_CATALAN
+		movieV2Full.titleChineseTraditional == TITLE_CHINESE_TRADITIONAL
+		movieV2Full.titleGerman == TITLE_GERMAN
+		movieV2Full.titleItalian == TITLE_ITALIAN
+		movieV2Full.titleJapanese == TITLE_JAPANESE
+		movieV2Full.titlePolish == TITLE_POLISH
+		movieV2Full.titleRussian == TITLE_RUSSIAN
+		movieV2Full.titleSerbian == TITLE_SERBIAN
+		movieV2Full.titleSpanish == TITLE_SPANISH
+		movieV2Full.stardateFrom == STARDATE_FROM
+		movieV2Full.stardateTo == STARDATE_TO
+		movieV2Full.yearFrom == YEAR_FROM
+		movieV2Full.yearTo == YEAR_TO
+		movieV2Full.usReleaseDate == US_RELEASE_DATE
+		movieV2Full.writers.size() == movie.writers.size()
+		movieV2Full.screenplayAuthors.size() == movie.screenplayAuthors.size()
+		movieV2Full.storyAuthors.size() == movie.storyAuthors.size()
+		movieV2Full.directors.size() == movie.directors.size()
+		movieV2Full.producers.size() == movie.producers.size()
+		movieV2Full.staff.size() == movie.staff.size()
+		movieV2Full.performers.size() == movie.performers.size()
+		movieV2Full.stuntPerformers.size() == movie.stuntPerformers.size()
+		movieV2Full.standInPerformers.size() == movie.standInPerformers.size()
+		movieV2Full.characters.size() == movie.characters.size()
+		movieV2Full.externalLinks*.link == [LINK]
+	}
+
 }

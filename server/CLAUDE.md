@@ -14,7 +14,7 @@ Request/response types (`<Entity>BaseResponse`, `<Entity>FullResponse`, …) are
 `client/src/main/resources/openapi/stapi.yaml`** into the client module and used here. Change the OpenAPI spec first,
 then build.
 
-API versions exist side by side (41 `v1`, 17 `v2`, 3 `v3` endpoints; e.g. `BookV2RestEndpoint`) for entities whose
+API versions exist side by side (41 `v1`, 19 `v2`, 3 `v3` endpoints; e.g. `BookV2RestEndpoint`) for entities whose
 shape changed. Never change the shape of a released version — add a new versioned endpoint instead.
 
 `server/codeGen.gradle` has a `codeGen` task that scaffolds endpoint or ETL files by copying the `Movie` ones

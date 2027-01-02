@@ -124,6 +124,8 @@ class EpisodeRepositoryImplTest extends Specification {
 		1 * episodeQueryBuilder.fetch(Episode_.standInPerformers, true)
 		1 * episodeQueryBuilder.divideQueries()
 		1 * episodeQueryBuilder.fetch(Episode_.characters, true)
+		1 * episodeQueryBuilder.divideQueries()
+		1 * episodeQueryBuilder.fetch(Episode_.externalLinks, true)
 
 		then: 'page is retrieved'
 		1 * episodeQueryBuilder.findPage() >> page

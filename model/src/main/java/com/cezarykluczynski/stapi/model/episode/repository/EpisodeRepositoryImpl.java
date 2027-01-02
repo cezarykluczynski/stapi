@@ -51,6 +51,8 @@ public class EpisodeRepositoryImpl implements EpisodeRepositoryCustom {
 		episodeQueryBuilder.fetch(Episode_.standInPerformers, doFetch);
 		episodeQueryBuilder.divideQueries();
 		episodeQueryBuilder.fetch(Episode_.characters, doFetch);
+		episodeQueryBuilder.divideQueries();
+		episodeQueryBuilder.fetch(Episode_.externalLinks, doFetch);
 
 		return episodeQueryBuilder.findPage();
 	}

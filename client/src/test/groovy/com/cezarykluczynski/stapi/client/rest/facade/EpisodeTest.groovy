@@ -7,6 +7,7 @@ import com.cezarykluczynski.stapi.client.rest.api.EpisodeApi
 import com.cezarykluczynski.stapi.client.rest.model.EpisodeBaseResponse
 import com.cezarykluczynski.stapi.client.rest.model.EpisodeFullResponse
 import com.cezarykluczynski.stapi.client.rest.model.EpisodeSearchCriteria
+import com.cezarykluczynski.stapi.client.rest.model.EpisodeV2FullResponse
 import com.cezarykluczynski.stapi.util.AbstractEpisodeTest
 
 class EpisodeTest extends AbstractEpisodeTest {
@@ -31,6 +32,19 @@ class EpisodeTest extends AbstractEpisodeTest {
 		1 * episodeApiMock.v1GetEpisode(UID) >> episodeFullResponse
 		0 * _
 		episodeFullResponse == episodeFullResponseOutput
+	}
+
+	void "gets single entity (V2)"() {
+		given:
+		EpisodeV2FullResponse episodeV2FullResponse = Mock()
+
+		when:
+		EpisodeV2FullResponse episodeV2FullResponseOutput = episode.getV2(UID)
+
+		then:
+		1 * episodeApiMock.v2GetEpisode(UID) >> episodeV2FullResponse
+		0 * _
+		episodeV2FullResponse == episodeV2FullResponseOutput
 	}
 
 	void "searches entities with criteria"() {

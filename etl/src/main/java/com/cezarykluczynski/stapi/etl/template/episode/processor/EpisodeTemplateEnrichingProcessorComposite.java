@@ -13,15 +13,20 @@ public class EpisodeTemplateEnrichingProcessorComposite implements ItemEnriching
 
 	private final EpisodeTemplateTitleLanguagesEnrichingProcessor episodeTemplateTitleLanguagesEnrichingProcessor;
 
+	private final EpisodeTemplateExternalLinksEnrichingProcessor episodeTemplateExternalLinksEnrichingProcessor;
+
 	public EpisodeTemplateEnrichingProcessorComposite(EpisodeTemplateDatesEnrichingProcessor episodeTemplateDatesEnrichingProcessor,
-			EpisodeTemplateTitleLanguagesEnrichingProcessor episodeTemplateTitleLanguagesEnrichingProcessor) {
+			EpisodeTemplateTitleLanguagesEnrichingProcessor episodeTemplateTitleLanguagesEnrichingProcessor,
+			EpisodeTemplateExternalLinksEnrichingProcessor episodeTemplateExternalLinksEnrichingProcessor) {
 		this.episodeTemplateDatesEnrichingProcessor = episodeTemplateDatesEnrichingProcessor;
 		this.episodeTemplateTitleLanguagesEnrichingProcessor = episodeTemplateTitleLanguagesEnrichingProcessor;
+		this.episodeTemplateExternalLinksEnrichingProcessor = episodeTemplateExternalLinksEnrichingProcessor;
 	}
 
 	@Override
 	public void enrich(EnrichablePair<Page, EpisodeTemplate> enrichablePair) throws Exception {
 		episodeTemplateDatesEnrichingProcessor.enrich(enrichablePair);
 		episodeTemplateTitleLanguagesEnrichingProcessor.enrich(enrichablePair);
+		episodeTemplateExternalLinksEnrichingProcessor.enrich(enrichablePair);
 	}
 }

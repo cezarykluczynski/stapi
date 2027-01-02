@@ -29,6 +29,8 @@ public class ExternalLinkResourceIdFixedValueProvider implements FixedValueProvi
 		RESOURCE_ID_MAP.put("#!/KaironJohn", "KaironJohn");
 		// Katie Cockrell
 		RESOURCE_ID_MAP.put("#!/KatieCockrell", "KatieCockrell");
+		// Tin Man (episode)
+		RESOURCE_ID_MAP.put("/resources/scripts/168.txt", "resources/scripts/168.txt");
 		RESOURCE_ID_MAP.put("@Jaysway_will", "Jaysway_will");
 		RESOURCE_ID_MAP.put("atticuswebsite@", "atticuswebsite");
 		RESOURCE_ID_MAP.put("tahirihvejdani@", "tahirihvejdani");

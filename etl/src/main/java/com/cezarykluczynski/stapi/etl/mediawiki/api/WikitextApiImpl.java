@@ -56,6 +56,7 @@ public class WikitextApiImpl implements WikitextApi {
 	private static final Pattern FEDERATION_LINK = Pattern.compile("\\{\\{federation}}", CI);
 
 	private static final Pattern MULTILINE_WITHOUT_TEMPLATES = Pattern.compile("\\{\\{(.*?)}}", Pattern.DOTALL);
+	private static final Pattern COMMENT = Pattern.compile("<!--.*?-->", Pattern.DOTALL);
 	private static final Pattern NO_INCLUDE_PATTERN = Pattern.compile("<noinclude>(.+?)</noinclude>", Pattern.DOTALL & Pattern.CASE_INSENSITIVE);
 
 	private static final Pattern FACEBOOK_EXTERNAL_LINK = Pattern.compile("\\{\\{facebook\\|(.*?)(\\|.*?){0,}}}", CI);
@@ -63,7 +64,8 @@ public class WikitextApiImpl implements WikitextApi {
 	private static final Pattern IBDB_PERSON_WITH_PARAM_EXTERNAL_LINK = Pattern.compile("\\{\\{ibdb-link\\|type=person\\|id=(\\d+)(\\|.*?){0,}}}",
 			Pattern.CASE_INSENSITIVE);
 	private static final Pattern IMDB_EPISODE_EXTERNAL_LINK = Pattern.compile("\\{\\{imdb-ep\\|((?!\\|).+)(\\|.*?){0,}}}", CI);
-	private static final Pattern IMDB_TITLE_EXTERNAL_LINK = Pattern.compile("\\{\\{imdb-title\\|((?!\\|).+).+?}}", CI);
+	private static final Pattern IMDB_TITLE_EXTERNAL_LINK = Pattern.compile("\\{\\{imdb-title\\|(.+?)}}", CI);
+	private static final Pattern IMDB_EXTERNAL_LINK_TO_TITLE = Pattern.compile("\\{\\{imdb\\|title/(.+?)}}", CI);
 	private static final Pattern IMDB_NAME_EXTERNAL_LINK = Pattern.compile("\\{\\{imdb\\|name/((?!\\|).+).+?}}", CI);
 	private static final Pattern ISFDB_AUTHOR_EXTERNAL_LINK = Pattern.compile("\\{\\{isfdb\\|author\\|(.+?)(\\|.*?){0,}}}", CI);
 	private static final Pattern INSTAGRAM_EXTERNAL_LINK = Pattern.compile("\\{\\{instagram\\|(.*?)(\\|.*?){0,}}}", CI);
@@ -75,11 +77,13 @@ public class WikitextApiImpl implements WikitextApi {
 	private static final Pattern MBETA_EXTERNAL_LINK = Pattern.compile("\\{\\{mbeta\\|(.+?)(\\|.*?){0,}\\}\\}", CI);
 	private static final Pattern MBETA_QUOTE_EXTERNAL_LINK = Pattern.compile("\\{\\{mbeta-quote\\|(.+?)(\\|.*?){0,}\\}\\}", CI);
 	private static final Pattern MBETA_TITLE_EXTERNAL_LINK = Pattern.compile("\\{\\{mbeta-title\\|(.+?)(\\|.*?){0,}\\}\\}", CI);
+	private static final Pattern MISSION_LOG_EXTERNAL_LINK = Pattern.compile("\\{\\{(?:ml|mission\\slog)\\|(.+?)}}", CI);
 	private static final Pattern MYSPACE_EXTERNAL_LINK = Pattern.compile("\\{\\{myspace\\|([^=]*?)((\\|).+?){0,2}}}", CI);
 	private static final Pattern SF_ENCYCLOPEDIA_EXTERNAL_ENTRY_LINK = Pattern.compile("\\{\\{sf-encyc\\|(.+?)}}", CI);
 	private static final Pattern STAR_TREK_COM_EXTERNAL_LINK = Pattern.compile("\\{\\{startrek\\.com\\|(.+?)}}", CI);
 	private static final Pattern ST_COM_EXTERNAL_LINK = Pattern.compile("\\{\\{st\\.com\\|(.+?)}}", CI);
-	private static final Pattern STAR_TREK_MINUTIAE_EXTERNAL_LINK = Pattern.compile("\\{\\{star\\strek\\sminutiae\\|(.+?)}}", CI);
+	private static final Pattern STAR_TREK_MINUTIAE_EXTERNAL_LINK
+			= Pattern.compile("\\{\\{(?:star\\strek\\sminutiae|st-minutiae)\\|(.+?)}}", CI);
 	private static final Pattern STO_WIKI_EXTERNAL_LINK_EMPTY = Pattern.compile("\\{\\{stowiki}}", CI);
 	private static final Pattern STO_WIKI_EXTERNAL_LINK = Pattern.compile("\\{\\{stowiki\\|(.+?)}}", CI);
 	private static final Pattern TRIVIA_TRIBUTE_EXTERNAL_LINK = Pattern.compile("\\{\\{triviatribute\\|(.+?)}}", CI);
@@ -211,6 +215,8 @@ public class WikitextApiImpl implements WikitextApi {
 			return Lists.newArrayList();
 		}
 
+		// links that editors only commented out are not visible on the page
+		wikitext = COMMENT.matcher(wikitext).replaceAll("");
 		List<ExternalLink> allMatches = Lists.newArrayList();
 		String pageTitleWithUnderscores = page.getTitle().replaceAll(SPACE, UNDERSCORE);
 
@@ -228,6 +234,9 @@ public class WikitextApiImpl implements WikitextApi {
 			return externalLinkFactory.ofTypeVariantAndResourceId(ExternalLinkType.IMDB, ExternalLinkTypeVariant.IMDB_TITLE, resourceId);
 		}));
 		allMatches.addAll(extractMatches(wikitext, IMDB_TITLE_EXTERNAL_LINK, resourceId -> {
+			return externalLinkFactory.ofTypeVariantAndResourceId(ExternalLinkType.IMDB, ExternalLinkTypeVariant.IMDB_TITLE, resourceId);
+		}));
+		allMatches.addAll(extractMatches(wikitext, IMDB_EXTERNAL_LINK_TO_TITLE, resourceId -> {
 			return externalLinkFactory.ofTypeVariantAndResourceId(ExternalLinkType.IMDB, ExternalLinkTypeVariant.IMDB_TITLE, resourceId);
 		}));
 		allMatches.addAll(extractMatches(wikitext, IMDB_NAME_EXTERNAL_LINK, resourceId -> {
@@ -257,11 +266,17 @@ public class WikitextApiImpl implements WikitextApi {
 		allMatches.addAll(extractMatches(wikitext, MBETA_EXTERNAL_LINK, resourceId -> {
 			return externalLinkFactory.ofTypeVariantAndResourceId(ExternalLinkType.MEMORY_BETA, null, resourceId);
 		}));
+		// with an empty title, like in {{mbeta-quote||Dax}}, these two templates link to the page with the same title
 		allMatches.addAll(extractMatches(wikitext, MBETA_QUOTE_EXTERNAL_LINK, resourceId -> {
-			return externalLinkFactory.ofTypeVariantAndResourceId(ExternalLinkType.MEMORY_BETA, null, resourceId);
+			return externalLinkFactory.ofTypeVariantAndResourceId(ExternalLinkType.MEMORY_BETA, null,
+					StringUtils.defaultIfBlank(resourceId, pageTitleWithUnderscores));
 		}));
 		allMatches.addAll(extractMatches(wikitext, MBETA_TITLE_EXTERNAL_LINK, resourceId -> {
-			return externalLinkFactory.ofTypeVariantAndResourceId(ExternalLinkType.MEMORY_BETA, null, resourceId);
+			return externalLinkFactory.ofTypeVariantAndResourceId(ExternalLinkType.MEMORY_BETA, null,
+					StringUtils.defaultIfBlank(resourceId, pageTitleWithUnderscores));
+		}));
+		allMatches.addAll(extractMatches(wikitext, MISSION_LOG_EXTERNAL_LINK, resourceId -> {
+			return externalLinkFactory.ofTypeVariantAndResourceId(ExternalLinkType.MISSION_LOG, null, resourceId);
 		}));
 		allMatches.addAll(extractMatches(wikitext, MYSPACE_EXTERNAL_LINK, resourceId -> {
 			return externalLinkFactory.ofTypeVariantAndResourceId(ExternalLinkType.MYSPACE, null, resourceId);

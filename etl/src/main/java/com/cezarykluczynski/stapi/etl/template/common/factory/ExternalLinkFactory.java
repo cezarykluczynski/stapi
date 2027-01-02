@@ -55,6 +55,7 @@ public class ExternalLinkFactory {
 			case INSTAGRAM -> String.format("https://instagram.com/%s", resourceId);
 			case MEMORY_ALPHA -> String.format("https://memory-alpha.fandom.com/wiki/%s", encodeTitle(resourceId));
 			case MEMORY_BETA -> String.format("https://memory-beta.fandom.com/wiki/%s", encodeTitle(resourceId));
+			case MISSION_LOG -> String.format("https://www.missionlogpodcast.com/%s", resourceId);
 			case MYSPACE -> String.format("https://www.myspace.com/%s", resourceId);
 			case STAR_TREK_COM -> String.format("https://www.startrek.com/%s", resourceId);
 			case STAR_TREK_MINUTIAE -> String.format("https://www.st-minutiae.com/%s", resourceId);

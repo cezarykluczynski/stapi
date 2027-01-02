@@ -34,6 +34,8 @@ public class MovieTemplatePageProcessor implements ItemProcessor<Page, MovieTemp
 
 	private final MovieTemplateTitleLanguagesEnrichingProcessor movieTemplateTitleLanguagesEnrichingProcessor;
 
+	private final MovieTemplateExternalLinksEnrichingProcessor movieTemplateExternalLinksEnrichingProcessor;
+
 	private final MovieRealPeopleLinkingWorkerComposite movieRealPeopleLinkingWorkerComposite;
 
 	private final ModuleEpisodeDataProvider moduleEpisodeDataProvider;
@@ -67,6 +69,7 @@ public class MovieTemplatePageProcessor implements ItemProcessor<Page, MovieTemp
 		}
 
 		movieTemplateTitleLanguagesEnrichingProcessor.enrich(EnrichablePair.of(item, movieTemplate));
+		movieTemplateExternalLinksEnrichingProcessor.enrich(EnrichablePair.of(item, movieTemplate));
 		movieDateEnrichingProcessor.enrich(EnrichablePair.of(item, movieTemplate));
 		movieRealPeopleLinkingWorkerComposite.link(item, movieTemplate.getMovieStub());
 

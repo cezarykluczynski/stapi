@@ -2,6 +2,7 @@ package com.cezarykluczynski.stapi.server.movie.configuration
 
 import com.cezarykluczynski.stapi.server.common.endpoint.EndpointFactory
 import com.cezarykluczynski.stapi.server.movie.endpoint.MovieRestEndpoint
+import com.cezarykluczynski.stapi.server.movie.endpoint.MovieV2RestEndpoint
 import com.cezarykluczynski.stapi.server.movie.mapper.MovieBaseRestMapper
 import com.cezarykluczynski.stapi.server.movie.mapper.MovieFullRestMapper
 import org.apache.cxf.endpoint.Server
@@ -27,6 +28,19 @@ class MovieConfigurationTest extends Specification {
 
 		then:
 		1 * endpointFactoryMock.createRestEndpoint(MovieRestEndpoint, MovieRestEndpoint.ADDRESS) >> server
+		0 * _
+		serverOutput == server
+	}
+
+	void "Movie V2 REST endpoint is created"() {
+		given:
+		Server server = Mock()
+
+		when:
+		Server serverOutput = movieConfiguration.movieV2Server()
+
+		then:
+		1 * endpointFactoryMock.createRestEndpoint(MovieV2RestEndpoint, MovieV2RestEndpoint.ADDRESS) >> server
 		0 * _
 		serverOutput == server
 	}

@@ -31,6 +31,8 @@ class MovieTemplatePageProcessorTest extends Specification {
 
 	private MovieTemplateTitleLanguagesEnrichingProcessor movieTemplateTitleLanguagesEnrichingProcessorMock
 
+	private MovieTemplateExternalLinksEnrichingProcessor movieTemplateExternalLinksEnrichingProcessorMock
+
 	private MovieRealPeopleLinkingWorkerComposite moviePerformancesLinkingWorkerMock
 
 	private ModuleEpisodeDataProvider moduleEpisodeDataProviderMock
@@ -47,13 +49,14 @@ class MovieTemplatePageProcessorTest extends Specification {
 		templateFinderMock = Mock()
 		pageBindingServiceMock = Mock()
 		movieTemplateTitleLanguagesEnrichingProcessorMock = Mock()
+		movieTemplateExternalLinksEnrichingProcessorMock = Mock()
 		moviePerformancesLinkingWorkerMock = Mock()
 		moduleEpisodeDataProviderMock = Mock()
 		moduleMovieDataEnrichingProcessorMock = Mock()
 		movieDateEnrichingProcessorMock = Mock()
 		movieTemplatePageProcessor = new MovieTemplatePageProcessor(moviePageFilterMock, movieTemplateProcessorMock, templateFinderMock,
-				pageBindingServiceMock, movieTemplateTitleLanguagesEnrichingProcessorMock, moviePerformancesLinkingWorkerMock,
-				moduleEpisodeDataProviderMock, moduleMovieDataEnrichingProcessorMock, movieDateEnrichingProcessorMock)
+				pageBindingServiceMock, movieTemplateTitleLanguagesEnrichingProcessorMock, movieTemplateExternalLinksEnrichingProcessorMock,
+				moviePerformancesLinkingWorkerMock, moduleEpisodeDataProviderMock, moduleMovieDataEnrichingProcessorMock, movieDateEnrichingProcessorMock)
 	}
 
 	void "does not interact with dependencies the MoviePageFilter returns true"() {
@@ -106,6 +109,10 @@ class MovieTemplatePageProcessorTest extends Specification {
 			assert enrichablePair.output == movieTemplate
 		}
 		1 * movieTemplateTitleLanguagesEnrichingProcessorMock.enrich(_) >> { EnrichablePair<Page, MovieTemplate> enrichablePair ->
+			assert enrichablePair.input == page
+			assert enrichablePair.output == movieTemplate
+		}
+		1 * movieTemplateExternalLinksEnrichingProcessorMock.enrich(_) >> { EnrichablePair<Page, MovieTemplate> enrichablePair ->
 			assert enrichablePair.input == page
 			assert enrichablePair.output == movieTemplate
 		}

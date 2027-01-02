@@ -4,6 +4,7 @@ import com.cezarykluczynski.stapi.model.character.entity.Character;
 import com.cezarykluczynski.stapi.model.common.annotation.TrackedEntity;
 import com.cezarykluczynski.stapi.model.common.annotation.enums.TrackedEntityType;
 import com.cezarykluczynski.stapi.model.common.entity.PageAwareEntity;
+import com.cezarykluczynski.stapi.model.external_link.entity.ExternalLink;
 import com.cezarykluczynski.stapi.model.movie.repository.MovieRepository;
 import com.cezarykluczynski.stapi.model.page.entity.PageAware;
 import com.cezarykluczynski.stapi.model.performer.entity.Performer;
@@ -31,10 +32,11 @@ import java.util.Set;
 @Data
 @Entity
 @ToString(exclude = {"mainDirector", "writers", "screenplayAuthors", "storyAuthors", "directors", "producers", "staff", "performers",
-		"stuntPerformers", "standInPerformers", "characters"})
+		"stuntPerformers", "standInPerformers", "characters", "externalLinks"})
 @EqualsAndHashCode(callSuper = true, exclude = {"mainDirector", "writers", "screenplayAuthors", "storyAuthors", "directors", "producers", "staff",
-		"performers", "stuntPerformers", "standInPerformers", "characters"})
-@TrackedEntity(type = TrackedEntityType.REAL_WORLD_PRIMARY, repository = MovieRepository.class, singularName = "movie", pluralName = "movies")
+		"performers", "stuntPerformers", "standInPerformers", "characters", "externalLinks"})
+@TrackedEntity(type = TrackedEntityType.REAL_WORLD_PRIMARY, repository = MovieRepository.class, singularName = "movie", pluralName = "movies",
+		fullRestApiVersion = "v2")
 public class Movie extends PageAwareEntity implements PageAware {
 
 	@Id
@@ -138,5 +140,11 @@ public class Movie extends PageAwareEntity implements PageAware {
 			joinColumns = @JoinColumn(name = "movie_id", nullable = false),
 			inverseJoinColumns = @JoinColumn(name = "character_id", nullable = false))
 	private Set<Character> characters = Sets.newHashSet();
+
+	@ManyToMany(fetch = FetchType.LAZY, cascade = CascadeType.ALL)
+	@JoinTable(name = "movies_external_links",
+			joinColumns = @JoinColumn(name = "movie_id", nullable = false),
+			inverseJoinColumns = @JoinColumn(name = "external_link_id", nullable = false))
+	private Set<ExternalLink> externalLinks = Sets.newHashSet();
 
 }

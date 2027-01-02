@@ -58,6 +58,15 @@ class ExternalLinkFilterTest extends Specification {
 		externalLinkFilter.isEpisodeOrMovieLink(externalLink)
 	}
 
+	void "detects Mission Log as episode or movie link, but not as person link"() {
+		given:
+		ExternalLink externalLink = new ExternalLink(type: ExternalLinkType.MISSION_LOG)
+
+		expect:
+		externalLinkFilter.isEpisodeOrMovieLink(externalLink)
+		!externalLinkFilter.isPersonLink(externalLink)
+	}
+
 	void "detects non-episode or movie link by type"() {
 		given:
 		ExternalLink externalLink = new ExternalLink(type: ExternalLinkType.FACEBOOK)

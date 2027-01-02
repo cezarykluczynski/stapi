@@ -2,6 +2,7 @@ package com.cezarykluczynski.stapi.server.episode.configuration
 
 import com.cezarykluczynski.stapi.server.common.endpoint.EndpointFactory
 import com.cezarykluczynski.stapi.server.episode.endpoint.EpisodeRestEndpoint
+import com.cezarykluczynski.stapi.server.episode.endpoint.EpisodeV2RestEndpoint
 import com.cezarykluczynski.stapi.server.episode.mapper.EpisodeBaseRestMapper
 import com.cezarykluczynski.stapi.server.episode.mapper.EpisodeFullRestMapper
 import org.apache.cxf.endpoint.Server
@@ -27,6 +28,19 @@ class EpisodeConfigurationTest extends Specification {
 
 		then:
 		1 * endpointFactoryMock.createRestEndpoint(EpisodeRestEndpoint, EpisodeRestEndpoint.ADDRESS) >> server
+		0 * _
+		serverOutput == server
+	}
+
+	void "Episode V2 REST endpoint is created"() {
+		given:
+		Server server = Mock()
+
+		when:
+		Server serverOutput = episodeConfiguration.episodeV2Server()
+
+		then:
+		1 * endpointFactoryMock.createRestEndpoint(EpisodeV2RestEndpoint, EpisodeV2RestEndpoint.ADDRESS) >> server
 		0 * _
 		serverOutput == server
 	}

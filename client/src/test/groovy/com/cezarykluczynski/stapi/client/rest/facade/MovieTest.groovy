@@ -7,6 +7,7 @@ import com.cezarykluczynski.stapi.client.rest.api.MovieApi
 import com.cezarykluczynski.stapi.client.rest.model.MovieBaseResponse
 import com.cezarykluczynski.stapi.client.rest.model.MovieFullResponse
 import com.cezarykluczynski.stapi.client.rest.model.MovieSearchCriteria
+import com.cezarykluczynski.stapi.client.rest.model.MovieV2FullResponse
 import com.cezarykluczynski.stapi.util.AbstractMovieTest
 
 class MovieTest extends AbstractMovieTest {
@@ -31,6 +32,19 @@ class MovieTest extends AbstractMovieTest {
 		1 * movieApiMock.v1GetMovie(UID) >> movieFullResponse
 		0 * _
 		movieFullResponse == movieFullResponseOutput
+	}
+
+	void "gets single entity (V2)"() {
+		given:
+		MovieV2FullResponse movieV2FullResponse = Mock()
+
+		when:
+		MovieV2FullResponse movieV2FullResponseOutput = movie.getV2(UID)
+
+		then:
+		1 * movieApiMock.v2GetMovie(UID) >> movieV2FullResponse
+		0 * _
+		movieV2FullResponse == movieV2FullResponseOutput
 	}
 
 	void "searches entities with criteria"() {

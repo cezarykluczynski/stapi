@@ -3,6 +3,7 @@ package com.cezarykluczynski.stapi.server.movie.endpoint
 import com.cezarykluczynski.stapi.client.rest.model.MovieBaseResponse
 import com.cezarykluczynski.stapi.client.rest.model.MovieFullResponse
 import com.cezarykluczynski.stapi.client.rest.model.MovieSearchCriteria
+import com.cezarykluczynski.stapi.client.rest.model.MovieV2FullResponse
 import com.cezarykluczynski.stapi.client.rest.model.RequestSort
 import com.cezarykluczynski.stapi.client.rest.model.RequestSortClause
 import com.cezarykluczynski.stapi.client.rest.model.RequestSortDirection
@@ -24,6 +25,14 @@ class MovieRestEndpointIntegrationTest extends AbstractEndpointIntegrationTest {
 
 		then:
 		movieFullResponse.movie.title == 'Star Trek Nemesis'
+	}
+
+	void "gets movie with external links by UID"() {
+		when:
+		MovieV2FullResponse movieV2FullResponse = stapiRestClient.movie.getV2('MOMA0000267713')
+
+		then:
+		movieV2FullResponse.movie.externalLinks.find { it.type == 'IMDB' }.link == 'https://www.imdb.com/title/tt0253754'
 	}
 
 	void "gets all movie releases in the last decade of XX century, sorted by us release date"() {
